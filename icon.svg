@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#1e293b"/>
+  <rect x="24" y="24" width="464" height="464" rx="90" fill="none" stroke="#334155" stroke-width="12"/>
+  <text x="256" y="220" text-anchor="middle" font-family="Brush Script MT, Segoe Script, cursive" font-size="115" font-weight="700" fill="#22c55e">Mobile</text>
+  <text x="256" y="355" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="120" font-weight="900" fill="#ef4444">TAXO</text>
+</svg>

@@ -1,0 +1,18 @@
+{
+  "name": "Mobile TAXO",
+  "short_name": "Mobile TAXO",
+  "description": "Χρονόμετρο ταχογράφου ΕΚ 561/2006",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e293b",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
