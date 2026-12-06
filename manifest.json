@@ -1,15 +1,17 @@
 {
+  "id": "com.mobiletaxo.app",
   "name": "Mobile TAXO",
   "short_name": "Mobile TAXO",
-  "description": "Χρονόμετρο ταχογράφου ΕΚ 561/2006",
+  "description": "Ψηφιακός βοηθός ωραρίου οδήγησης, διαλειμμάτων και βάρδιας ΕΚ 561/2006",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1e293b",
-  "theme_color": "#1e293b",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
