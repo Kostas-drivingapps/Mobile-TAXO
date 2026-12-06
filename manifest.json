@@ -1,37 +1,27 @@
 {
-  "id": "com.mobiletaxo.app",
+  "id": "/index.html",
   "name": "Mobile TAXO",
   "short_name": "Mobile TAXO",
   "description": "Ψηφιακός βοηθός ωραρίου οδήγησης, διαλειμμάτων και βάρδιας ΕΚ 561/2006",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#020617",
-  "theme_color": "#020617",
-  "categories": [
-    "utilities",
-    "navigation",
-    "productivity"
-  ],
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "categories": ["navigation", "utilities", "productivity"],
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
