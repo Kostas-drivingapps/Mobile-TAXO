@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.onrender.mobile_taxo.twa",
-        "sha256_cert_fingerprints": ["E0:73:E5:63:03:EF:04:B7:CE:35:22:B6:D5:63:B1:B6:CC:51:06:41:2D:BA:1C:59:13:06:1E:60:EA:8B:6E:66"]
+        "sha256_cert_fingerprints": ["8D:06:5A:75:86:EF:CF:49:B6:6E:EA:3E:02:C6:34:E6:D3:DB:76:99:BE:DF:4E:03:39:23:4D:D7:D2:CE:9E:DB"]
       }
     }]
