@@ -1,482 +1,358 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0b0f19">
-<title>Mobile TAXO</title>
-<link rel="manifest" href="/manifest.json">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-  body {
-    background-color: #0b0f19;
-    color: #f8fafc;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    padding: 10px;
-    max-width: 600px;
-    margin: 0 auto;
-    padding-bottom: 30px;
-  }
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    padding: 4px 2px;
-  }
-  .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
-  .brand span.green { color: #22c55e; font-style: italic; }
-  .brand span.red { color: #ef4444; }
-  .clock-box { text-align: right; }
-  .clock-time { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
-  .clock-date { font-size: 11px; color: #94a3b8; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>Mobile TAXO</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #0b0f19;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 12px;
+      user-select: none;
+    }
+    .container { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
 
-  .status-banner {
-    min-height: 76px;
-    border-radius: 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 20px;
-    letter-spacing: 0.8px;
-    margin-bottom: 10px;
-    border: 2px solid #334155;
-    background: #1e293b;
-    color: #cbd5e1;
-    text-align: center;
-    padding: 8px;
-  }
-  .status-banner.driving { background: #14532d; border-color: #22c55e; color: #4ade80; }
-  .status-banner.break { background: #78350f; border-color: #f59e0b; color: #fbbf24; }
-  .status-banner.magnet { background: #4c1d95; border-color: #a855f7; color: #d8b4fe; }
-  .status-sub { font-size: 13px; font-weight: 600; margin-top: 3px; opacity: 0.9; font-variant-numeric: tabular-nums; }
+    /* Header */
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
+    .brand { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; }
+    .brand .m { color: #22c55e; font-style: italic; }
+    .brand .t { color: #ef4444; }
+    .clock-box { text-align: right; }
+    #live-time { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    #live-date { font-size: 11px; color: #94a3b8; }
 
-  .btn-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  button.ctrl-btn {
-    min-height: 76px;
-    border: none;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 800;
-    color: #fff;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.35);
-    transition: transform 0.08s;
-  }
-  button.ctrl-btn:active { transform: scale(0.96); }
-  .btn-drive { background: #16a34a; }
-  .btn-end { background: #dc2626; }
-  .btn-magnet { background: #7c3aed; }
-  .btn-magnet.active { background: #9333ea; outline: 3px solid #e9d5ff; }
-  .btn-brk { background: #d97706; }
+    /* Status Box (Double Height) */
+    .status-box {
+      background: #161e2e;
+      border: 1px solid #263147;
+      border-radius: 14px;
+      min-height: 76px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .status-box.driving { background: #052e16; border-color: #22c55e; }
+    .status-box.break { background: #451a03; border-color: #f59e0b; }
+    .status-box.magnet { background: #2e1065; border-color: #8b5cf6; }
+    #status-title { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; }
+    #status-sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
 
-  /* 50% Left Timers / 50% Right GPS Speedometer */
-  .split-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 10px;
-    align-items: stretch;
-  }
-  .left-timers {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .timer-card {
-    background: #131b2e;
-    border: 1.5px solid #26334d;
-    border-radius: 12px;
-    padding: 10px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .timer-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    font-weight: 700;
-    color: #94a3b8;
-  }
-  .mini-toggle {
-    background: #1e293b;
-    color: #38bdf8;
-    border: 1px solid #38bdf8;
-    border-radius: 6px;
-    padding: 3px 6px;
-    font-size: 10px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .timer-val {
-    font-size: 26px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    margin: 4px 0;
-    color: #f8fafc;
-  }
-  .timer-val.warn { color: #f59e0b; }
-  .timer-val.danger { color: #ef4444; }
-  .bar-bg {
-    width: 100%;
-    height: 7px;
-    background: #1e293b;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    background: #22c55e;
-    width: 100%;
-    transition: width 0.3s;
-  }
+    /* Main 6 Buttons (Double Height) */
+    .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .action-btn {
+      border: none;
+      border-radius: 12px;
+      min-height: 76px;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+    }
+    .action-btn:active { transform: scale(0.97); opacity: 0.9; }
+    .btn-drive { background: #16a34a; }
+    .btn-end { background: #dc2626; }
+    .btn-magnet { background: #7c3aed; }
+    .btn-magnet.active { background: #5b21b6; box-shadow: 0 0 0 2px #c4b5fd inset; }
+    .btn-break { background: #d97706; }
+    .btn-break.active { background: #92400e; box-shadow: 0 0 0 2px #fde68a inset; }
 
-  .speed-card {
-    background: #131b2e;
-    border: 2px solid #26334d;
-    border-radius: 14px;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    position: relative;
-  }
-  .speed-card.warn-red { border-color: #ef4444; background: #2a1215; }
-  .speed-card.alarm-flash { animation: flashSiren 0.5s infinite alternate; }
-  @keyframes flashSiren {
-    from { background: #3b0d11; border-color: #ef4444; }
-    to { background: #101e42; border-color: #3b82f6; }
-  }
-  .speed-top {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    font-weight: 700;
-    color: #94a3b8;
-  }
-  .siren-btn {
-    background: #1e293b;
-    color: #cbd5e1;
-    border: 1px solid #475569;
-    border-radius: 6px;
-    padding: 3px 6px;
-    font-size: 10px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .siren-btn.on { color: #4ade80; border-color: #22c55e; }
-  .speed-number {
-    font-size: 86px;
-    line-height: 0.95;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    color: #22c55e;
-    margin: auto 0;
-  }
-  .speed-number.red { color: #ef4444; }
-  .speed-bottom {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    color: #94a3b8;
-    font-weight: 700;
-  }
-  .test-btn {
-    background: #334155;
-    color: #f8fafc;
-    border: none;
-    border-radius: 6px;
-    padding: 3px 7px;
-    font-size: 10px;
-    font-weight: 700;
-    cursor: pointer;
-  }
+    /* Split 50% Timers / 50% GPS Speedometer */
+    .split-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+    .left-col { display: flex; flex-direction: column; gap: 8px; }
 
-  .shift-card {
-    background: #131b2e;
-    border: 1.5px solid #26334d;
-    border-radius: 12px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-  }
-  .shift-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-  }
-  .shift-title { font-size: 12px; font-weight: 800; color: #94a3b8; }
-  .shift-pill {
-    background: #1e293b;
-    color: #38bdf8;
-    border: 1px solid #38bdf8;
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .shift-pill.locked {
-    background: #450a0a;
-    color: #fca5a5;
-    border-color: #ef4444;
-    cursor: not-allowed;
-  }
-  .shift-times {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 6px;
-  }
-  .shift-rem { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .shift-meta { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .card {
+      background: #131a29;
+      border: 1px solid #222d42;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }
+    .card-label { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+    .timer-val { font-size: 25px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+    .progress-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; width: 100%; background: #22c55e; transition: width 0.3s, background 0.3s; }
 
-  .rest-card {
-    background: #131b2e;
-    border: 1.5px solid #26334d;
-    border-radius: 12px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-  }
-  .rest-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-size: 12px;
-    font-weight: 800;
-    color: #94a3b8;
-  }
-  .rest-badge {
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 800;
-    background: #1e3a8a;
-    color: #93c5fd;
-  }
-  .rest-badge.active-shift { background: #14532d; color: #86efac; }
-  .rest-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .rest-box {
-    background: #0f172a;
-    border: 1px solid #1e293b;
-    border-radius: 8px;
-    padding: 6px;
-    text-align: center;
-  }
-  .rest-lbl { font-size: 10px; color: #94a3b8; font-weight: 700; margin-bottom: 2px; }
-  .rest-val { font-size: 15px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .pill-btn {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pill-btn.locked { color: #f87171; border-color: #7f1d1d; background: #2a1215; }
 
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .tab-btn {
-    background: #1e293b;
-    color: #94a3b8;
-    border: 1px solid #334155;
-    border-radius: 10px;
-    padding: 10px;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
+    /* Speedometer Card */
+    .speed-card {
+      background: #131a29;
+      border: 2px solid #222d42;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .speed-card.warn { border-color: #ef4444; background: #280d11; }
+    .speed-card.alarm { border-color: #ef4444; background: #3b0d14; animation: flashPolice 0.6s infinite alternate; }
+    @keyframes flashPolice {
+      from { border-color: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,0.45); }
+      to { border-color: #3b82f6; box-shadow: 0 0 12px rgba(59,130,246,0.45); }
+    }
+    .speed-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+    #speed-num {
+      font-size: 92px;
+      line-height: 0.95;
+      font-weight: 900;
+      color: #22c55e;
+      font-variant-numeric: tabular-nums;
+      margin: auto 0;
+    }
+    #speed-num.red { color: #ef4444; }
+    .speed-bottom { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+    #gps-status { font-size: 10px; color: #94a3b8; }
 
-  .tab-panel { display: none; background: #131b2e; border: 1px solid #26334d; border-radius: 12px; padding: 12px; }
-  .tab-panel.active { display: block; }
-  .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1e293b; font-size: 14px; }
-  .stat-row:last-child { border-bottom: none; }
-  .hist-item { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 8px; margin-bottom: 6px; font-size: 12px; }
-  .danger-btn {
-    background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444;
-    border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 8px; width: 100%;
-  }
-</style>
+    /* Shift & Rest Cards */
+    .shift-times { font-size: 11px; color: #94a3b8; text-align: right; margin-top: 4px; }
+    .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .rest-box {
+      background: #0d1320;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .rest-lbl { font-size: 9px; color: #94a3b8; font-weight: 700; margin-bottom: 3px; }
+    .rest-time { font-size: 13px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .badge-rest {
+      background: #1e3a8a;
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-rest.active-shift { background: #14532d; color: #86efac; }
+
+    /* Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-btn {
+      background: #131a29;
+      color: #94a3b8;
+      border: 1px solid #222d42;
+      border-radius: 10px;
+      padding: 10px 4px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #1d4ed8; color: #ffffff; border-color: #3b82f6; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 2px;
+      border-bottom: 1px solid #1e293b;
+      font-size: 13px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-val { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .hist-item {
+      background: #0d1320;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+  </style>
 </head>
 <body>
-
+<div class="container">
+  <!-- Header -->
   <div class="header">
-    <div class="brand"><span class="green">Mobile</span> <span class="red">TAXO</span></div>
+    <div class="brand"><span class="m">Mobile</span> <span class="t">TAXO</span></div>
     <div class="clock-box">
-      <div class="clock-time" id="liveClock">--:--:--</div>
-      <div class="clock-date" id="liveDate">--/--/----</div>
+      <div id="live-time">--:--:--</div>
+      <div id="live-date">--/--/----</div>
     </div>
   </div>
 
-  <div class="status-banner" id="statusBanner">
-    <div id="statusText">ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ</div>
-    <div class="status-sub" id="statusSub">Έτοιμος για εκκίνηση βάρδιας</div>
+  <!-- Status Banner -->
+  <div id="status-box" class="status-box">
+    <div id="status-title">ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ</div>
+    <div id="status-sub">Έτοιμος για εκκίνηση βάρδιας</div>
   </div>
 
+  <!-- 6 Action Buttons -->
   <div class="btn-grid">
-    <button type="button" class="ctrl-btn btn-drive" id="btnDrive">🚛 ΟΔΗΓΗΣΗ</button>
-    <button type="button" class="ctrl-btn btn-end" id="btnEndShift">🏁 ΤΕΛΟΣ ΒΑΡΔ.</button>
-    <button type="button" class="ctrl-btn btn-magnet" id="btnMagnet">🧲 ΜΑΓΝΗΤΗΣ</button>
-    <button type="button" class="ctrl-btn btn-brk" id="btnBrk15">☕ ΔΙΑΛ. 15'</button>
-    <button type="button" class="ctrl-btn btn-brk" id="btnBrk30">🍽️ ΔΙΑΛ. 30'</button>
-    <button type="button" class="ctrl-btn btn-brk" id="btnBrk45">🛏️ ΔΙΑΛ. 45'</button>
+    <button id="btn-drive" class="action-btn btn-drive">🚛 ΟΔΗΓΗΣΗ</button>
+    <button id="btn-end" class="action-btn btn-end">🏁 ΤΕΛΟΣ ΒΑΡΔ.</button>
+    <button id="btn-magnet" class="action-btn btn-magnet">🧲 ΜΑΓΝΗΤΗΣ</button>
+    <button id="btn-b15" class="action-btn btn-break">☕ ΔΙΑΛ. 15'</button>
+    <button id="btn-b30" class="action-btn btn-break">🍔 ΔΙΑΛ. 30'</button>
+    <button id="btn-b45" class="action-btn btn-break">🛏️ ΔΙΑΛ. 45'</button>
   </div>
 
+  <!-- Split Row: 50% Timers / 50% GPS Speedometer -->
   <div class="split-row">
-    <div class="left-timers">
-      <div class="timer-card">
-        <div class="timer-header">
-          <span>ΣΥΝΕΧΗΣ (4,5 ΩΡΕΣ)</span>
-          <span id="split15Tag" style="color:#fbbf24;"></span>
+    <div class="left-col">
+      <!-- 4.5h Continuous -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-label">ΣΥΝΕΧΗΣ (4,5 ΩΡΕΣ)</span>
+          <span id="split-badge" style="font-size:10px;color:#fbbf24;font-weight:800;"></span>
         </div>
-        <div class="timer-val" id="contVal">04:30:00</div>
-        <div class="bar-bg"><div class="bar-fill" id="contBar"></div></div>
+        <div id="t-cont" class="timer-val">04:30:00</div>
+        <div class="progress-bg"><div id="p-cont" class="progress-fill"></div></div>
       </div>
 
-      <div class="timer-card">
-        <div class="timer-header">
-          <span>ΗΜΕΡΗΣΙΑ (<span id="dailyLimitLbl">9</span>Ω)</span>
-          <button type="button" class="mini-toggle" id="btnToggle10h">9ω ⇄ 10ω</button>
+      <!-- 9h / 10h Daily -->
+      <div class="card">
+        <div class="card-top">
+          <span id="lbl-daily" class="card-label">ΗΜΕΡΗΣΙΑ (9Ω)</span>
+          <button id="btn-toggle-10h" class="pill-btn">9ω ⇄ 10ω</button>
         </div>
-        <div class="timer-val" id="dailyVal">09:00:00</div>
-        <div class="bar-bg"><div class="bar-fill" id="dailyBar"></div></div>
+        <div id="t-daily" class="timer-val">09:00:00</div>
+        <div class="progress-bg"><div id="p-daily" class="progress-fill"></div></div>
       </div>
     </div>
 
-    <div class="speed-card" id="speedCard">
+    <!-- Right 50%: GPS Speedometer -->
+    <div id="speed-card" class="speed-card">
       <div class="speed-top">
-        <span>GPS km/h</span>
-        <button type="button" class="siren-btn on" id="btnToggleSiren">🚨 &gt;85: ON</button>
+        <span class="card-label">GPS km/h</span>
+        <button id="btn-siren-toggle" class="pill-btn" style="color:#f472b6;">🚨 >85: ON</button>
       </div>
-      <div class="speed-number" id="speedVal">0</div>
+      <div id="speed-num">0</div>
       <div class="speed-bottom">
-        <span id="gpsStatus">Αναμονή GPS...</span>
-        <button type="button" class="test-btn" id="btnTestAlarm">🔔 Δοκιμή</button>
+        <span id="gps-status">Αναμονή GPS...</span>
+        <button id="btn-test-siren" class="pill-btn" style="color:#fbbf24;">🔔 Δοκιμή</button>
       </div>
     </div>
   </div>
 
-  <div class="shift-card">
-    <div class="shift-row">
-      <span class="shift-title">ΠΛΑΤΟΣ ΒΑΡΔΙΑΣ (<span id="shiftLimitLbl">13</span> ΩΡΕΣ)</span>
-      <button type="button" class="shift-pill" id="btnToggle15h">Όριο: 13ω (Αλλαγή σε 15ω)</button>
+  <!-- Shift Width (13h / 15h) -->
+  <div class="card">
+    <div class="card-top">
+      <span id="lbl-shift" class="card-label">ΠΛΑΤΟΣ ΒΑΡΔΙΑΣ (13 ΩΡΕΣ)</span>
+      <button id="btn-toggle-15h" class="pill-btn">Όριο: 13ω (Αλλαγή σε 15ω)</button>
     </div>
-    <div class="shift-times">
-      <div class="shift-rem" id="shiftVal">13:00:00</div>
-      <div class="shift-meta">Έναρξη: <b id="shiftStartTxt">--:--</b> | Λήξη: <b id="shiftEndTxt">--:--</b></div>
-    </div>
-    <div class="bar-bg"><div class="bar-fill" id="shiftBar"></div></div>
+    <div id="t-shift" class="timer-val">13:00:00</div>
+    <div class="progress-bg"><div id="p-shift" class="progress-fill"></div></div>
+    <div id="shift-times" class="shift-times">Έναρξη: --:-- | Λήξη: --:--</div>
   </div>
 
-  <div class="rest-card">
-    <div class="rest-header">
-      <span>ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ (9Ω / 11Ω)</span>
-      <span class="rest-badge" id="restBadge">Ανάπαυση</span>
+  <!-- Daily Rest (9h / 11h) -->
+  <div class="card">
+    <div class="card-top">
+      <span class="card-label">ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ (9Ω / 11Ω)</span>
+      <span id="rest-badge" class="badge-rest">Ανάπαυση</span>
     </div>
     <div class="rest-grid">
       <div class="rest-box">
         <div class="rest-lbl">ΕΝΑΡΞΗ ΑΝΑΠ.</div>
-        <div class="rest-val" id="restStartTxt">--:--</div>
+        <div id="rest-start" class="rest-time">--:--</div>
       </div>
       <div class="rest-box">
         <div class="rest-lbl">ΕΤΟΙΜΟΣ 9Ω</div>
-        <div class="rest-val" id="rest9Txt">--:--</div>
+        <div id="rest-9h" class="rest-time">--:--</div>
       </div>
       <div class="rest-box">
         <div class="rest-lbl">ΕΤΟΙΜΟΣ 11Ω</div>
-        <div class="rest-val" id="rest11Txt">--:--</div>
+        <div id="rest-11h" class="rest-time">--:--</div>
       </div>
     </div>
   </div>
 
+  <!-- Navigation Tabs -->
   <div class="tabs">
-    <button type="button" class="tab-btn active" data-tab="tabToday">📊 Σήμερα</button>
-    <button type="button" class="tab-btn" data-tab="tabWeek">📅 Εβδομάδα</button>
-    <button type="button" class="tab-btn" data-tab="tabHist">📜 Ιστορικό</button>
+    <button class="tab-btn active" data-tab="today">📊 Σήμερα</button>
+    <button class="tab-btn" data-tab="week">📅 Εβδομάδα</button>
+    <button class="tab-btn" data-tab="history">📜 Ιστορικό</button>
   </div>
 
-  <div class="tab-panel active" id="tabToday">
-    <div class="stat-row"><span>Καθαρή Οδήγηση Σήμερα:</span><b id="statDriveToday">00:00:00</b></div>
-    <div class="stat-row"><span>Διαλείμματα Σήμερα:</span><b id="statBreakToday">00:00:00</b></div>
-    <div class="stat-row"><span>Χρόνος Μαγνήτη Σήμερα:</span><b id="statMagnetToday">00:00:00</b></div>
-    <div class="stat-row"><span>Συνολική Διάρκεια Βάρδιας:</span><b id="statShiftToday">00:00:00</b></div>
+  <!-- Tab 1: Today -->
+  <div id="tab-today" class="card tab-panel active">
+    <div class="stat-row"><span>Καθαρή Οδήγηση Σήμερα:</span><span id="s-drive" class="stat-val">00:00:00</span></div>
+    <div class="stat-row"><span>Διαλείμματα Σήμερα:</span><span id="s-break" class="stat-val">00:00:00</span></div>
+    <div class="stat-row"><span>Χρόνος Μαγνήτη Σήμερα:</span><span id="s-magnet" class="stat-val">00:00:00</span></div>
+    <div class="stat-row"><span>Συνολική Διάρκεια Βάρδιας:</span><span id="s-shift" class="stat-val">00:00:00</span></div>
   </div>
 
-  <div class="tab-panel" id="tabWeek">
-    <div class="stat-row"><span>Σύνολο Οδήγησης Εβδομάδας (όριο 56ω):</span><b id="statWeekDrive">00:00</b></div>
-    <div class="stat-row"><span>Διαθέσιμα 10ωρα Οδήγησης:</span><b id="stat10hRem">2 / 2</b></div>
-    <div class="stat-row"><span>Διαθέσιμα 15ωρα Βάρδιας (9ω Ανάπ.):</span><b id="stat15hRem">3 / 3</b></div>
-    <button type="button" class="danger-btn" id="btnResetWeek">🔄 Μηδενισμός Εβδομάδας (Μετά από 24ω/45ω)</button>
+  <!-- Tab 2: Week -->
+  <div id="tab-week" class="card tab-panel">
+    <div class="stat-row"><span>Εβδομαδιαία Οδήγηση (όριο 56ω):</span><span id="w-drive" class="stat-val">00:00:00</span></div>
+    <div class="stat-row"><span>Διαθέσιμα 10ωρα Εβδομάδας:</span><span id="w-10h" class="stat-val">2 / 2</span></div>
+    <div class="stat-row"><span>Διαθέσιμα 15ωρα (Μειωμ. Ανάπ. 9ω):</span><span id="w-15h" class="stat-val">3 / 3</span></div>
+    <div style="margin-top:10px; display:flex; gap:8px;">
+      <button id="btn-reset-week" class="pill-btn" style="padding:8px 10px;">🔄 Νέα Εβδομάδα (24ω/45ω Ανάπαυση)</button>
+    </div>
   </div>
 
-  <div class="tab-panel" id="tabHist">
-    <div id="histList" style="color:#94a3b8; font-size:13px;">Δεν υπάρχουν καταχωρημένες βάρδιες ακόμα.</div>
-    <button type="button" class="danger-btn" id="btnClearHist">🗑️ Διαγραφή Ιστορικού</button>
+  <!-- Tab 3: History -->
+  <div id="tab-history" class="card tab-panel">
+    <div id="history-list" style="color:#94a3b8; font-size:12px;">Δεν υπάρχουν αποθηκευμένες βάρδιες ακόμα.</div>
   </div>
+</div>
 
 <script>
 (function() {
-  var STORAGE_KEY = 'mobile_taxo_state_v5';
+  const STORAGE_KEY = 'mobile_taxo_state_v5';
 
-  var defaultState = {
-    mode: 'IDLE', // IDLE, DRIVING, BREAK, MAGNET
-    shiftActive: false,
-    shiftStartTs: null,
-    lastTickTs: Date.now(),
+  let state = {
+    mode: 'idle', // 'idle', 'driving', 'break', 'magnet'
+    lastTick: Date.now(),
+    shiftStart: null,
+    lastRestStart: null,
     contDriveSec: 0,
     dailyDriveSec: 0,
-    dailyBreakSec: 0,
-    dailyMagnetSec: 0,
-    dailyLimitHours: 9,
-    shiftLimitHours: 13,
-    had15MinSplit: false,
+    breakSec: 0,
+    magnetSec: 0,
+    currentBreakSec: 0,
     breakTargetSec: 0,
-    breakElapsedSec: 0,
-    restStartTs: null,
+    hadFirst15Break: false,
+    is10h: false,
+    is15h: false,
+    sirenEnabled: true,
     weekDriveSec: 0,
     rem10h: 2,
     rem15h: 3,
-    sirenEnabled: true,
-    warnedCont: false,
-    warnedDaily: false,
-    warnedShift: false,
+    warnedCont15: false,
+    warnedDaily15: false,
+    warnedShift15: false,
+    warnedBreakDone: false,
     history: []
   };
 
-  var state = JSON.parse(JSON.stringify(defaultState));
-
   function loadState() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        var parsed = JSON.parse(raw);
-        for (var k in parsed) {
-          if (Object.prototype.hasOwnProperty.call(parsed, k)) {
-            state[k] = parsed[k];
-          }
-        }
+        const parsed = JSON.parse(raw);
+        state = Object.assign(state, parsed);
       }
     } catch (e) {}
   }
@@ -487,402 +363,389 @@
     } catch (e) {}
   }
 
-  function pad(n) {
-    n = Math.floor(Math.max(0, n));
-    return (n < 10 ? '0' : '') + n;
+  function fmtHMS(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
   }
 
-  function fmtHMS(sec) {
-    sec = Math.max(0, Math.floor(sec));
-    var h = Math.floor(sec / 3600);
-    var m = Math.floor((sec % 3600) / 60);
-    var s = sec % 60;
-    return pad(h) + ':' + pad(m) + ':' + pad(s);
-  }
-
-  function fmtHM(ts) {
+  function fmtClock(ts) {
     if (!ts) return '--:--';
-    var d = new Date(ts);
-    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+    const d = new Date(ts);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
 
-  function speakGreek(text) {
+  function speak(text) {
     try {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(text);
+        const u = new SpeechSynthesisUtterance(text);
         u.lang = 'el-GR';
-        u.rate = 0.95;
+        u.rate = 1.0;
         window.speechSynthesis.speak(u);
       }
     } catch (e) {}
   }
 
   // Police Siren via Web Audio API
-  var audioCtx = null;
-  var sirenInterval = null;
-  var sirenHigh = true;
+  let audioCtx = null;
+  let sirenTimer = null;
+  let sirenHigh = false;
 
-  function startSiren() {
-    if (sirenInterval) return;
+  function playSirenStep() {
     try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      sirenInterval = setInterval(function() {
-        try {
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.value = sirenHigh ? 960 : 720;
-          sirenHigh = !sirenHigh;
-          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.32);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.34);
-        } catch (err) {}
-      }, 350);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.value = sirenHigh ? 960 : 720;
+      sirenHigh = !sirenHigh;
+      gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.36);
     } catch (e) {}
   }
 
+  function startSiren() {
+    if (sirenTimer) return;
+    playSirenStep();
+    sirenTimer = setInterval(playSirenStep, 380);
+  }
+
   function stopSiren() {
-    if (sirenInterval) {
-      clearInterval(sirenInterval);
-      sirenInterval = null;
+    if (sirenTimer) {
+      clearInterval(sirenTimer);
+      sirenTimer = null;
     }
   }
 
-  function checkRestBeforeStart(now) {
-    if (!state.restStartTs) return;
-    var restMs = now - state.restStartTs;
-    var restHours = restMs / 3600000;
-    if (restHours >= 24) {
-      state.weekDriveSec = 0;
-      state.rem10h = 2;
-      state.rem15h = 3;
-    } else if (restHours >= 9 && restHours < 11) {
-      if (state.rem15h > 0) state.rem15h -= 1;
+  function startShiftIfNeeded() {
+    if (!state.shiftStart) {
+      const now = Date.now();
+      // Check rest duration since last shift ended
+      if (state.lastRestStart) {
+        const restHours = (now - state.lastRestStart) / 3600000;
+        if (restHours >= 24) {
+          state.rem15h = 3;
+          state.rem10h = 2;
+          state.weekDriveSec = 0;
+        } else if (restHours < 11) {
+          if (state.rem15h > 0) state.rem15h -= 1;
+        }
+      }
+      state.shiftStart = now;
+      if (state.rem15h <= 0) state.is15h = false;
     }
   }
 
-  function startDriving() {
-    var now = Date.now();
-    if (!state.shiftActive) {
-      checkRestBeforeStart(now);
-      state.shiftActive = true;
-      state.shiftStartTs = now;
+  function setDriving() {
+    startShiftIfNeeded();
+    if (state.mode === 'magnet') {
+      // Unplugging magnet resets 4.5h continuous driving
       state.contDriveSec = 0;
-      state.dailyDriveSec = 0;
-      state.dailyBreakSec = 0;
-      state.dailyMagnetSec = 0;
-      state.had15MinSplit = false;
-      state.dailyLimitHours = 9;
-      state.shiftLimitHours = 13;
-      state.warnedCont = false;
-      state.warnedDaily = false;
-      state.warnedShift = false;
+      state.hadFirst15Break = false;
+      state.warnedCont15 = false;
     }
-    if (state.mode === 'MAGNET') {
-      // Unlocking magnet resets continuous driving
-      state.contDriveSec = 0;
-      state.had15MinSplit = false;
-      state.warnedCont = false;
-    }
-    state.mode = 'DRIVING';
-    state.breakTargetSec = 0;
-    state.breakElapsedSec = 0;
-    state.lastTickTs = now;
-    saveState();
-    render();
-  }
-
-  function toggleMagnet() {
-    var now = Date.now();
-    if (!state.shiftActive) {
-      startDriving();
-    }
-    if (state.mode === 'MAGNET') {
-      state.contDriveSec = 0;
-      state.had15MinSplit = false;
-      state.warnedCont = false;
-      state.mode = 'DRIVING';
-      speakGreek('Μαγνήτης εκτός. Οδήγηση.');
-    } else {
-      state.mode = 'MAGNET';
-      speakGreek('Μαγνήτης ενεργός.');
-    }
-    state.lastTickTs = now;
+    state.mode = 'driving';
+    state.lastTick = Date.now();
+    speak('Έναρξη οδήγησης');
     saveState();
     render();
   }
 
   function startBreak(minutes) {
-    var now = Date.now();
-    if (!state.shiftActive) {
-      checkRestBeforeStart(now);
-      state.shiftActive = true;
-      state.shiftStartTs = now;
+    startShiftIfNeeded();
+    if (state.mode === 'magnet') {
+      state.contDriveSec = 0;
+      state.hadFirst15Break = false;
+      state.warnedCont15 = false;
     }
-    state.mode = 'BREAK';
+    state.mode = 'break';
+    state.currentBreakSec = 0;
     state.breakTargetSec = minutes * 60 + 59; // e.g. 15:59, 30:59, 45:59
-    state.breakElapsedSec = 0;
-    state.lastTickTs = now;
+    state.warnedBreakDone = false;
+    state.lastTick = Date.now();
+    speak('Διάλειμμα ' + minutes + ' λεπτών');
+    saveState();
+    render();
+  }
+
+  function toggleMagnet() {
+    startShiftIfNeeded();
+    if (state.mode === 'magnet') {
+      // Turn off magnet -> back to driving & reset 4.5h
+      state.contDriveSec = 0;
+      state.hadFirst15Break = false;
+      state.warnedCont15 = false;
+      state.mode = 'driving';
+      speak('Μαγνήτης εκτός. Οδήγηση.');
+    } else {
+      state.mode = 'magnet';
+      speak('Μαγνήτης ενεργός');
+    }
+    state.lastTick = Date.now();
     saveState();
     render();
   }
 
   function endShift() {
-    var now = Date.now();
-    if (state.shiftActive) {
-      var shiftDur = state.shiftStartTs ? Math.floor((now - state.shiftStartTs) / 1000) : 0;
-      if (state.shiftLimitHours === 15 && shiftDur > 13 * 3600) {
-        // Already handled or count if needed
-      }
-      var d = new Date(now);
-      var dateStr = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+    const now = Date.now();
+    const shiftDur = state.shiftStart ? Math.floor((now - state.shiftStart) / 1000) : 0;
+
+    if (state.dailyDriveSec > 9 * 3600 && state.rem10h > 0) {
+      state.rem10h -= 1;
+    }
+    if (shiftDur > 13 * 3600 && state.rem15h > 0) {
+      state.rem15h -= 1;
+    }
+
+    if (state.shiftStart) {
+      const d = new Date(now);
+      const dateStr = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
       state.history.unshift({
         date: dateStr,
-        start: fmtHM(state.shiftStartTs),
-        end: fmtHM(now),
         drive: fmtHMS(state.dailyDriveSec),
-        brk: fmtHMS(state.dailyBreakSec),
-        magnet: fmtHMS(state.dailyMagnetSec),
+        brk: fmtHMS(state.breakSec),
+        mag: fmtHMS(state.magnetSec),
         shift: fmtHMS(shiftDur)
       });
-      if (state.history.length > 60) state.history.pop();
+      if (state.history.length > 30) state.history.pop();
     }
-    // Immediate reset of all daily counters
-    state.mode = 'IDLE';
-    state.shiftActive = false;
-    state.shiftStartTs = null;
+
+    // Immediate reset of all daily timers & record rest start
+    state.mode = 'idle';
+    state.shiftStart = null;
+    state.lastRestStart = now;
     state.contDriveSec = 0;
     state.dailyDriveSec = 0;
-    state.dailyBreakSec = 0;
-    state.dailyMagnetSec = 0;
-    state.dailyLimitHours = 9;
-    state.shiftLimitHours = 13;
-    state.had15MinSplit = false;
+    state.breakSec = 0;
+    state.magnetSec = 0;
+    state.currentBreakSec = 0;
     state.breakTargetSec = 0;
-    state.breakElapsedSec = 0;
-    state.warnedCont = false;
-    state.warnedDaily = false;
-    state.warnedShift = false;
-    state.restStartTs = now;
-    state.lastTickTs = now;
-    stopSiren();
+    state.hadFirst15Break = false;
+    state.is10h = false;
+    state.is15h = false;
+    state.warnedCont15 = false;
+    state.warnedDaily15 = false;
+    state.warnedShift15 = false;
+    state.warnedBreakDone = false;
+    state.lastTick = now;
+
+    speak('Τέλος βάρδιας. Καλή ξεκούραση.');
     saveState();
     render();
-    speakGreek('Τέλος βάρδιας. Καλή ξεκούραση.');
-  }
-
-  function processElapsed(deltaSec) {
-    if (deltaSec <= 0) return;
-
-    if (state.mode === 'DRIVING') {
-      state.contDriveSec += deltaSec;
-      state.dailyDriveSec += deltaSec;
-      state.weekDriveSec += deltaSec;
-
-      var contRem = 4.5 * 3600 - state.contDriveSec;
-      if (contRem <= 900 && contRem > 0 && !state.warnedCont) {
-        state.warnedCont = true;
-        speakGreek('Προσοχή, απομένουν δεκαπέντε λεπτά συνεχούς οδήγησης.');
-      }
-      var dailyRem = state.dailyLimitHours * 3600 - state.dailyDriveSec;
-      if (dailyRem <= 900 && dailyRem > 0 && !state.warnedDaily) {
-        state.warnedDaily = true;
-        speakGreek('Προσοχή, απομένουν δεκαπέντε λεπτά ημερήσιας οδήγησης.');
-      }
-    } else if (state.mode === 'BREAK') {
-      state.dailyBreakSec += deltaSec;
-      state.breakElapsedSec += deltaSec;
-      if (state.breakTargetSec > 0 && state.breakElapsedSec >= state.breakTargetSec) {
-        var mins = Math.floor(state.breakTargetSec / 60);
-        if (mins >= 45 || (mins >= 30 && state.had15MinSplit)) {
-          state.contDriveSec = 0;
-          state.had15MinSplit = false;
-          state.warnedCont = false;
-        } else if (mins >= 15) {
-          state.had15MinSplit = true;
-        }
-        state.breakTargetSec = 0;
-        state.breakElapsedSec = 0;
-        speakGreek('Το διάλειμμα ολοκληρώθηκε.');
-      }
-    } else if (state.mode === 'MAGNET') {
-      state.dailyMagnetSec += deltaSec;
-    }
-
-    if (state.shiftActive && state.shiftStartTs) {
-      var shiftElapsed = (Date.now() - state.shiftStartTs) / 1000;
-      var shiftRem = state.shiftLimitHours * 3600 - shiftElapsed;
-      if (shiftRem <= 900 && shiftRem > 0 && !state.warnedShift) {
-        state.warnedShift = true;
-        speakGreek('Προσοχή, απομένουν δεκαπέντε λεπτά πλάτους βάρδιας.');
-      }
-    }
   }
 
   function tick() {
-    var now = Date.now();
-    var delta = (now - state.lastTickTs) / 1000;
-    if (delta >= 1) {
-      var whole = Math.floor(delta);
-      processElapsed(whole);
-      state.lastTickTs += whole * 1000;
-      saveState();
+    const now = Date.now();
+    const dt = Math.max(0, (now - state.lastTick) / 1000);
+    state.lastTick = now;
+
+    if (state.mode === 'driving') {
+      state.contDriveSec += dt;
+      state.dailyDriveSec += dt;
+      state.weekDriveSec += dt;
+
+      const contRem = 4.5 * 3600 - state.contDriveSec;
+      if (contRem <= 900 && contRem > 0 && !state.warnedCont15) {
+        state.warnedCont15 = true;
+        speak('Προσοχή, 15 λεπτά για το τεσσεράμισι ωρο');
+      }
+      const dailyLimit = (state.is10h ? 10 : 9) * 3600;
+      const dailyRem = dailyLimit - state.dailyDriveSec;
+      if (dailyRem <= 900 && dailyRem > 0 && !state.warnedDaily15) {
+        state.warnedDaily15 = true;
+        speak('Προσοχή, 15 λεπτά για το όριο ημερήσιας οδήγησης');
+      }
+    } else if (state.mode === 'break') {
+      state.breakSec += dt;
+      state.currentBreakSec += dt;
+
+      if (state.currentBreakSec >= state.breakTargetSec && !state.warnedBreakDone) {
+        state.warnedBreakDone = true;
+        speak('Τέλος διαλείμματος. Έτοιμος για οδήγηση.');
+        // Check 45' or split 15'+30' rule
+        if (state.currentBreakSec >= 45 * 60) {
+          state.contDriveSec = 0;
+          state.hadFirst15Break = false;
+          state.warnedCont15 = false;
+        } else if (state.currentBreakSec >= 30 * 60 && state.hadFirst15Break) {
+          state.contDriveSec = 0;
+          state.hadFirst15Break = false;
+          state.warnedCont15 = false;
+        } else if (state.currentBreakSec >= 15 * 60 && !state.hadFirst15Break) {
+          state.hadFirst15Break = true;
+        }
+      }
+    } else if (state.mode === 'magnet') {
+      // 9h/10h freezes during magnet as well
+      state.magnetSec += dt;
     }
+
+    if (state.shiftStart) {
+      const shiftElapsed = (now - state.shiftStart) / 1000;
+      const shiftLimit = (state.is15h ? 15 : 13) * 3600;
+      if (shiftLimit - shiftElapsed <= 900 && shiftLimit - shiftElapsed > 0 && !state.warnedShift15) {
+        state.warnedShift15 = true;
+        speak('Προσοχή, 15 λεπτά για το τέλος βάρδιας');
+      }
+    }
+
+    saveState();
     render();
   }
 
   function render() {
-    var now = Date.now();
-    var d = new Date(now);
-    document.getElementById('liveClock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-    document.getElementById('liveDate').textContent = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+    const now = new Date();
+    document.getElementById('live-time').textContent =
+      String(now.getHours()).padStart(2, '0') + ':' +
+      String(now.getMinutes()).padStart(2, '0') + ':' +
+      String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('live-date').textContent =
+      String(now.getDate()).padStart(2, '0') + '/' +
+      String(now.getMonth() + 1).padStart(2, '0') + '/' +
+      now.getFullYear();
 
-    var banner = document.getElementById('statusBanner');
-    var sText = document.getElementById('statusText');
-    var sSub = document.getElementById('statusSub');
-    banner.className = 'status-banner';
+    // Status Banner
+    const sb = document.getElementById('status-box');
+    const st = document.getElementById('status-title');
+    const ss = document.getElementById('status-sub');
+    sb.className = 'status-box';
+    document.getElementById('btn-magnet').classList.remove('active');
+    document.getElementById('btn-b15').classList.remove('active');
+    document.getElementById('btn-b30').classList.remove('active');
+    document.getElementById('btn-b45').classList.remove('active');
 
-    if (state.mode === 'DRIVING') {
-      banner.classList.add('driving');
-      sText.textContent = '🚛 ΟΔΗΓΗΣΗ ΣΕ ΕΞΕΛΙΞΗ';
-      sSub.textContent = 'Καθαρή οδήγηση: ' + fmtHMS(state.dailyDriveSec);
-    } else if (state.mode === 'BREAK') {
-      banner.classList.add('break');
-      sText.textContent = '☕ ΔΙΑΛΕΙΜΜΑ';
-      if (state.breakTargetSec > 0) {
-        var remBrk = Math.max(0, state.breakTargetSec - state.breakElapsedSec);
-        sSub.textContent = 'Απομένουν: ' + fmtHMS(remBrk);
-      } else {
-        sSub.textContent = 'Ολοκληρώθηκε (' + fmtHMS(state.dailyBreakSec) + ')';
-      }
-    } else if (state.mode === 'MAGNET') {
-      banner.classList.add('magnet');
-      sText.textContent = '🧲 ΜΑΓΝΗΤΗΣ ΚΟΥΜΠΩΜΕΝΟΣ';
-      sSub.textContent = '9ωρο παγωμένο | Διάρκεια: ' + fmtHMS(state.dailyMagnetSec);
+    if (state.mode === 'driving') {
+      sb.classList.add('driving');
+      st.textContent = '🚛 ΟΔΗΓΗΣΗ ΣΕ ΕΞΕΛΙΞΗ';
+      ss.textContent = 'Καταγραφή χρόνου οδήγησης';
+    } else if (state.mode === 'break') {
+      sb.classList.add('break');
+      const remB = Math.max(0, state.breakTargetSec - state.currentBreakSec);
+      st.textContent = '☕ ΔΙΑΛΕΙΜΜΑ (' + fmtHMS(remB) + ')';
+      ss.textContent = remB === 0 ? 'Ολοκληρώθηκε! Πάτα ΟΔΗΓΗΣΗ' : 'Αντίστροφη μέτρηση διαλείμματος';
+    } else if (state.mode === 'magnet') {
+      sb.classList.add('magnet');
+      document.getElementById('btn-magnet').classList.add('active');
+      st.textContent = '🧲 ΜΑΓΝΗΤΗΣ ΕΝΕΡΓΟΣ';
+      ss.textContent = 'Το 9ωρο παγώνει • Το 4,5ωρο μηδενίζει στο κλείσιμο';
     } else {
-      sText.textContent = 'ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ';
-      sSub.textContent = state.restStartTs ? ('Σε ανάπαυση από ' + fmtHM(state.restStartTs)) : 'Έτοιμος για εκκίνηση βάρδιας';
+      st.textContent = 'ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ';
+      ss.textContent = 'Έτοιμος για εκκίνηση βάρδιας';
     }
-
-    var magBtn = document.getElementById('btnMagnet');
-    if (state.mode === 'MAGNET') magBtn.classList.add('active');
-    else magBtn.classList.remove('active');
 
     // Continuous 4.5h
-    var contTotal = 4.5 * 3600;
-    var contRem = Math.max(0, contTotal - state.contDriveSec);
-    var contEl = document.getElementById('contVal');
-    contEl.textContent = fmtHMS(contRem);
-    contEl.className = 'timer-val' + (contRem <= 900 ? ' danger' : (contRem <= 1800 ? ' warn' : ''));
-    document.getElementById('contBar').style.width = ((contRem / contTotal) * 100) + '%';
-    document.getElementById('split15Tag').textContent = state.had15MinSplit ? '+15' OK' : '';
+    const contMax = 4.5 * 3600;
+    const contRem = Math.max(0, contMax - state.contDriveSec);
+    document.getElementById('t-cont').textContent = fmtHMS(contRem);
+    document.getElementById('p-cont').style.width = ((contRem / contMax) * 100) + '%';
+    document.getElementById('p-cont').style.background = contRem < 900 ? '#ef4444' : '#22c55e';
+    document.getElementById('split-badge').textContent = state.hadFirst15Break ? '15' OK' : '';
 
     // Daily 9h / 10h
-    var dailyTotal = state.dailyLimitHours * 3600;
-    var dailyRem = Math.max(0, dailyTotal - state.dailyDriveSec);
-    document.getElementById('dailyLimitLbl').textContent = state.dailyLimitHours;
-    var dailyEl = document.getElementById('dailyVal');
-    dailyEl.textContent = fmtHMS(dailyRem);
-    dailyEl.className = 'timer-val' + (dailyRem <= 900 ? ' danger' : (dailyRem <= 1800 ? ' warn' : ''));
-    document.getElementById('dailyBar').style.width = ((dailyRem / dailyTotal) * 100) + '%';
+    const dailyMax = (state.is10h ? 10 : 9) * 3600;
+    const dailyRem = Math.max(0, dailyMax - state.dailyDriveSec);
+    document.getElementById('lbl-daily').textContent = state.is10h ? 'ΗΜΕΡΗΣΙΑ (10Ω)' : 'ΗΜΕΡΗΣΙΑ (9Ω)';
+    document.getElementById('t-daily').textContent = fmtHMS(dailyRem);
+    document.getElementById('p-daily').style.width = ((dailyRem / dailyMax) * 100) + '%';
+    document.getElementById('p-daily').style.background = dailyRem < 900 ? '#ef4444' : '#22c55e';
 
     // Shift 13h / 15h
-    var shiftTotal = state.shiftLimitHours * 3600;
-    var shiftElapsed = (state.shiftActive && state.shiftStartTs) ? Math.floor((now - state.shiftStartTs) / 1000) : 0;
-    var shiftRem = state.shiftActive ? Math.max(0, shiftTotal - shiftElapsed) : shiftTotal;
-    document.getElementById('shiftLimitLbl').textContent = state.shiftLimitHours;
-    document.getElementById('shiftVal').textContent = fmtHMS(shiftRem);
-    document.getElementById('shiftStartTxt').textContent = state.shiftActive ? fmtHM(state.shiftStartTs) : '--:--';
-    document.getElementById('shiftEndTxt').textContent = state.shiftActive ? fmtHM(state.shiftStartTs + shiftTotal * 1000) : '--:--';
-    document.getElementById('shiftBar').style.width = ((shiftRem / shiftTotal) * 100) + '%';
+    const shiftMax = (state.is15h ? 15 : 13) * 3600;
+    const shiftElapsed = state.shiftStart ? (Date.now() - state.shiftStart) / 1000 : 0;
+    const shiftRem = Math.max(0, shiftMax - shiftElapsed);
+    document.getElementById('lbl-shift').textContent = state.is15h ? 'ΠΛΑΤΟΣ ΒΑΡΔΙΑΣ (15 ΩΡΕΣ)' : 'ΠΛΑΤΟΣ ΒΑΡΔΙΑΣ (13 ΩΡΕΣ)';
+    document.getElementById('t-shift').textContent = fmtHMS(shiftRem);
+    document.getElementById('p-shift').style.width = ((shiftRem / shiftMax) * 100) + '%';
+    document.getElementById('p-shift').style.background = shiftRem < 900 ? '#ef4444' : '#22c55e';
 
-    var pill15 = document.getElementById('btnToggle15h');
-    if (state.rem15h <= 0 && state.shiftLimitHours === 13) {
-      pill15.className = 'shift-pill locked';
-      pill15.textContent = '🔒 Μόνο 13ωρο (0/3 15ω)';
+    const btn15 = document.getElementById('btn-toggle-15h');
+    if (state.rem15h <= 0 && !state.is15h) {
+      btn15.textContent = '🔒 Μόνο 13ωρο (0/3 15ω)';
+      btn15.classList.add('locked');
     } else {
-      pill15.className = 'shift-pill';
-      pill15.textContent = state.shiftLimitHours === 13
-        ? ('Όριο: 13ω (Αλλαγή σε 15ω • ' + state.rem15h + '/3)')
-        : 'Όριο: 15ω (Επιστροφή σε 13ω)';
+      btn15.classList.remove('locked');
+      btn15.textContent = state.is15h
+        ? 'Όριο: 15ω (Αλλαγή σε 13ω)'
+        : 'Όριο: 13ω (Διαθέσ. ' + state.rem15h + '/3 15ω)';
     }
 
-    // Rest card
-    var restBadge = document.getElementById('restBadge');
-    if (state.shiftActive) {
-      restBadge.textContent = 'Ενεργή Βάρδια';
-      restBadge.className = 'rest-badge active-shift';
-      document.getElementById('restStartTxt').textContent = '--:--';
-      document.getElementById('rest9Txt').textContent = '--:--';
-      document.getElementById('rest11Txt').textContent = '--:--';
+    if (state.shiftStart) {
+      const endTs = state.shiftStart + shiftMax * 1000;
+      document.getElementById('shift-times').textContent = 'Έναρξη: ' + fmtClock(state.shiftStart) + ' | Λήξη: ' + fmtClock(endTs);
     } else {
-      restBadge.textContent = 'Ανάπαυση';
-      restBadge.className = 'rest-badge';
-      document.getElementById('restStartTxt').textContent = state.restStartTs ? fmtHM(state.restStartTs) : '--:--';
-      document.getElementById('rest9Txt').textContent = state.restStartTs ? fmtHM(state.restStartTs + 9 * 3600000) : '--:--';
-      document.getElementById('rest11Txt').textContent = state.restStartTs ? fmtHM(state.restStartTs + 11 * 3600000) : '--:--';
+      document.getElementById('shift-times').textContent = 'Έναρξη: --:-- | Λήξη: --:--';
     }
 
-    // Stats tabs
-    document.getElementById('statDriveToday').textContent = fmtHMS(state.dailyDriveSec);
-    document.getElementById('statBreakToday').textContent = fmtHMS(state.dailyBreakSec);
-    document.getElementById('statMagnetToday').textContent = fmtHMS(state.dailyMagnetSec);
-    document.getElementById('statShiftToday').textContent = fmtHMS(shiftElapsed);
+    // Rest Card
+    const rBadge = document.getElementById('rest-badge');
+    if (state.shiftStart) {
+      rBadge.textContent = 'Ενεργή Βάρδια';
+      rBadge.classList.add('active-shift');
+      document.getElementById('rest-start').textContent = '--:--';
+      document.getElementById('rest-9h').textContent = '--:--';
+      document.getElementById('rest-11h').textContent = '--:--';
+    } else {
+      rBadge.textContent = 'Ανάπαυση';
+      rBadge.classList.remove('active-shift');
+      document.getElementById('rest-start').textContent = fmtClock(state.lastRestStart);
+      document.getElementById('rest-9h').textContent = state.lastRestStart ? fmtClock(state.lastRestStart + 9 * 3600000) : '--:--';
+      document.getElementById('rest-11h').textContent = state.lastRestStart ? fmtClock(state.lastRestStart + 11 * 3600000) : '--:--';
+    }
 
-    var wkH = Math.floor(state.weekDriveSec / 3600);
-    var wkM = Math.floor((state.weekDriveSec % 3600) / 60);
-    document.getElementById('statWeekDrive').textContent = pad(wkH) + ':' + pad(wkM) + ' / 56:00';
-    document.getElementById('stat10hRem').textContent = state.rem10h + ' / 2';
-    document.getElementById('stat15hRem').textContent = state.rem15h + ' / 3';
+    // Today Stats
+    document.getElementById('s-drive').textContent = fmtHMS(state.dailyDriveSec);
+    document.getElementById('s-break').textContent = fmtHMS(state.breakSec);
+    document.getElementById('s-magnet').textContent = fmtHMS(state.magnetSec);
+    document.getElementById('s-shift').textContent = fmtHMS(shiftElapsed);
 
-    var sBtn = document.getElementById('btnToggleSiren');
-    sBtn.textContent = state.sirenEnabled ? '🚨 >85: ON' : '🔇 >85: OFF';
-    sBtn.className = 'siren-btn' + (state.sirenEnabled ? ' on' : '');
+    // Week Stats
+    document.getElementById('w-drive').textContent = fmtHMS(state.weekDriveSec);
+    document.getElementById('w-10h').textContent = state.rem10h + ' / 2';
+    document.getElementById('w-15h').textContent = state.rem15h + ' / 3';
+
+    // History
+    const hList = document.getElementById('history-list');
+    if (state.history.length === 0) {
+      hList.innerHTML = 'Δεν υπάρχουν αποθηκευμένες βάρδιες ακόμα.';
+    } else {
+      hList.innerHTML = state.history.map(function(item) {
+        return '<div class="hist-item"><strong>' + item.date + '</strong> • Βάρδια: ' + item.shift +
+               '<br>Οδήγηση: ' + item.drive + ' | Διάλ: ' + item.brk + ' | Μαγν: ' + item.mag + '</div>';
+      }).join('');
+    }
   }
 
-  function renderHistory() {
-    var box = document.getElementById('histList');
-    if (!state.history || state.history.length === 0) {
-      box.innerHTML = 'Δεν υπάρχουν καταχωρημένες βάρδιες ακόμα.';
-      return;
-    }
-    var html = '';
-    for (var i = 0; i < state.history.length; i++) {
-      var h = state.history[i];
-      html += '<div class="hist-item">' +
-        '<b>' + h.date + '</b> (' + h.start + ' - ' + h.end + ')<br>' +
-        'Οδήγηση: <b>' + h.drive + '</b> | Διάλ.: ' + h.brk + ' | Μαγν.: ' + h.magnet + ' | Βάρδια: ' + h.shift +
-        '</div>';
-    }
-    box.innerHTML = html;
-  }
-
+  // GPS Speedometer
   function updateSpeedUI(kmh) {
-    kmh = Math.max(0, Math.round(kmh));
-    var spEl = document.getElementById('speedVal');
-    var card = document.getElementById('speedCard');
-    spEl.textContent = kmh;
+    const numEl = document.getElementById('speed-num');
+    const cardEl = document.getElementById('speed-card');
+    numEl.textContent = kmh;
+    numEl.className = '';
+    cardEl.className = 'speed-card';
 
-    if (kmh <= 80) {
-      spEl.className = 'speed-number';
-      card.className = 'speed-card';
-      stopSiren();
-    } else if (kmh <= 85) {
-      spEl.className = 'speed-number red';
-      card.className = 'speed-card warn-red';
-      stopSiren();
-    } else {
-      spEl.className = 'speed-number red';
-      card.className = 'speed-card warn-red alarm-flash';
+    if (kmh > 85) {
+      numEl.classList.add('red');
+      cardEl.classList.add('alarm');
       if (state.sirenEnabled) startSiren();
       else stopSiren();
+    } else if (kmh >= 81) {
+      numEl.classList.add('red');
+      cardEl.classList.add('warn');
+      stopSiren();
+    } else {
+      stopSiren();
     }
   }
 
@@ -891,136 +754,83 @@
       if ('geolocation' in navigator) {
         navigator.geolocation.watchPosition(
           function(pos) {
-            document.getElementById('gpsStatus').textContent = 'GPS Ενεργό';
-            var spd = pos.coords.speed;
-            var kmh = (spd !== null && !isNaN(spd)) ? (spd * 3.6) : 0;
+            const mps = pos.coords.speed;
+            const kmh = (mps !== null && !isNaN(mps) && mps >= 0) ? Math.round(mps * 3.6) : 0;
+            document.getElementById('gps-status').textContent = 'GPS Ενεργό (±' + Math.round(pos.coords.accuracy || 0) + 'm)';
             updateSpeedUI(kmh);
           },
           function() {
-            document.getElementById('gpsStatus').textContent = 'Χωρίς σήμα GPS';
+            document.getElementById('gps-status').textContent = 'Ενεργοποίησε το GPS';
           },
           { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
         );
-      } else {
-        document.getElementById('gpsStatus').textContent = 'Μη διαθέσιμο GPS';
       }
     } catch (e) {}
   }
 
-  // Bind all events safely
-  function bindEvents() {
-    document.getElementById('btnDrive').addEventListener('click', function() {
-      startDriving();
-    });
-    document.getElementById('btnEndShift').addEventListener('click', function() {
-      endShift();
-    });
-    document.getElementById('btnMagnet').addEventListener('click', function() {
-      toggleMagnet();
-    });
-    document.getElementById('btnBrk15').addEventListener('click', function() {
-      startBreak(15);
-    });
-    document.getElementById('btnBrk30').addEventListener('click', function() {
-      startBreak(30);
-    });
-    document.getElementById('btnBrk45').addEventListener('click', function() {
-      startBreak(45);
-    });
+  // Attach Events Safely
+  document.getElementById('btn-drive').addEventListener('click', setDriving);
+  document.getElementById('btn-end').addEventListener('click', endShift);
+  document.getElementById('btn-magnet').addEventListener('click', toggleMagnet);
+  document.getElementById('btn-b15').addEventListener('click', function() { startBreak(15); });
+  document.getElementById('btn-b30').addEventListener('click', function() { startBreak(30); });
+  document.getElementById('btn-b45').addEventListener('click', function() { startBreak(45); });
 
-    document.getElementById('btnToggle10h').addEventListener('click', function() {
-      if (state.dailyLimitHours === 9) {
-        if (state.rem10h > 0) {
-          state.dailyLimitHours = 10;
-          state.rem10h -= 1;
-        } else {
-          alert('Έχουν εξαντληθεί τα 2 δεκάωρα της εβδομάδας!');
-        }
-      } else {
-        state.dailyLimitHours = 9;
-        if (state.rem10h < 2) state.rem10h += 1;
-      }
-      saveState();
-      render();
-    });
+  document.getElementById('btn-toggle-10h').addEventListener('click', function() {
+    state.is10h = !state.is10h;
+    state.warnedDaily15 = false;
+    saveState();
+    render();
+  });
 
-    document.getElementById('btnToggle15h').addEventListener('click', function() {
-      if (state.shiftLimitHours === 13) {
-        if (state.rem15h > 0) {
-          state.shiftLimitHours = 15;
-        } else {
-          alert('Δεν υπάρχουν διαθέσιμα 15ωρα (0/3). Επιτρέπεται μόνο 13ωρο.');
-        }
-      } else {
-        state.shiftLimitHours = 13;
-      }
-      saveState();
-      render();
-    });
-
-    document.getElementById('btnToggleSiren').addEventListener('click', function() {
-      state.sirenEnabled = !state.sirenEnabled;
-      if (!state.sirenEnabled) stopSiren();
-      saveState();
-      render();
-    });
-
-    document.getElementById('btnTestAlarm').addEventListener('click', function() {
-      startSiren();
-      speakGreek('Δοκιμή ειδοποίησης ταχύτητας και φωνής.');
-      setTimeout(stopSiren, 1800);
-    });
-
-    document.getElementById('btnResetWeek').addEventListener('click', function() {
-      state.weekDriveSec = 0;
-      state.rem10h = 2;
-      state.rem15h = 3;
-      saveState();
-      render();
-    });
-
-    document.getElementById('btnClearHist').addEventListener('click', function() {
-      state.history = [];
-      saveState();
-      renderHistory();
-    });
-
-    var tabBtns = document.querySelectorAll('.tab-btn');
-    for (var i = 0; i < tabBtns.length; i++) {
-      tabBtns[i].addEventListener('click', function() {
-        var target = this.getAttribute('data-tab');
-        for (var j = 0; j < tabBtns.length; j++) tabBtns[j].classList.remove('active');
-        this.classList.add('active');
-        var panels = document.querySelectorAll('.tab-panel');
-        for (var k = 0; k < panels.length; k++) panels[k].classList.remove('active');
-        document.getElementById(target).classList.add('active');
-        if (target === 'tabHist') renderHistory();
-      });
+  document.getElementById('btn-toggle-15h').addEventListener('click', function() {
+    if (!state.is15h && state.rem15h <= 0) {
+      speak('Δεν υπάρχουν διαθέσιμα δεκαπεντάωρα αυτή την εβδομάδα');
+      return;
     }
-  }
+    state.is15h = !state.is15h;
+    state.warnedShift15 = false;
+    saveState();
+    render();
+  });
 
-  // Boot
+  document.getElementById('btn-siren-toggle').addEventListener('click', function() {
+    state.sirenEnabled = !state.sirenEnabled;
+    this.textContent = state.sirenEnabled ? '🚨 >85: ON' : '🔇 >85: OFF';
+    if (!state.sirenEnabled) stopSiren();
+    saveState();
+  });
+
+  document.getElementById('btn-test-siren').addEventListener('click', function() {
+    playSirenStep();
+    setTimeout(playSirenStep, 380);
+    setTimeout(playSirenStep, 760);
+  });
+
+  document.getElementById('btn-reset-week').addEventListener('click', function() {
+    state.weekDriveSec = 0;
+    state.rem10h = 2;
+    state.rem15h = 3;
+    saveState();
+    render();
+    speak('Επαναφορά εβδομάδας. Τρία διαθέσιμα δεκαπεντάωρα.');
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.getAttribute('data-tab')).classList.add('active');
+    });
+  });
+
   loadState();
-  // Catch up elapsed time while app was closed
-  var bootNow = Date.now();
-  if (state.shiftActive && state.lastTickTs) {
-    var missed = Math.floor((bootNow - state.lastTickTs) / 1000);
-    if (missed > 0 && missed < 86400) {
-      processElapsed(missed);
-    }
-  }
-  state.lastTickTs = bootNow;
-  saveState();
-
-  bindEvents();
+  document.getElementById('btn-siren-toggle').textContent = state.sirenEnabled ? '🚨 >85: ON' : '🔇 >85: OFF';
+  state.lastTick = Date.now();
   render();
-  renderHistory();
   initGPS();
   setInterval(tick, 1000);
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(function() {});
-  }
 })();
 </script>
 </body>
