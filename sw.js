@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mobile-taxo-v4';
+const CACHE_NAME = 'mobile-taxo-v5';
 const ASSETS = [
   '/',
   '/index.html',
