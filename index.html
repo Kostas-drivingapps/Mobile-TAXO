@@ -74,11 +74,16 @@
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    @keyframes sirenFlash {
-      0%, 100% { border-color: #ef4444; background: #450a0a; }
-      50% { border-color: #3b82f6; background: #172554; }
+    @keyframes orangeBlink {
+      0%, 100% { border-color: #f97316; background: #431407; }
+      50% { border-color: #fdba74; background: #131b2e; }
     }
-    .siren-active { animation: sirenFlash 0.5s infinite; }
+    @keyframes redBlink {
+      0%, 100% { border-color: #ef4444; background: #450a0a; }
+      50% { border-color: #fca5a5; background: #131b2e; }
+    }
+    .warn-orange { animation: orangeBlink 0.65s infinite; }
+    .warn-red { animation: redBlink 0.45s infinite; }
     .shift-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #94a3b8; }
     .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
@@ -99,8 +104,6 @@
   </style>
 </head>
 <body>
-
-  <audio id="sirenAudio" src="/siren.mp3" loop preload="auto"></audio>
 
   <div class="header">
     <div class="brand"><span class="brand-green">Mobile</span> <span class="brand-red">TAXO</span></div>
@@ -144,7 +147,7 @@
     <div class="speed-card" id="speedCard">
       <div class="speed-top">
         <span class="card-label">GPS km/h</span>
-        <button class="siren-toggle" id="btnSirenToggle">🚨 >85: ON</button>
+        <button class="siren-toggle" id="btnSirenToggle">🔊 Ήχος: ON</button>
       </div>
       <div class="speed-num" id="speedVal">0</div>
       <div class="speed-bottom">
@@ -207,13 +210,13 @@
 
   <script>
     (function() {
-      const STORAGE_KEY = 'mobile_taxo_state_v5';
+      const STORAGE_KEY = 'mobile_taxo_state_v7';
       const defaultState = {
         mode: 'REST', shiftActive: false, shiftStartTs: null, lastTickTs: Date.now(),
         contDriveSec: 0, dailyDriveSec: 0, dailyLimitHours: 9, shiftLimitHours: 13,
         breakCountdownSec: 0, breakTargetMin: 0, had15Break: false,
         todayBreakSec: 0, todayMagnetSec: 0, restStartTs: null,
-        weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3, sirenEnabled: true,
+        weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3, soundEnabled: true,
         history: [], warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
 
@@ -352,73 +355,69 @@
         saveState(); render();
       }
 
-      let sirenPlaying = false;
-      let audioCtx = null, sirenOsc = null, sirenInterval = null;
-      const sirenAudioEl = document.getElementById('sirenAudio');
+      let audioCtx = null;
+      let beepedOver80 = false;
+      let voiceInterval = null;
 
-      function startFallbackSynth() {
+      function playBeepBeep() {
+        if (!state.soundEnabled) return;
         try {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (!audioCtx) audioCtx = new AudioContext();
           if (audioCtx.state === 'suspended') audioCtx.resume();
-          sirenOsc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          sirenOsc.type = 'sawtooth';
-          sirenOsc.frequency.value = 650;
-          gain.gain.value = 0.25;
-          sirenOsc.connect(gain);
-          gain.connect(audioCtx.destination);
-          sirenOsc.start();
-          let high = false;
-          sirenInterval = setInterval(function() {
-            if (!sirenOsc) return;
-            high = !high;
-            sirenOsc.frequency.setTargetAtTime(high ? 980 : 620, audioCtx.currentTime, 0.08);
-          }, 350);
+          [0, 0.22].forEach(function(delay) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 1150;
+            gain.gain.value = 0.35;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + 0.13);
+          });
         } catch (e) {}
       }
 
-      function startSiren() {
-        if (sirenPlaying) return;
-        sirenPlaying = true;
-        document.getElementById('speedCard').classList.add('siren-active');
-        try {
-          sirenAudioEl.currentTime = 0;
-          const p = sirenAudioEl.play();
-          if (p !== undefined) {
-            p.catch(function() { startFallbackSynth(); });
-          }
-        } catch (e) {
-          startFallbackSynth();
+      function startVoiceAlert() {
+        if (voiceInterval) return;
+        if (state.soundEnabled) speak('Υπέρβαση ορίου ταχύτητας');
+        voiceInterval = setInterval(function() {
+          if (state.soundEnabled) speak('Υπέρβαση ορίου ταχύτητας');
+        }, 3500);
+      }
+
+      function stopVoiceAlert() {
+        if (voiceInterval) {
+          clearInterval(voiceInterval);
+          voiceInterval = null;
         }
-      }
-
-      function stopSiren() {
-        if (!sirenPlaying) return;
-        sirenPlaying = false;
-        document.getElementById('speedCard').classList.remove('siren-active');
-        try {
-          sirenAudioEl.pause();
-          sirenAudioEl.currentTime = 0;
-        } catch (e) {}
-        try {
-          if (sirenInterval) clearInterval(sirenInterval);
-          if (sirenOsc) { sirenOsc.stop(); sirenOsc.disconnect(); }
-        } catch (e) {}
-        sirenOsc = null; sirenInterval = null;
       }
 
       function updateSpeedUI(kmh) {
         const el = document.getElementById('speedVal');
         const card = document.getElementById('speedCard');
         el.textContent = kmh;
+        card.classList.remove('warn-orange', 'warn-red');
+
         if (kmh <= 80) {
-          el.style.color = '#22c55e'; card.style.borderColor = '#243049'; stopSiren();
-        } else if (kmh <= 85) {
-          el.style.color = '#ef4444'; card.style.borderColor = '#ef4444'; stopSiren();
+          el.style.color = '#22c55e';
+          card.style.borderColor = '#243049';
+          beepedOver80 = false;
+          stopVoiceAlert();
+        } else if (kmh >= 81 && kmh <= 84) {
+          el.style.color = '#f97316';
+          card.classList.add('warn-orange');
+          stopVoiceAlert();
+          if (!beepedOver80) {
+            beepedOver80 = true;
+            playBeepBeep();
+          }
         } else {
           el.style.color = '#ef4444';
-          if (state.sirenEnabled) startSiren(); else stopSiren();
+          card.classList.add('warn-red');
+          beepedOver80 = true;
+          startVoiceAlert();
         }
       }
 
@@ -454,9 +453,9 @@
           banner.classList.add('st-rest'); stTitle.textContent = 'ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ'; stSub.textContent = 'Έτοιμος για εκκίνηση βάρδιας';
         } else if (state.mode === 'DRIVE') {
           banner.classList.add('st-drive'); stTitle.textContent = 'ΟΔΗΓΗΣΗ ΣΕ ΕΞΕΛΙΞΗ';
-          stSub.textContent = state.had15Break ? "Έχει γίνει 15' διάλειμμα (απομένει 30')" : 'Κανονική καταγραφή χρόνου οδήγησης';
+          stSub.textContent = state.had15Break ? 'Έχει γίνει 15\' διάλειμμα (απομένει 30\')' : 'Κανονική καταγραφή χρόνου οδήγησης';
         } else if (state.mode === 'BREAK') {
-          banner.classList.add('st-break'); stTitle.textContent = 'ΔΙΑΛΕΙΜΜΑ ' + state.breakTargetMin + "'";
+          banner.classList.add('st-break'); stTitle.textContent = 'ΔΙΑΛΕΙΜΜΑ ' + state.breakTargetMin + '\'';
           stSub.textContent = 'Υπόλοιπο διαλείμματος: ' + fmtHMS(state.breakCountdownSec);
         } else if (state.mode === 'MAGNET') {
           banner.classList.add('st-magnet'); stTitle.textContent = 'ΜΑΓΝΗΤΗΣ ΚΟΥΜΠΩΜΕΝΟΣ';
@@ -528,7 +527,7 @@
         document.getElementById('weekDrive').textContent = fmtHMS(state.weekDriveSec);
         document.getElementById('week10s').textContent = state.rem10Hours + ' / 2';
         document.getElementById('week15s').textContent = state.rem15Shifts + ' / 3';
-        document.getElementById('btnSirenToggle').textContent = state.sirenEnabled ? '🚨 >85: ON' : '🔕 >85: OFF';
+        document.getElementById('btnSirenToggle').textContent = state.soundEnabled ? '🔊 Ήχος: ON' : '🔇 Ήχος: OFF';
 
         const hList = document.getElementById('historyList');
         if (state.history.length === 0) {
@@ -594,17 +593,23 @@
       });
 
       document.getElementById('btnSirenToggle').addEventListener('click', function() {
-        state.sirenEnabled = !state.sirenEnabled;
-        if (!state.sirenEnabled) stopSiren();
+        state.soundEnabled = !state.soundEnabled;
+        if (!state.soundEnabled) stopVoiceAlert();
         saveState(); render();
       });
 
-      let testTimeout = null;
+      let t1 = null, t2 = null;
       document.getElementById('btnTestSiren').addEventListener('click', function() {
-        if (sirenPlaying) { stopSiren(); updateSpeedUI(0); return; }
-        updateSpeedUI(88);
-        if (testTimeout) clearTimeout(testTimeout);
-        testTimeout = setTimeout(function() { stopSiren(); updateSpeedUI(0); }, 4000);
+        if (t1) clearTimeout(t1);
+        if (t2) clearTimeout(t2);
+        updateSpeedUI(0);
+        updateSpeedUI(82);
+        t1 = setTimeout(function() {
+          updateSpeedUI(87);
+          t2 = setTimeout(function() {
+            updateSpeedUI(0);
+          }, 2600);
+        }, 1800);
       });
 
       document.getElementById('btnResetWeek').addEventListener('click', function() {
