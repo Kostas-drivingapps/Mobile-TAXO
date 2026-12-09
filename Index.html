@@ -208,7 +208,7 @@
 
   <script>
     (function() {
-      const STORAGE_KEY = 'mobile_taxo_state_v7';
+      const STORAGE_KEY = 'mobile_taxo_state_v8';
       const defaultState = {
         mode: 'REST', shiftActive: false, shiftStartTs: null, lastTickTs: Date.now(),
         contDriveSec: 0, dailyDriveSec: 0, dailyLimitHours: 9, shiftLimitHours: 13,
@@ -216,7 +216,7 @@
         todayBreakSec: 0, todayMagnetSec: 0, restStartTs: null,
         weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3, soundEnabled: true,
         speedOffset: 0,
-        history: [], warnedCont15: false, warnedDaily15: false, warnedShift15: false
+        history: new Array(), warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
 
       let state = Object.assign({}, defaultState);
@@ -281,6 +281,8 @@
           state.had15Break = true;
         } else if (state.breakTargetMin === 30 && state.had15Break) {
           state.contDriveSec = 0; state.had15Break = false; state.warnedCont15 = false;
+        }
+      }
 function startShiftIfNeeded() {
         if (!state.shiftActive) {
           const now = Date.now();
@@ -355,7 +357,7 @@ function startShiftIfNeeded() {
       let beepedOver80 = false;
       let voiceInterval = null;
       let over84Since = null;
-      let speedHistory = [];
+      let speedHistory = new Array();
       let lastValidKmh = null;
       let lastValidTs = 0;
 
@@ -365,7 +367,7 @@ function startShiftIfNeeded() {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (!audioCtx) audioCtx = new AudioContext();
           if (audioCtx.state === 'suspended') audioCtx.resume();
-          [0, 0.22].forEach(function(delay) {
+          new Array(0, 0.22).forEach(function(delay) {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'sine';
@@ -450,7 +452,7 @@ function startVoiceAlert() {
               lastValidTs = now;
 
               if (instantKmh < 2) {
-                speedHistory = [];
+                speedHistory.length = 0;
                 updateSpeedUI(0, false);
                 return;
               }
@@ -608,7 +610,7 @@ document.getElementById('statDrive').textContent = fmtHMS(state.dailyDriveSec);
       document.getElementById('btnB45').addEventListener('click', function() { setMode('BREAK', 45); });
 
       document.getElementById('btnCalib').addEventListener('click', function() {
-        const steps = [0, -1, -2, 1, 2];
+        const steps = new Array(0, -1, -2, 1, 2);
         const idx = steps.indexOf(state.speedOffset || 0);
         state.speedOffset = steps[(idx + 1) % steps.length];
         saveState(); render();
