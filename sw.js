@@ -4,8 +4,7 @@ const ASSETS = [
   '/index.html',
   '/manifest.json',
   '/icon-192.png',
-  '/icon-512.png',
-  '/siren.mp3'
+  '/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -33,3 +32,5 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(event.request))
+  );
+});
