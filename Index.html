@@ -101,6 +101,7 @@
     .stat-row:last-child { border-bottom: none; }
     .stat-val { font-weight: 800; font-variant-numeric: tabular-nums; }
     .hist-item { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
+  </style>
 </head>
 <body>
 
@@ -145,7 +146,7 @@
 
     <div class="speed-card" id="speedCard">
       <div class="speed-top">
-        <button class="siren-toggle" id="btnCalib">±0 km</button>
+        <span class="card-label">GPS km/h (-1)</span>
         <button class="siren-toggle" id="btnSirenToggle">🔊 ON</button>
       </div>
       <div class="speed-num" id="speedVal">0</div>
@@ -193,7 +194,8 @@
     <div class="stat-row"><span>Χρόνος Μαγνήτη Σήμερα:</span><span class="stat-val" id="statMagnet">00:00:00</span></div>
     <div class="stat-row"><span>Συνολική Διάρκεια Βάρδιας:</span><span class="stat-val" id="statShift">00:00:00</span></div>
   </div>
-<div class="card tab-panel" id="tab-week">
+
+  <div class="card tab-panel" id="tab-week">
     <div class="stat-row"><span>Εβδομαδιαία Οδήγηση (Όριο 56ω):</span><span class="stat-val" id="weekDrive">00:00:00</span></div>
     <div class="stat-row"><span>Διαθέσιμα 10ωρα Εβδομάδας:</span><span class="stat-val" id="week10s">2 / 2</span></div>
     <div class="stat-row"><span>Διαθέσιμα 15ωρα (Μειωμένη 9ω):</span><span class="stat-val" id="week15s">3 / 3</span></div>
@@ -205,17 +207,15 @@
   <div class="card tab-panel" id="tab-history">
     <div id="historyList" style="color: #94a3b8; font-size: 13px;">Δεν υπάρχουν καταχωρημένες βάρδιες ακόμα.</div>
   </div>
-
-  <script>
+<script>
     (function() {
-      const STORAGE_KEY = 'mobile_taxo_state_v8';
+      const STORAGE_KEY = 'mobile_taxo_state_v9';
       const defaultState = {
         mode: 'REST', shiftActive: false, shiftStartTs: null, lastTickTs: Date.now(),
         contDriveSec: 0, dailyDriveSec: 0, dailyLimitHours: 9, shiftLimitHours: 13,
         breakCountdownSec: 0, breakTargetMin: 0, had15Break: false,
         todayBreakSec: 0, todayMagnetSec: 0, restStartTs: null,
         weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3, soundEnabled: true,
-        speedOffset: 0,
         history: new Array(), warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
 
@@ -283,7 +283,8 @@
           state.contDriveSec = 0; state.had15Break = false; state.warnedCont15 = false;
         }
       }
-function startShiftIfNeeded() {
+
+      function startShiftIfNeeded() {
         if (!state.shiftActive) {
           const now = Date.now();
           if (state.restStartTs) {
@@ -323,8 +324,7 @@ function startShiftIfNeeded() {
         }
         saveState(); render();
       }
-
-      function endShift() {
+function endShift() {
         catchUpTime();
         if (!state.shiftActive) { alert('Δεν υπάρχει ενεργή βάρδια.'); return; }
         if (!confirm('Ολοκλήρωση βάρδιας και μηδενισμός μετρητών;')) return;
@@ -380,7 +380,8 @@ function startShiftIfNeeded() {
           });
         } catch (e) {}
       }
-function startVoiceAlert() {
+
+      function startVoiceAlert() {
         if (voiceInterval) return;
         if (state.soundEnabled) speak('Υπέρβαση ορίου ταχύτητας');
         voiceInterval = setInterval(function() {
@@ -396,7 +397,7 @@ function startVoiceAlert() {
       }
 
       function updateSpeedUI(rawKmh, bypassDelay) {
-        const kmh = Math.max(0, Math.round(rawKmh + (state.speedOffset || 0)));
+        const kmh = rawKmh > 0 ? Math.max(0, Math.round(rawKmh) - 1) : 0;
         const el = document.getElementById('speedVal');
         const card = document.getElementById('speedCard');
         el.textContent = kmh;
@@ -430,8 +431,7 @@ function startVoiceAlert() {
           }
         }
       }
-
-      try {
+try {
         if ('geolocation' in navigator) {
           navigator.geolocation.watchPosition(
             function(pos) {
@@ -467,7 +467,8 @@ function startVoiceAlert() {
           );
         }
       } catch (e) {}
-function render() {
+
+      function render() {
         const now = new Date();
         document.getElementById('liveTime').textContent =
           String(now.getHours()).padStart(2, '0') + ':' +
@@ -516,8 +517,7 @@ function render() {
         const shiftBar = document.getElementById('shiftBar');
         shiftBar.style.width = Math.max(0, Math.min(100, (remShift / maxShift) * 100)) + '%';
         shiftBar.style.background = remShift <= 900 ? '#ef4444' : '#22c55e';
-
-        const btn15 = document.getElementById('btnToggle15');
+const btn15 = document.getElementById('btnToggle15');
         if (state.rem15Shifts <= 0 && state.shiftLimitHours === 13) {
           btn15.textContent = '🔒 Μόνο 13ωρο (0/3 15ω)'; btn15.classList.add('locked');
         } else {
@@ -550,16 +550,14 @@ function render() {
             document.getElementById('restReady11').textContent = '--:--';
           }
         }
-document.getElementById('statDrive').textContent = fmtHMS(state.dailyDriveSec);
+
+        document.getElementById('statDrive').textContent = fmtHMS(state.dailyDriveSec);
         document.getElementById('statBreak').textContent = fmtHMS(state.todayBreakSec);
         document.getElementById('statMagnet').textContent = fmtHMS(state.todayMagnetSec);
         document.getElementById('statShift').textContent = fmtHMS(elapsedShift);
         document.getElementById('weekDrive').textContent = fmtHMS(state.weekDriveSec);
         document.getElementById('week10s').textContent = state.rem10Hours + ' / 2';
         document.getElementById('week15s').textContent = state.rem15Shifts + ' / 3';
-
-        const off = state.speedOffset || 0;
-        document.getElementById('btnCalib').textContent = (off > 0 ? '+' + off : (off === 0 ? '±0' : off)) + ' km';
         document.getElementById('btnSirenToggle').textContent = state.soundEnabled ? '🔊 ON' : '🔇 OFF';
 
         const hList = document.getElementById('historyList');
@@ -609,13 +607,6 @@ document.getElementById('statDrive').textContent = fmtHMS(state.dailyDriveSec);
       document.getElementById('btnB30').addEventListener('click', function() { setMode('BREAK', 30); });
       document.getElementById('btnB45').addEventListener('click', function() { setMode('BREAK', 45); });
 
-      document.getElementById('btnCalib').addEventListener('click', function() {
-        const steps = new Array(0, -1, -2, 1, 2);
-        const idx = steps.indexOf(state.speedOffset || 0);
-        state.speedOffset = steps[(idx + 1) % steps.length];
-        saveState(); render();
-      });
-
       document.getElementById('btnToggle10').addEventListener('click', function() {
         if (state.dailyLimitHours === 9) {
           if (state.rem10Hours <= 0) { alert('Έχουν εξαντληθεί τα 2 δεκάωρα αυτής της εβδομάδας.'); return; }
@@ -642,13 +633,12 @@ document.getElementById('statDrive').textContent = fmtHMS(state.dailyDriveSec);
       document.getElementById('btnTestSiren').addEventListener('click', function() {
         if (t1) clearTimeout(t1);
         if (t2) clearTimeout(t2);
-        const off = state.speedOffset || 0;
-        updateSpeedUI(0 - off, true);
-        updateSpeedUI(82 - off, true);
+        updateSpeedUI(0, true);
+        updateSpeedUI(83, true);
         t1 = setTimeout(function() {
-          updateSpeedUI(87 - off, true);
+          updateSpeedUI(88, true);
           t2 = setTimeout(function() {
-            updateSpeedUI(0 - off, true);
+            updateSpeedUI(0, true);
           }, 2600);
         }, 1800);
       });
