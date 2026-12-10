@@ -91,6 +91,10 @@
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
     }
     .speed-top, .speed-bottom { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .offset-btn {
+      background: #1e293b; border: 1px solid #3b82f6; color: #60a5fa;
+      border-radius: 8px; padding: 3px 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
     .siren-toggle {
       background: #1e293b; border: 1px solid #475569; color: #f8fafc;
       border-radius: 8px; padding: 3px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
@@ -183,7 +187,7 @@
 
     <div class="speed-card" id="speedCard">
       <div class="speed-top">
-        <span class="card-label" id="speedSourceLabel">GPS km/h (-1)</span>
+        <button class="offset-btn" id="btnGpsOffset">GPS (-1)</button>
         <button class="siren-toggle" id="btnSirenToggle">🔊 ON</button>
       </div>
       <div class="speed-num" id="speedVal">0</div>
@@ -257,6 +261,7 @@
         breakCountdownSec: 0, breakTargetMin: 0, had15Break: false,
         todayBreakSec: 0, todayMagnetSec: 0, restStartTs: null,
         weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3, soundEnabled: true,
+        gpsOffset: -1,
         history: [], warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
 
@@ -264,6 +269,7 @@
       try {
         var saved = localStorage.getItem(STORAGE_KEY);
         if (saved) state = Object.assign({}, defaultState, JSON.parse(saved));
+        if (typeof state.gpsOffset !== "number") state.gpsOffset = -1;
       } catch (e) {}
 
       function saveState() {
@@ -305,6 +311,21 @@
         if (dayW > 0 && dateW > 0) {
           var scaleX = dayW / dateW;
           dateEl.style.transform = "scaleX(" + scaleX.toFixed(3) + ")";
+        }
+      }
+
+      function updateOffsetButtonUI() {
+        var btn = document.getElementById("btnGpsOffset");
+        if (!btn) return;
+        if (obdConnected) {
+          btn.textContent = "ΤΑΧΟΓΡΑΦΟΣ";
+          btn.style.borderColor = "#22c55e";
+          btn.style.color = "#4ade80";
+        } else {
+          var lbl = state.gpsOffset > 0 ? "+" + state.gpsOffset : String(state.gpsOffset);
+          btn.textContent = "GPS (" + lbl + ") ⇄";
+          btn.style.borderColor = "#3b82f6";
+          btn.style.color = "#60a5fa";
         }
       }
 
@@ -434,7 +455,7 @@
       function updateSpeedUI(rawKmh, bypassDelay, isTachoSource) {
         var kmh = isTachoSource
           ? Math.max(0, Math.round(rawKmh))
-          : (rawKmh > 0 ? Math.max(0, Math.round(rawKmh) - 1) : 0);
+          : (rawKmh > 0 ? Math.max(0, Math.round(rawKmh) + state.gpsOffset) : 0);
 
         var el = document.getElementById("speedVal");
         var card = document.getElementById("speedCard");
@@ -523,7 +544,7 @@
         var btn = document.getElementById("btnObdConnect");
         btn.textContent = "🔌 OBD";
         btn.classList.remove("connected");
-        document.getElementById("speedSourceLabel").textContent = "GPS km/h (-1)";
+        updateOffsetButtonUI();
         document.getElementById("gpsStatus").textContent = "OBD αποσυνδέθηκε • GPS";
         speak("Αποσύνδεση ταχογράφου");
       }
@@ -571,7 +592,7 @@
           obdConnected = true;
           btn.textContent = "✅ TAXO";
           btn.classList.add("connected");
-          document.getElementById("speedSourceLabel").textContent = "ΤΑΧΟΓΡΑΦΟΣ km/h";
+          updateOffsetButtonUI();
           statusEl.textContent = "DAF J1939 Ενεργό";
           speak("Ταχογράφος συνδεδεμένος");
 
@@ -644,6 +665,7 @@
           now.getFullYear();
         document.getElementById("liveDay").textContent = GREEK_DAYS[now.getDay()];
         matchDateWidthToDay();
+        updateOffsetButtonUI();
 
         var banner = document.getElementById("statusBanner");
         var stTitle = document.getElementById("statusTitle");
@@ -769,6 +791,18 @@
         render();
       }, 1000);
 
+      document.getElementById("btnGpsOffset").addEventListener("click", function() {
+        if (obdConnected) return;
+        var steps = [0, -1, -2, -3, -4, +1, +2];
+        var idx = steps.indexOf(state.gpsOffset);
+        state.gpsOffset = steps[(idx + 1) % steps.length];
+        saveState();
+        updateOffsetButtonUI();
+        if (lastValidKmh !== null && lastValidKmh >= 2) {
+          updateSpeedUI(lastValidKmh, false, false);
+        }
+      });
+
       document.getElementById("btnObdConnect").addEventListener("click", toggleObdConnection);
       document.getElementById("btnDrive").addEventListener("click", function() { setMode("DRIVE", 0); });
       document.getElementById("btnEnd").addEventListener("click", endShift);
@@ -803,12 +837,12 @@
       document.getElementById("btnTestSiren").addEventListener("click", function() {
         if (t1) clearTimeout(t1);
         if (t2) clearTimeout(t2);
-        updateSpeedUI(0, true, obdConnected);
-        updateSpeedUI(83, true, obdConnected);
+        updateSpeedUI(0, true, true);
+        updateSpeedUI(83, true, true);
         t1 = setTimeout(function() {
-          updateSpeedUI(88, true, obdConnected);
+          updateSpeedUI(88, true, true);
           t2 = setTimeout(function() {
-            updateSpeedUI(0, true, obdConnected);
+            updateSpeedUI(0, true, true);
           }, 2600);
         }, 1800);
       });
