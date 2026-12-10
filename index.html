@@ -232,10 +232,10 @@
 
   <script>
     (function() {
-      const STORAGE_KEY = "mobile_taxo_state_v9";
-      const GREEK_DAYS = ["ΚΥΡΙΑΚΗ", "ΔΕΥΤΕΡΑ", "ΤΡΙΤΗ", "ΤΕΤΑΡΤΗ", "ΠΕΜΠΤΗ", "ΠΑΡΑΣΚΕΥΗ", "ΣΑΒΒΑΤΟ"];
+      var STORAGE_KEY = "mobile_taxo_state_v9";
+      var GREEK_DAYS = ["ΚΥΡΙΑΚΗ", "ΔΕΥΤΕΡΑ", "ΤΡΙΤΗ", "ΤΕΤΑΡΤΗ", "ΠΕΜΠΤΗ", "ΠΑΡΑΣΚΕΥΗ", "ΣΑΒΒΑΤΟ"];
 
-      const defaultState = {
+      var defaultState = {
         mode: "REST", shiftActive: false, shiftStartTs: null, lastTickTs: Date.now(),
         contDriveSec: 0, dailyDriveSec: 0, dailyLimitHours: 9, shiftLimitHours: 13,
         breakCountdownSec: 0, breakTargetMin: 0, had15Break: false,
@@ -244,9 +244,9 @@
         history: [], warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
 
-      let state = Object.assign({}, defaultState);
+      var state = Object.assign({}, defaultState);
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        var saved = localStorage.getItem(STORAGE_KEY);
         if (saved) state = Object.assign({}, defaultState, JSON.parse(saved));
       } catch (e) {}
 
@@ -258,7 +258,7 @@
         try {
           if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
+            var u = new SpeechSynthesisUtterance(text);
             u.lang = "el-GR";
             window.speechSynthesis.speak(u);
           }
@@ -266,22 +266,22 @@
       }
 
       function fmtHMS(totalSec) {
-        const s = Math.max(0, Math.floor(totalSec));
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const sec = s % 60;
+        var s = Math.max(0, Math.floor(totalSec));
+        var h = Math.floor(s / 3600);
+        var m = Math.floor((s % 3600) / 60);
+        var sec = s % 60;
         return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
       }
 
       function fmtHM(ts) {
         if (!ts) return "--:--";
-        const d = new Date(ts);
+        var d = new Date(ts);
         return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
       }
 
       function catchUpTime() {
-        const now = Date.now();
-        const delta = Math.floor((now - (state.lastTickTs || now)) / 1000);
+        var now = Date.now();
+        var delta = Math.floor((now - (state.lastTickTs || now)) / 1000);
         state.lastTickTs = now;
         if (delta <= 0) return;
         if (state.mode === "DRIVE") {
@@ -311,9 +311,9 @@
 
       function startShiftIfNeeded() {
         if (!state.shiftActive) {
-          const now = Date.now();
+          var now = Date.now();
           if (state.restStartTs) {
-            const restHours = (now - state.restStartTs) / 3600000;
+            var restHours = (now - state.restStartTs) / 3600000;
             if (restHours >= 24) {
               state.weekDriveSec = 0; state.rem10Hours = 2; state.rem15Shifts = 3;
             } else if (restHours >= 9 && restHours < 11) {
@@ -354,8 +354,8 @@
         catchUpTime();
         if (!state.shiftActive) { alert("Δεν υπάρχει ενεργή βάρδια."); return; }
         if (!confirm("Ολοκλήρωση βάρδιας και μηδενισμός μετρητών;")) return;
-        const now = Date.now();
-        const totalShiftSec = Math.floor((now - state.shiftStartTs) / 1000);
+        var now = Date.now();
+        var totalShiftSec = Math.floor((now - state.shiftStartTs) / 1000);
         if (state.dailyLimitHours === 10 && state.rem10Hours > 0) state.rem10Hours -= 1;
         if ((state.shiftLimitHours === 15 || totalShiftSec > 13 * 3600) && state.rem15Shifts > 0) state.rem15Shifts -= 1;
 
@@ -379,24 +379,24 @@
         saveState(); render();
       }
 
-      let audioCtx = null;
-      let beepedOver80 = false;
-      let voiceInterval = null;
-      let over84Since = null;
-      let speedHistory = [];
-      let lastValidKmh = null;
-      let lastValidTs = 0;
-      let obdConnected = false;
+      var audioCtx = null;
+      var beepedOver80 = false;
+      var voiceInterval = null;
+      var over84Since = null;
+      var speedHistory = [];
+      var lastValidKmh = null;
+      var lastValidTs = 0;
+      var obdConnected = false;
 
       function playBeepBeep() {
         if (!state.soundEnabled) return;
         try {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          var AudioContext = window.AudioContext || window.webkitAudioContext;
           if (!audioCtx) audioCtx = new AudioContext();
           if (audioCtx.state === "suspended") audioCtx.resume();
           [0, 0.22].forEach(function(delay) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
             osc.type = "sine";
             osc.frequency.value = 1150;
             gain.gain.value = 0.35;
@@ -424,12 +424,12 @@
       }
 
       function updateSpeedUI(rawKmh, bypassDelay, isTachoSource) {
-        const kmh = isTachoSource
+        var kmh = isTachoSource
           ? Math.max(0, Math.round(rawKmh))
           : (rawKmh > 0 ? Math.max(0, Math.round(rawKmh) - 1) : 0);
 
-        const el = document.getElementById("speedVal");
-        const card = document.getElementById("speedCard");
+        var el = document.getElementById("speedVal");
+        var card = document.getElementById("speedCard");
         el.textContent = kmh;
         card.classList.remove("warn-orange", "warn-red");
 
@@ -452,7 +452,7 @@
           el.style.color = "#ef4444";
           card.classList.add("warn-red");
           beepedOver80 = true;
-          const now = Date.now();
+          var now = Date.now();
           if (bypassDelay) {
             startVoiceAlert();
           } else {
@@ -462,46 +462,44 @@
         }
       }
 
-      // ==========================================
-      // ΣΥΝΔΕΣΗ ΤΑΧΟΓΡΑΦΟΥ DAF XF 105 (VGATE VLINKER MS - J1939)
-      // ==========================================
-      let obdDevice = null;
-      let obdWriteChar = null;
-      let obdPollTimer = null;
-      let obdRxBuffer = "";
+      var obdDevice = null;
+      var obdWriteChar = null;
+      var obdPollTimer = null;
+      var obdRxBuffer = "";
 
-      const VLINKER_SERVICE = "0000fff0-0000-1000-8000-00805f9b34fb";
-      const VLINKER_WRITE   = "0000fff2-0000-1000-8000-00805f9b34fb";
-      const VLINKER_NOTIFY  = "0000fff1-0000-1000-8000-00805f9b34fb";
+      var VLINKER_SERVICE = "0000fff0-0000-1000-8000-00805f9b34fb";
+      var VLINKER_WRITE   = "0000fff2-0000-1000-8000-00805f9b34fb";
+      var VLINKER_NOTIFY  = "0000fff1-0000-1000-8000-00805f9b34fb";
 
-      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      function sleep(ms) {
+        return new Promise(function(r) { setTimeout(r, ms); });
+      }
 
       async function sendObdCmd(cmd) {
         if (!obdWriteChar) return;
-        const enc = new TextEncoder();
-        await obdWriteChar.writeValue(enc.encode(cmd + ""));
+        var enc = new TextEncoder();
+        await obdWriteChar.writeValue(enc.encode(cmd + "\r"));
         await sleep(90);
       }
 
       function handleObdNotify(event) {
-        const dec = new TextDecoder();
+        var dec = new TextDecoder();
         obdRxBuffer += dec.decode(event.target.value);
 
-        if (obdRxBuffer.includes(">")) {
-          const lines = obdRxBuffer.split(/[
->]+/);
+        if (obdRxBuffer.indexOf(">") !== -1) {
+          var lines = obdRxBuffer.split(/[\r\n>]+/);
           obdRxBuffer = "";
 
-          for (let i = 0; i < lines.length; i++) {
-            const clean = lines[i].replace(/\s+/g, "").toUpperCase();
-            const idx = clean.indexOf("FEF1");
+          for (var i = 0; i < lines.length; i++) {
+            var clean = lines[i].replace(/\s+/g, "").toUpperCase();
+            var idx = clean.indexOf("FEF1");
             if (idx !== -1 && clean.length >= idx + 12) {
-              const dataStart = idx + 6;
+              var dataStart = idx + 6;
               if (clean.length >= dataStart + 6) {
-                const byte2 = parseInt(clean.substring(dataStart + 2, dataStart + 4), 16);
-                const byte3 = parseInt(clean.substring(dataStart + 4, dataStart + 6), 16);
+                var byte2 = parseInt(clean.substring(dataStart + 2, dataStart + 4), 16);
+                var byte3 = parseInt(clean.substring(dataStart + 4, dataStart + 6), 16);
                 if (!isNaN(byte2) && !isNaN(byte3) && !(byte2 === 255 && byte3 === 255)) {
-                  const tachoKmh = ((byte3 * 256) + byte2) / 256;
+                  var tachoKmh = ((byte3 * 256) + byte2) / 256;
                   updateSpeedUI(tachoKmh, false, true);
                 }
               }
@@ -514,7 +512,7 @@
         obdConnected = false;
         obdWriteChar = null;
         if (obdPollTimer) { clearInterval(obdPollTimer); obdPollTimer = null; }
-        const btn = document.getElementById("btnObdConnect");
+        var btn = document.getElementById("btnObdConnect");
         btn.textContent = "🔌 OBD";
         btn.classList.remove("connected");
         document.getElementById("speedSourceLabel").textContent = "GPS km/h (-1)";
@@ -534,8 +532,8 @@
           return;
         }
 
-        const btn = document.getElementById("btnObdConnect");
-        const statusEl = document.getElementById("gpsStatus");
+        var btn = document.getElementById("btnObdConnect");
+        var statusEl = document.getElementById("gpsStatus");
 
         try {
           statusEl.textContent = "Αναζήτηση vLinker...";
@@ -547,10 +545,10 @@
           obdDevice.addEventListener("gattserverdisconnected", onObdDisconnected);
           statusEl.textContent = "Σύνδεση με DAF...";
 
-          const server = await obdDevice.gatt.connect();
-          const service = await server.getPrimaryService(VLINKER_SERVICE);
+          var server = await obdDevice.gatt.connect();
+          var service = await server.getPrimaryService(VLINKER_SERVICE);
           obdWriteChar = await service.getCharacteristic(VLINKER_WRITE);
-          const notifyChar = await service.getCharacteristic(VLINKER_NOTIFY);
+          var notifyChar = await service.getCharacteristic(VLINKER_NOTIFY);
 
           await notifyChar.startNotifications();
           notifyChar.addEventListener("characteristicvaluechanged", handleObdNotify);
@@ -571,7 +569,7 @@
 
           obdPollTimer = setInterval(function() {
             if (obdConnected && obdWriteChar) {
-              obdWriteChar.writeValue(new TextEncoder().encode("00FEF1")).catch(function() {});
+              obdWriteChar.writeValue(new TextEncoder().encode("00FEF1\r")).catch(function() {});
             }
           }, 700);
 
@@ -583,25 +581,22 @@
         }
       }
 
-      // ==========================================
-      // ΕΦΕΔΡΙΚΟ GPS
-      // ==========================================
       try {
         if ("geolocation" in navigator) {
           navigator.geolocation.watchPosition(
             function(pos) {
               if (obdConnected) return;
 
-              const acc = pos.coords.accuracy || 999;
+              var acc = pos.coords.accuracy || 999;
               document.getElementById("gpsStatus").textContent = "GPS ±" + Math.round(acc) + "m";
               if (acc > 20) return;
 
-              const spd = pos.coords.speed;
-              const instantKmh = spd !== null && !isNaN(spd) ? spd * 3.6 : 0;
-              const now = Date.now();
+              var spd = pos.coords.speed;
+              var instantKmh = spd !== null && !isNaN(spd) ? spd * 3.6 : 0;
+              var now = Date.now();
 
               if (lastValidKmh !== null && (now - lastValidTs) < 3000) {
-                const secDiff = Math.max(1, (now - lastValidTs) / 1000);
+                var secDiff = Math.max(1, (now - lastValidTs) / 1000);
                 if (Math.abs(instantKmh - lastValidKmh) > 9 * secDiff) return;
               }
 
@@ -616,7 +611,7 @@
 
               speedHistory.push(instantKmh);
               if (speedHistory.length > 3) speedHistory.shift();
-              const avgKmh = speedHistory.reduce(function(a, b) { return a + b; }, 0) / speedHistory.length;
+              var avgKmh = speedHistory.reduce(function(a, b) { return a + b; }, 0) / speedHistory.length;
               updateSpeedUI(avgKmh, false, false);
             },
             function() {
@@ -630,7 +625,7 @@
       } catch (e) {}
 
       function render() {
-        const now = new Date();
+        var now = new Date();
         document.getElementById("liveTime").textContent =
           String(now.getHours()).padStart(2, "0") + ":" +
           String(now.getMinutes()).padStart(2, "0") + ":" +
@@ -638,49 +633,49 @@
         document.getElementById("liveDate").textContent = now.toLocaleDateString("el-GR");
         document.getElementById("liveDay").textContent = GREEK_DAYS[now.getDay()];
 
-        const banner = document.getElementById("statusBanner");
-        const stTitle = document.getElementById("statusTitle");
-        const stSub = document.getElementById("statusSub");
+        var banner = document.getElementById("statusBanner");
+        var stTitle = document.getElementById("statusTitle");
+        var stSub = document.getElementById("statusSub");
         banner.className = "status-banner";
 
         if (state.mode === "REST") {
           banner.classList.add("st-rest"); stTitle.textContent = "ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ"; stSub.textContent = "Έτοιμος για εκκίνηση βάρδιας";
         } else if (state.mode === "DRIVE") {
           banner.classList.add("st-drive"); stTitle.textContent = "ΟΔΗΓΗΣΗ ΣΕ ΕΞΕΛΙΞΗ";
-          stSub.textContent = state.had15Break ? "Έχει γίνει 15' διάλειμμα (απομένει 30')" : "Κανονική καταγραφή χρόνου οδήγησης";
+          stSub.textContent = state.had15Break ? "Έχει γίνει 15 λεπτά διάλειμμα (απομένει 30)" : "Κανονική καταγραφή χρόνου οδήγησης";
         } else if (state.mode === "BREAK") {
-          banner.classList.add("st-break"); stTitle.textContent = "ΔΙΑΛΕΙΜΜΑ " + state.breakTargetMin + "'";
+          banner.classList.add("st-break"); stTitle.textContent = "ΔΙΑΛΕΙΜΜΑ " + state.breakTargetMin + " ΛΕΠΤΩΝ";
           stSub.textContent = "Υπόλοιπο διαλείμματος: " + fmtHMS(state.breakCountdownSec);
         } else if (state.mode === "MAGNET") {
           banner.classList.add("st-magnet"); stTitle.textContent = "ΜΑΓΝΗΤΗΣ ΚΟΥΜΠΩΜΕΝΟΣ";
           stSub.textContent = "9ωρο παγωμένο • 4,5ωρο μηδενίζει στο ξεκλείδωμα";
         }
 
-        const maxCont = 4.5 * 3600;
-        const remCont = Math.max(0, maxCont - state.contDriveSec);
+        var maxCont = 4.5 * 3600;
+        var remCont = Math.max(0, maxCont - state.contDriveSec);
         document.getElementById("contTimer").textContent = fmtHMS(remCont);
-        const contBar = document.getElementById("contBar");
+        var contBar = document.getElementById("contBar");
         contBar.style.width = Math.max(0, Math.min(100, (remCont / maxCont) * 100)) + "%";
         contBar.style.background = remCont <= 900 ? "#ef4444" : "#22c55e";
 
-        const maxDaily = state.dailyLimitHours * 3600;
-        const remDaily = Math.max(0, maxDaily - state.dailyDriveSec);
+        var maxDaily = state.dailyLimitHours * 3600;
+        var remDaily = Math.max(0, maxDaily - state.dailyDriveSec);
         document.getElementById("dailyLabel").textContent = "ΗΜΕΡΗΣΙΑ (" + state.dailyLimitHours + "Ω)";
         document.getElementById("dailyTimer").textContent = fmtHMS(remDaily);
-        const dailyBar = document.getElementById("dailyBar");
+        var dailyBar = document.getElementById("dailyBar");
         dailyBar.style.width = Math.max(0, Math.min(100, (remDaily / maxDaily) * 100)) + "%";
         dailyBar.style.background = remDaily <= 900 ? "#ef4444" : "#22c55e";
 
-        const maxShift = state.shiftLimitHours * 3600;
-        const elapsedShift = state.shiftActive && state.shiftStartTs ? Math.floor((Date.now() - state.shiftStartTs) / 1000) : 0;
-        const remShift = state.shiftActive ? Math.max(0, maxShift - elapsedShift) : maxShift;
+        var maxShift = state.shiftLimitHours * 3600;
+        var elapsedShift = state.shiftActive && state.shiftStartTs ? Math.floor((Date.now() - state.shiftStartTs) / 1000) : 0;
+        var remShift = state.shiftActive ? Math.max(0, maxShift - elapsedShift) : maxShift;
         document.getElementById("shiftLabel").textContent = "ΠΛΑΤΟΣ ΒΑΡΔΙΑΣ (" + state.shiftLimitHours + " ΩΡΕΣ)";
         document.getElementById("shiftTimer").textContent = fmtHMS(remShift);
-        const shiftBar = document.getElementById("shiftBar");
+        var shiftBar = document.getElementById("shiftBar");
         shiftBar.style.width = Math.max(0, Math.min(100, (remShift / maxShift) * 100)) + "%";
         shiftBar.style.background = remShift <= 900 ? "#ef4444" : "#22c55e";
 
-        const btn15 = document.getElementById("btnToggle15");
+        var btn15 = document.getElementById("btnToggle15");
         if (state.rem15Shifts <= 0 && state.shiftLimitHours === 13) {
           btn15.textContent = "🔒 Μόνο 13ωρο (0/3 15ω)"; btn15.classList.add("locked");
         } else {
@@ -695,7 +690,7 @@
           document.getElementById("shiftTimes").textContent = "Έναρξη: --:-- | Λήξη: --:--";
         }
 
-        const restBadge = document.getElementById("restBadge");
+        var restBadge = document.getElementById("restBadge");
         if (state.shiftActive) {
           restBadge.textContent = "Ενεργή Βάρδια";
           document.getElementById("restStart").textContent = "--:--";
@@ -723,7 +718,7 @@
         document.getElementById("week15s").textContent = state.rem15Shifts + " / 3";
         document.getElementById("btnSirenToggle").textContent = state.soundEnabled ? "🔊 ON" : "🔇 OFF";
 
-        const hList = document.getElementById("historyList");
+        var hList = document.getElementById("historyList");
         if (state.history.length === 0) {
           hList.innerHTML = "Δεν υπάρχουν καταχωρημένες βάρδιες ακόμα.";
         } else {
@@ -738,20 +733,20 @@
         catchUpTime();
 
         if (state.mode === "DRIVE") {
-          const remCont = (4.5 * 3600) - state.contDriveSec;
+          var remCont = (4.5 * 3600) - state.contDriveSec;
           if (remCont <= 900 && remCont > 0 && !state.warnedCont15) {
             state.warnedCont15 = true;
             if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για διάλειμμα");
           }
-          const remDaily = (state.dailyLimitHours * 3600) - state.dailyDriveSec;
+          var remDaily = (state.dailyLimitHours * 3600) - state.dailyDriveSec;
           if (remDaily <= 900 && remDaily > 0 && !state.warnedDaily15) {
             state.warnedDaily15 = true;
             if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για τέλος ημερήσιας οδήγησης");
           }
         }
         if (state.shiftActive && state.shiftStartTs) {
-          const elapsedShift = Math.floor((Date.now() - state.shiftStartTs) / 1000);
-          const remShift = (state.shiftLimitHours * 3600) - elapsedShift;
+          var elapsedShift = Math.floor((Date.now() - state.shiftStartTs) / 1000);
+          var remShift = (state.shiftLimitHours * 3600) - elapsedShift;
           if (remShift <= 900 && remShift > 0 && !state.warnedShift15) {
             state.warnedShift15 = true;
             if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για λήξη βάρδιας");
@@ -792,7 +787,7 @@
         saveState(); render();
       });
 
-      let t1 = null, t2 = null;
+      var t1 = null, t2 = null;
       document.getElementById("btnTestSiren").addEventListener("click", function() {
         if (t1) clearTimeout(t1);
         if (t2) clearTimeout(t2);
