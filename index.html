@@ -20,22 +20,28 @@
     .brand { font-size: 21px; font-weight: 800; letter-spacing: 0.5px; white-space: nowrap; }
     .brand-green { color: #22c55e; font-style: italic; }
     .brand-red { color: #ef4444; }
-    .day-badge {
-      background: #131b2e;
-      border: 1px solid #243049;
-      border-radius: 10px;
-      padding: 4px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #38bdf8;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
+    .day-box {
       text-align: center;
       white-space: nowrap;
     }
+    .live-day {
+      font-size: 20px;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .live-date {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
     .clock-box { text-align: right; white-space: nowrap; }
     .live-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
-    .live-date { font-size: 11px; color: #94a3b8; }
     .status-banner {
       background: #1e293b; border: 1px solid #334155; border-radius: 14px;
       min-height: 76px; padding: 10px 14px; display: flex; flex-direction: column;
@@ -127,10 +133,12 @@
 
   <div class="header">
     <div class="brand"><span class="brand-green">Mobile</span> <span class="brand-red">TAXO</span></div>
-    <div class="day-badge" id="liveDay">---</div>
+    <div class="day-box">
+      <div class="live-day" id="liveDay">---</div>
+      <div class="live-date" id="liveDate">--/--/----</div>
+    </div>
     <div class="clock-box">
       <div class="live-time" id="liveTime">--:--:--</div>
-      <div class="live-date" id="liveDate">--/--/----</div>
     </div>
   </div>
 
@@ -379,34 +387,13 @@
         saveState(); render();
       }
 
-      var audioCtx = null;
-      var beepedOver80 = false;
+      var announcedOver80 = false;
       var voiceInterval = null;
       var over84Since = null;
       var speedHistory = [];
       var lastValidKmh = null;
       var lastValidTs = 0;
       var obdConnected = false;
-
-      function playBeepBeep() {
-        if (!state.soundEnabled) return;
-        try {
-          var AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (!audioCtx) audioCtx = new AudioContext();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          [0, 0.22].forEach(function(delay) {
-            var osc = audioCtx.createOscillator();
-            var gain = audioCtx.createGain();
-            osc.type = "sine";
-            osc.frequency.value = 1150;
-            gain.gain.value = 0.35;
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(audioCtx.currentTime + delay);
-            osc.stop(audioCtx.currentTime + delay + 0.13);
-          });
-        } catch (e) {}
-      }
 
       function startVoiceAlert() {
         if (voiceInterval) return;
@@ -436,7 +423,7 @@
         if (kmh <= 80) {
           el.style.color = "#22c55e";
           card.style.borderColor = "#243049";
-          beepedOver80 = false;
+          announcedOver80 = false;
           over84Since = null;
           stopVoiceAlert();
         } else if (kmh >= 81 && kmh <= 84) {
@@ -444,14 +431,14 @@
           card.classList.add("warn-orange");
           over84Since = null;
           stopVoiceAlert();
-          if (!beepedOver80) {
-            beepedOver80 = true;
-            playBeepBeep();
+          if (!announcedOver80) {
+            announcedOver80 = true;
+            if (state.soundEnabled) speak("Ταχύτητα 82 χιλιόμετρα");
           }
         } else {
           el.style.color = "#ef4444";
           card.classList.add("warn-red");
-          beepedOver80 = true;
+          announcedOver80 = true;
           var now = Date.now();
           if (bypassDelay) {
             startVoiceAlert();
