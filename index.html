@@ -21,6 +21,10 @@
     .brand-green { color: #22c55e; font-style: italic; }
     .brand-red { color: #ef4444; }
     .day-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       white-space: nowrap;
     }
@@ -33,12 +37,16 @@
       line-height: 1.1;
     }
     .live-date {
-      font-size: 20px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 16.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: #f8fafc;
-      line-height: 1.1;
+      color: #38bdf8;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
       margin-top: 2px;
+      width: 100%;
+      text-align: center;
     }
     .clock-box { text-align: right; white-space: nowrap; }
     .live-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
@@ -133,7 +141,7 @@
 
   <div class="header">
     <div class="brand"><span class="brand-green">Mobile</span> <span class="brand-red">TAXO</span></div>
-    <div class="day-box">
+    <div class="day-box" id="dayBox">
       <div class="live-day" id="liveDay">---</div>
       <div class="live-date" id="liveDate">--/--/----</div>
     </div>
@@ -285,6 +293,19 @@
         if (!ts) return "--:--";
         var d = new Date(ts);
         return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+
+      function matchDateWidthToDay() {
+        var dayEl = document.getElementById("liveDay");
+        var dateEl = document.getElementById("liveDate");
+        if (!dayEl || !dateEl) return;
+        dateEl.style.transform = "none";
+        var dayW = dayEl.getBoundingClientRect().width;
+        var dateW = dateEl.getBoundingClientRect().width;
+        if (dayW > 0 && dateW > 0) {
+          var scaleX = dayW / dateW;
+          dateEl.style.transform = "scaleX(" + scaleX.toFixed(3) + ")";
+        }
       }
 
       function catchUpTime() {
@@ -617,8 +638,12 @@
           String(now.getHours()).padStart(2, "0") + ":" +
           String(now.getMinutes()).padStart(2, "0") + ":" +
           String(now.getSeconds()).padStart(2, "0");
-        document.getElementById("liveDate").textContent = now.toLocaleDateString("el-GR");
+        document.getElementById("liveDate").textContent =
+          String(now.getDate()).padStart(2, "0") + "/" +
+          String(now.getMonth() + 1).padStart(2, "0") + "/" +
+          now.getFullYear();
         document.getElementById("liveDay").textContent = GREEK_DAYS[now.getDay()];
+        matchDateWidthToDay();
 
         var banner = document.getElementById("statusBanner");
         var stTitle = document.getElementById("statusTitle");
