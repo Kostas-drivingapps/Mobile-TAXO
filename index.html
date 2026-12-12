@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Mobile TAXO</title>
     <style>
-        /* DAY MODE (Default - Ακριβώς η κλασική εμφάνιση & χρώματα της εφαρμογής από Ανατολή έως Δύση Ηλίου) */
         :root {
             --bg-main: #0f172a;
             --bg-card: #1e293b;
@@ -19,24 +18,6 @@
             --accent-red: #ef4444;
             --accent-purple: #a855f7;
             --speed-color: #38bdf8;
-            --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-        }
-
-        /* NIGHT MODE (Αυτόματο από Δύση έως Ανατολή Ηλίου - Σκούρο/χαμηλής φωτεινότητας για καμπίνα) */
-        body.night-mode {
-            --bg-main: #030304;
-            --bg-card: #0c0c0f;
-            --bg-card-inner: #050507;
-            --text-main: #cbd5e1;
-            --text-muted: #64748b;
-            --border-color: #1e1e24;
-            --accent-blue: #2563eb;
-            --accent-green: #16a34a;
-            --accent-amber: #d97706;
-            --accent-red: #dc2626;
-            --accent-purple: #9333ea;
-            --speed-color: #fb923c;
-            --shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
         }
 
         * {
@@ -53,7 +34,6 @@
             padding: 10px;
             max-width: 600px;
             margin: 0 auto;
-            transition: background-color 0.4s ease, color 0.4s ease;
             user-select: none;
         }
 
@@ -65,13 +45,7 @@
             padding: 10px 14px;
             border-radius: 14px;
             border: 1px solid var(--border-color);
-            box-shadow: var(--shadow);
             margin-bottom: 10px;
-        }
-
-        .brand {
-            display: flex;
-            flex-direction: column;
         }
 
         .brand h1 {
@@ -79,30 +53,6 @@
             font-weight: 800;
             letter-spacing: 0.5px;
             color: var(--accent-blue);
-        }
-
-        .sun-info {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-            font-weight: 600;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .auto-badge {
-            background: var(--bg-card-inner);
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 5px 9px;
-            border-radius: 10px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-align: center;
         }
 
         .clock-box {
@@ -129,7 +79,6 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: var(--shadow);
         }
 
         .status-title {
@@ -186,7 +135,6 @@
             flex-direction: column;
             align-items: center;
             gap: 4px;
-            box-shadow: var(--shadow);
         }
 
         .action-btn:active {
@@ -214,7 +162,6 @@
             border: 1px solid var(--border-color);
             border-radius: 14px;
             padding: 12px;
-            box-shadow: var(--shadow);
             margin-bottom: 10px;
         }
 
@@ -255,7 +202,6 @@
         }
 
         .speed-card {
-            position: relative;
             text-align: center;
             padding: 14px 12px;
         }
@@ -284,17 +230,13 @@
             cursor: pointer;
         }
 
-        .speed-display-wrap {
-            cursor: pointer;
-            padding: 6px 0;
-        }
-
         .speed-number {
             font-size: 4.5rem;
             font-weight: 900;
             line-height: 1;
             color: var(--speed-color);
             font-variant-numeric: tabular-nums;
+            padding: 6px 0;
         }
 
         .speed-number.speed-warn { color: var(--accent-amber); }
@@ -304,7 +246,6 @@
             font-size: 0.85rem;
             font-weight: 700;
             color: var(--text-muted);
-            margin-top: 2px;
         }
 
         .speed-bottom-bar {
@@ -325,62 +266,6 @@
             font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
-        }
-
-        .speed-card.fullscreen {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            border-radius: 0;
-            border: none;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 20px 18px 28px 18px;
-            background: var(--bg-main);
-        }
-
-        .speed-card.fullscreen .speed-number {
-            font-size: 34vw;
-            margin: auto 0;
-        }
-
-        .speed-card.fullscreen .speed-unit {
-            font-size: 1.3rem;
-        }
-
-        .fs-timers-strip {
-            display: none;
-        }
-
-        .speed-card.fullscreen .fs-timers-strip {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 12px 8px;
-            margin-top: 12px;
-        }
-
-        .fs-timer-item {
-            text-align: center;
-        }
-
-        .fs-timer-label {
-            font-size: 0.68rem;
-            color: var(--text-muted);
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-
-        .fs-timer-value {
-            font-size: 1.15rem;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            margin-top: 2px;
         }
 
         .rest-grid {
@@ -502,14 +387,10 @@
     <div class="header">
         <div class="brand">
             <h1>Mobile TAXO</h1>
-            <div class="sun-info" id="sunInfoText">☀️ --:-- | 🌙 --:--</div>
         </div>
-        <div class="header-right">
-            <div class="auto-badge" id="autoThemeBadge">☀️ DAY</div>
-            <div class="clock-box">
-                <div class="date-str" id="dateDisplay">--/--/----</div>
-                <div class="time-str" id="clockDisplay">--:--:--</div>
-            </div>
+        <div class="clock-box">
+            <div class="date-str" id="dateDisplay">--/--/----</div>
+            <div class="time-str" id="clockDisplay">--:--:--</div>
         </div>
     </div>
 
@@ -567,7 +448,7 @@
         </div>
     </div>
 
-    <div class="card speed-card" id="speedCard">
+    <div class="card speed-card">
         <div class="speed-top-bar">
             <div class="gps-controls">
                 <button type="button" class="calib-btn" id="calibMinusBtn">-</button>
@@ -576,33 +457,15 @@
             </div>
             <div class="gps-controls">
                 <button type="button" class="icon-btn" id="voiceBtn">🔊 ON</button>
-                <button type="button" class="icon-btn" id="fsBtn" title="Πλήρης Οθόνη Ταχύμετρου">⛶</button>
             </div>
         </div>
 
-        <div class="speed-display-wrap" id="speedDisplayWrap" title="Πάτησε για Πλήρη Οθόνη / Επιστροφή">
-            <div class="speed-number" id="speedValue">0</div>
-            <div class="speed-unit">km/h</div>
-        </div>
+        <div class="speed-number" id="speedValue">0</div>
+        <div class="speed-unit">km/h</div>
 
         <div class="speed-bottom-bar">
             <span id="gpsStatusText">Αναμονή GPS...</span>
             <span id="obdStatusText">🔌 OBD 🔔</span>
-        </div>
-
-        <div class="fs-timers-strip">
-            <div class="fs-timer-item">
-                <div class="fs-timer-label">ΣΥΝΕΧΗΣ (4,5Ω)</div>
-                <div class="fs-timer-value" id="fsContTimer">04:30:00</div>
-            </div>
-            <div class="fs-timer-item">
-                <div class="fs-timer-label" id="fsDailyLabel">ΗΜΕΡΗΣΙΑ (9Ω)</div>
-                <div class="fs-timer-value" id="fsDailyTimer">09:00:00</div>
-            </div>
-            <div class="fs-timer-item">
-                <div class="fs-timer-label" id="fsSpreadLabel">ΒΑΡΔΙΑ (13Ω)</div>
-                <div class="fs-timer-value" id="fsSpreadTimer">13:00:00</div>
-            </div>
         </div>
     </div>
 
@@ -710,13 +573,11 @@
             used15hCount: 0,
             speedCalibration: -1,
             voiceEnabled: true,
-            lat: 37.9838,
-            lng: 23.7275,
             history: []
         };
 
         try {
-            var savedRaw = localStorage.getItem('mobileTaxoState_v10');
+            var savedRaw = localStorage.getItem('mobileTaxoState_v7');
             if (savedRaw) {
                 var parsed = JSON.parse(savedRaw);
                 if (parsed && typeof parsed === 'object') {
@@ -742,7 +603,7 @@
 
         function saveState() {
             try {
-                localStorage.setItem('mobileTaxoState_v10', JSON.stringify(state));
+                localStorage.setItem('mobileTaxoState_v7', JSON.stringify(state));
             } catch (e) {}
         }
 
@@ -763,84 +624,6 @@
             return pad2(dateObj.getHours()) + ':' + pad2(dateObj.getMinutes());
         }
 
-        function getSunTimes(date, lat, lng) {
-            var rad = Math.PI / 180;
-            var deg = 180 / Math.PI;
-            var startOfYear = new Date(date.getFullYear(), 0, 0);
-            var dayOfYear = Math.floor((date - startOfYear) / 86400000);
-            var zenith = 90.833;
-            var lngHour = lng / 15;
-
-            function calcTime(isSunrise) {
-                var t = dayOfYear + ((isSunrise ? 6 : 18) - lngHour) / 24;
-                var M = (0.9856 * t) - 3.289;
-                var L = M + (1.916 * Math.sin(M * rad)) + (0.020 * Math.sin(2 * M * rad)) + 282.634;
-                L = (L + 360) % 360;
-
-                var RA = deg * Math.atan(0.91764 * Math.tan(L * rad));
-                RA = (RA + 360) % 360;
-
-                var Lquadrant = Math.floor(L / 90) * 90;
-                var RAquadrant = Math.floor(RA / 90) * 90;
-                RA = (RA + (Lquadrant - RAquadrant)) / 15;
-
-                var sinDec = 0.39782 * Math.sin(L * rad);
-                var cosDec = Math.cos(Math.asin(sinDec));
-
-                var cosH = (Math.cos(zenith * rad) - (sinDec * Math.sin(lat * rad))) / (cosDec * Math.cos(lat * rad));
-                if (cosH > 1 || cosH < -1) return null;
-
-                var H = isSunrise ? (360 - deg * Math.acos(cosH)) : (deg * Math.acos(cosH));
-                H = H / 15;
-
-                var T = H + RA - (0.06571 * t) - 6.622;
-                var UT = (T - lngHour) % 24;
-                if (UT < 0) UT += 24;
-
-                var tzOffsetHours = -date.getTimezoneOffset() / 60;
-                var localT = (UT + tzOffsetHours) % 24;
-                if (localT < 0) localT += 24;
-
-                var hours = Math.floor(localT);
-                var mins = Math.round((localT - hours) * 60);
-                return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, mins, 0, 0);
-            }
-
-            return {
-                sunrise: calcTime(true),
-                sunset: calcTime(false)
-            };
-        }
-
-        function updateAutoTheme(now) {
-            var sun = getSunTimes(now, state.lat, state.lng);
-            var sunInfoEl = document.getElementById('sunInfoText');
-            var autoBadgeEl = document.getElementById('autoThemeBadge');
-
-            var sunriseStr = '--:--';
-            var sunsetStr = '--:--';
-            var isDay = true;
-
-            if (sun.sunrise && sun.sunset) {
-                sunriseStr = formatHHMM(sun.sunrise);
-                sunsetStr = formatHHMM(sun.sunset);
-                isDay = (now >= sun.sunrise && now < sun.sunset);
-            } else {
-                var h = now.getHours();
-                isDay = (h >= 7 && h < 19);
-            }
-
-            sunInfoEl.textContent = '☀️ ' + sunriseStr + ' | 🌙 ' + sunsetStr;
-
-            if (isDay) {
-                document.body.classList.remove('night-mode');
-                autoBadgeEl.textContent = '☀️ DAY';
-            } else {
-                document.body.classList.add('night-mode');
-                autoBadgeEl.textContent = '🌙 NIGHT';
-            }
-        }
-
         function speak(text) {
             try {
                 if (!state.voiceEnabled || !window.speechSynthesis) return;
@@ -857,13 +640,6 @@
             document.getElementById('voiceBtn').textContent = state.voiceEnabled ? '🔊 ON' : '🔇 OFF';
             saveState();
             if (state.voiceEnabled) speak('Φωνητικές ειδοποιήσεις ενεργές');
-        }
-
-        function toggleFullscreenSpeed() {
-            var card = document.getElementById('speedCard');
-            var fsBtn = document.getElementById('fsBtn');
-            var isFs = card.classList.toggle('fullscreen');
-            fsBtn.textContent = isFs ? '✕' : '⛶';
         }
 
         function adjustCalibration(delta) {
@@ -913,8 +689,6 @@
                 }
                 navigator.geolocation.watchPosition(
                     function(pos) {
-                        state.lat = pos.coords.latitude;
-                        state.lng = pos.coords.longitude;
                         var speedMs = pos.coords.speed;
                         var acc = Math.round(pos.coords.accuracy || 0);
                         if (speedMs !== null && !isNaN(speedMs)) {
@@ -1123,8 +897,6 @@
             document.getElementById('clockDisplay').textContent =
                 pad2(nowObj.getHours()) + ':' + pad2(nowObj.getMinutes()) + ':' + pad2(nowObj.getSeconds());
 
-            updateAutoTheme(nowObj);
-
             var banner = document.getElementById('statusBanner');
             var titleEl = document.getElementById('statusTitle');
             var subEl = document.getElementById('statusSub');
@@ -1195,12 +967,6 @@
                 document.getElementById('shiftStartEndText').textContent = 'Έναρξη: --:-- | Λήξη: --:--';
             }
 
-            document.getElementById('fsContTimer').textContent = formatSeconds(contRem);
-            document.getElementById('fsDailyLabel').textContent = 'ΗΜΕΡΗΣΙΑ (' + state.dailyLimitHours + 'Ω)';
-            document.getElementById('fsDailyTimer').textContent = formatSeconds(dailyRem);
-            document.getElementById('fsSpreadLabel').textContent = 'ΒΑΡΔΙΑ (' + state.spreadLimitHours + 'Ω)';
-            document.getElementById('fsSpreadTimer').textContent = formatSeconds(spreadRem);
-
             if (state.restStartTime) {
                 var rStart = new Date(state.restStartTime);
                 var r9 = new Date(state.restStartTime + 9 * 3600 * 1000);
@@ -1269,8 +1035,6 @@
         document.getElementById('calibMinusBtn').onclick = function() { adjustCalibration(-1); };
         document.getElementById('calibPlusBtn').onclick = function() { adjustCalibration(1); };
         document.getElementById('voiceBtn').onclick = toggleVoice;
-        document.getElementById('fsBtn').onclick = toggleFullscreenSpeed;
-        document.getElementById('speedDisplayWrap').onclick = toggleFullscreenSpeed;
         document.getElementById('resetWeekBtn').onclick = resetWeek;
 
         var tabBtns = document.querySelectorAll('.tab-btn');
