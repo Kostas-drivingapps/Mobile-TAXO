@@ -869,18 +869,44 @@
         saveState(); render();
       });
 
-      var t1 = null, t2 = null;
+      var testTimers = [];
+      function clearTestTimers() {
+        while (testTimers.length > 0) {
+          clearTimeout(testTimers.pop());
+        }
+      }
+
       document.getElementById("btnTestSiren").addEventListener("click", function() {
-        if (t1) clearTimeout(t1);
-        if (t2) clearTimeout(t2);
+        clearTestTimers();
         updateSpeedUI(0, true, true);
-        updateSpeedUI(83, true, true);
-        t1 = setTimeout(function() {
+
+        // Δοκιμή 1: Fullscreen (>75 km/h) στα 78 km/h για 3 δευτερόλεπτα
+        updateSpeedUI(78, true, true);
+
+        // Επαναφορά στο 0 για 1 δευτερόλεπτο
+        testTimers.push(setTimeout(function() {
+          updateSpeedUI(0, true, true);
+        }, 3000));
+
+        // Δοκιμή 2 (1 sec μετά): Πορτοκαλί ζώνη & εκφώνηση στα 83 km/h για 2.5 sec
+        testTimers.push(setTimeout(function() {
+          updateSpeedUI(83, true, true);
+        }, 4000));
+
+        // Επαναφορά στο 0 για 1 δευτερόλεπτο
+        testTimers.push(setTimeout(function() {
+          updateSpeedUI(0, true, true);
+        }, 6500));
+
+        // Δοκιμή 3 (1 sec μετά): Κόκκινη υπέρβαση στα 88 km/h για 2.6 sec
+        testTimers.push(setTimeout(function() {
           updateSpeedUI(88, true, true);
-          t2 = setTimeout(function() {
-            updateSpeedUI(0, true, true);
-          }, 2600);
-        }, 1800);
+        }, 7500));
+
+        // Τελική επαναφορά στο 0
+        testTimers.push(setTimeout(function() {
+          updateSpeedUI(0, true, true);
+        }, 10100));
       });
 
       document.getElementById("btnResetWeek").addEventListener("click", function() {
