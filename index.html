@@ -254,7 +254,6 @@
     (function() {
       var STORAGE_KEY = "mobile_taxo_state_v9";
       var GREEK_DAYS = ["ΚΥΡΙΑΚΗ", "ΔΕΥΤΕΡΑ", "ΤΡΙΤΗ", "ΤΕΤΑΡΤΗ", "ΠΕΜΠΤΗ", "ΠΑΡΑΣΚΕΥΗ", "ΣΑΒΒΑΤΟ"];
-
       var defaultState = {
         mode: "REST", shiftActive: false, shiftStartTs: null, lastTickTs: Date.now(),
         contDriveSec: 0, dailyDriveSec: 0, dailyLimitHours: 9, shiftLimitHours: 13,
@@ -473,9 +472,9 @@
           card.classList.add("warn-orange");
           over84Since = null;
           stopVoiceAlert();
-          if (!announcedOver80) {
+          if (kmh >= 82 && !announcedOver80) {
             announcedOver80 = true;
-            if (state.soundEnabled) speak("Ταχύτητα 82 χιλιόμετρα");
+            if (state.soundEnabled) speak("Ταχύτητα " + kmh + " χιλιόμετρα");
           }
         } else {
           el.style.color = "#ef4444";
