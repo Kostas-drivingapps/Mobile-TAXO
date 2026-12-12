@@ -116,20 +116,29 @@
     /* Fullscreen Speedometer Mode (> 75 km/h) */
     .speed-card.fullscreen-speed {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100dvh;
+      top: 6px;
+      left: 6px;
+      width: calc(100vw - 12px);
+      height: calc(100dvh - 12px);
       z-index: 9999;
-      border-radius: 0;
+      border-radius: 28px;
       border-width: 6px;
-      padding: 18px 16px;
+      padding: 16px 8px;
       background: #0b0f19;
+      overflow: hidden;
+    }
+    .speed-card.fullscreen-speed .speed-top,
+    .speed-card.fullscreen-speed .speed-bottom {
+      padding: 0 8px;
     }
     .speed-card.fullscreen-speed .speed-num {
-      font-size: min(252px, 52vw);
-      line-height: 0.9;
+      font-size: min(74vw, 56dvh);
+      line-height: 0.85;
+      letter-spacing: -0.04em;
       margin: auto 0;
+    }
+    .speed-card.fullscreen-speed.three-digits .speed-num {
+      font-size: min(50vw, 48dvh);
     }
     .speed-card.fullscreen-speed .offset-btn,
     .speed-card.fullscreen-speed .siren-toggle,
@@ -490,6 +499,12 @@
         var card = document.getElementById("speedCard");
         el.textContent = kmh;
         card.classList.remove("warn-orange", "warn-red");
+
+        if (kmh >= 100) {
+          card.classList.add("three-digits");
+        } else {
+          card.classList.remove("three-digits");
+        }
 
         if (kmh > 75) {
           card.classList.add("fullscreen-speed");
