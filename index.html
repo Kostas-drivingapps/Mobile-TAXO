@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Mobile TAXO</title>
     <style>
+        /* DAY MODE (Default - Ακριβώς η κλασική εμφάνιση & χρώματα της εφαρμογής από Ανατολή έως Δύση Ηλίου) */
         :root {
             --bg-main: #0f172a;
             --bg-card: #1e293b;
@@ -21,36 +22,21 @@
             --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
         }
 
-        body.day-mode {
-            --bg-main: #f1f5f9;
-            --bg-card: #ffffff;
-            --bg-card-inner: #e2e8f0;
-            --text-main: #0f172a;
-            --text-muted: #475569;
-            --border-color: #cbd5e1;
+        /* NIGHT MODE (Αυτόματο από Δύση έως Ανατολή Ηλίου - Σκούρο/χαμηλής φωτεινότητας για καμπίνα) */
+        body.night-mode {
+            --bg-main: #030304;
+            --bg-card: #0c0c0f;
+            --bg-card-inner: #050507;
+            --text-main: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #1e1e24;
             --accent-blue: #2563eb;
             --accent-green: #16a34a;
             --accent-amber: #d97706;
             --accent-red: #dc2626;
             --accent-purple: #9333ea;
-            --speed-color: #0284c7;
-            --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-        }
-
-        body.night-mode {
-            --bg-main: #050505;
-            --bg-card: #111114;
-            --bg-card-inner: #09090b;
-            --text-main: #e2e8f0;
-            --text-muted: #71717a;
-            --border-color: #27272a;
-            --accent-blue: #38bdf8;
-            --accent-green: #4ade80;
-            --accent-amber: #fb923c;
-            --accent-red: #f87171;
-            --accent-purple: #c084fc;
             --speed-color: #fb923c;
-            --shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
         }
 
         * {
@@ -67,7 +53,7 @@
             padding: 10px;
             max-width: 600px;
             margin: 0 auto;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            transition: background-color 0.4s ease, color 0.4s ease;
             user-select: none;
         }
 
@@ -105,7 +91,18 @@
         .header-right {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+        }
+
+        .auto-badge {
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 5px 9px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-align: center;
         }
 
         .clock-box {
@@ -121,26 +118,6 @@
             font-size: 1.15rem;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
-        }
-
-        .theme-btn {
-            background: var(--bg-card-inner);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 6px 10px;
-            border-radius: 10px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 62px;
-        }
-
-        .theme-btn span {
-            font-size: 0.65rem;
-            color: var(--text-muted);
         }
 
         .status-banner {
@@ -528,10 +505,7 @@
             <div class="sun-info" id="sunInfoText">☀️ --:-- | 🌙 --:--</div>
         </div>
         <div class="header-right">
-            <button type="button" class="theme-btn" id="themeBtn">
-                <div id="themeIcon">🌓 AUTO</div>
-                <span id="themeSub">Ηλίου</span>
-            </button>
+            <div class="auto-badge" id="autoThemeBadge">☀️ DAY</div>
             <div class="clock-box">
                 <div class="date-str" id="dateDisplay">--/--/----</div>
                 <div class="time-str" id="clockDisplay">--:--:--</div>
@@ -736,14 +710,13 @@
             used15hCount: 0,
             speedCalibration: -1,
             voiceEnabled: true,
-            themeMode: 'AUTO',
             lat: 37.9838,
             lng: 23.7275,
             history: []
         };
 
         try {
-            var savedRaw = localStorage.getItem('mobileTaxoState_v9');
+            var savedRaw = localStorage.getItem('mobileTaxoState_v10');
             if (savedRaw) {
                 var parsed = JSON.parse(savedRaw);
                 if (parsed && typeof parsed === 'object') {
@@ -769,7 +742,7 @@
 
         function saveState() {
             try {
-                localStorage.setItem('mobileTaxoState_v9', JSON.stringify(state));
+                localStorage.setItem('mobileTaxoState_v10', JSON.stringify(state));
             } catch (e) {}
         }
 
@@ -839,57 +812,33 @@
             };
         }
 
-        function updateTheme(now) {
+        function updateAutoTheme(now) {
             var sun = getSunTimes(now, state.lat, state.lng);
             var sunInfoEl = document.getElementById('sunInfoText');
-            var themeIconEl = document.getElementById('themeIcon');
-            var themeSubEl = document.getElementById('themeSub');
+            var autoBadgeEl = document.getElementById('autoThemeBadge');
 
             var sunriseStr = '--:--';
             var sunsetStr = '--:--';
-            var isDayBySun = true;
+            var isDay = true;
 
             if (sun.sunrise && sun.sunset) {
                 sunriseStr = formatHHMM(sun.sunrise);
                 sunsetStr = formatHHMM(sun.sunset);
-                isDayBySun = (now >= sun.sunrise && now < sun.sunset);
+                isDay = (now >= sun.sunrise && now < sun.sunset);
             } else {
                 var h = now.getHours();
-                isDayBySun = (h >= 7 && h < 19);
+                isDay = (h >= 7 && h < 19);
             }
 
             sunInfoEl.textContent = '☀️ ' + sunriseStr + ' | 🌙 ' + sunsetStr;
 
-            var effectiveDay = isDayBySun;
-            if (state.themeMode === 'AUTO') {
-                themeIconEl.textContent = isDayBySun ? '☀️ AUTO' : '🌙 AUTO';
-                themeSubEl.textContent = isDayBySun ? 'Ημέρα' : 'Νύχτα';
-                effectiveDay = isDayBySun;
-            } else if (state.themeMode === 'DAY') {
-                themeIconEl.textContent = '☀️ DAY';
-                themeSubEl.textContent = 'Χειροκ.';
-                effectiveDay = true;
-            } else {
-                themeIconEl.textContent = '🌙 NIGHT';
-                themeSubEl.textContent = 'Χειροκ.';
-                effectiveDay = false;
-            }
-
-            if (effectiveDay) {
-                document.body.classList.add('day-mode');
+            if (isDay) {
                 document.body.classList.remove('night-mode');
+                autoBadgeEl.textContent = '☀️ DAY';
             } else {
                 document.body.classList.add('night-mode');
-                document.body.classList.remove('day-mode');
+                autoBadgeEl.textContent = '🌙 NIGHT';
             }
-        }
-
-        function cycleThemeMode() {
-            if (state.themeMode === 'AUTO') state.themeMode = 'DAY';
-            else if (state.themeMode === 'DAY') state.themeMode = 'NIGHT';
-            else state.themeMode = 'AUTO';
-            saveState();
-            updateTheme(new Date());
         }
 
         function speak(text) {
@@ -1174,7 +1123,7 @@
             document.getElementById('clockDisplay').textContent =
                 pad2(nowObj.getHours()) + ':' + pad2(nowObj.getMinutes()) + ':' + pad2(nowObj.getSeconds());
 
-            updateTheme(nowObj);
+            updateAutoTheme(nowObj);
 
             var banner = document.getElementById('statusBanner');
             var titleEl = document.getElementById('statusTitle');
@@ -1309,7 +1258,6 @@
             list.innerHTML = html;
         }
 
-        document.getElementById('themeBtn').onclick = cycleThemeMode;
         document.getElementById('btnDrive').onclick = function() { setActivity('DRIVING'); };
         document.getElementById('btnEnd').onclick = endShift;
         document.getElementById('btnMagnet').onclick = function() { setActivity('MAGNET'); };
