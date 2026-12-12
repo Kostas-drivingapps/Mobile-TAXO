@@ -112,6 +112,36 @@
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
+
+    /* Fullscreen Speedometer Mode (> 75 km/h) */
+    .speed-card.fullscreen-speed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 9999;
+      border-radius: 0;
+      border-width: 6px;
+      padding: 18px 16px;
+      background: #0b0f19;
+    }
+    .speed-card.fullscreen-speed .speed-num {
+      font-size: min(252px, 52vw);
+      line-height: 0.9;
+      margin: auto 0;
+    }
+    .speed-card.fullscreen-speed .offset-btn,
+    .speed-card.fullscreen-speed .siren-toggle,
+    .speed-card.fullscreen-speed .obd-btn,
+    .speed-card.fullscreen-speed .test-btn {
+      font-size: 15px;
+      padding: 8px 12px;
+    }
+    .speed-card.fullscreen-speed .gps-status {
+      font-size: 14px;
+    }
+
     @keyframes orangeBlink {
       0%, 100% { border-color: #f97316; background: #431407; }
       50% { border-color: #fdba74; background: #131b2e; }
@@ -460,6 +490,13 @@
         var card = document.getElementById("speedCard");
         el.textContent = kmh;
         card.classList.remove("warn-orange", "warn-red");
+
+        if (kmh > 75) {
+          card.classList.add("fullscreen-speed");
+        } else {
+          card.classList.remove("fullscreen-speed");
+          matchDateWidthToDay();
+        }
 
         if (kmh <= 80) {
           el.style.color = "#22c55e";
