@@ -111,13 +111,21 @@
     .obd-btn.connected {
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
-    .speed-num { font-size: 84px; line-height: 0.95; font-weight: 900; font-variant-numeric: tabular-nums; color: #22c55e; margin: 4px 0; }
+    .speed-num { font-size: 80px; line-height: 0.92; font-weight: 900; font-variant-numeric: tabular-nums; color: #22c55e; margin: 2px 0; }
+    .daf-strip {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 8px;
+      padding: 3px 5px; margin-bottom: 4px; font-size: 10.5px; font-weight: 800;
+      font-variant-numeric: tabular-nums; color: #cbd5e1; white-space: nowrap;
+    }
+    .daf-item { display: inline-flex; align-items: center; gap: 2px; }
+    .daf-warn { color: #f97316 !important; }
+    .daf-crit { color: #ef4444 !important; }
     .gps-status { font-size: 10px; color: #94a3b8; }
     .test-btn {
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-
     /* Fullscreen Speedometer Mode (> 75 km/h) */
     .speed-card.fullscreen-speed {
       position: fixed;
@@ -135,12 +143,19 @@
     .speed-card.fullscreen-speed .speed-top,
     .speed-card.fullscreen-speed .speed-bottom { padding: 0 8px; }
     .speed-card.fullscreen-speed .speed-num {
-      font-size: min(74vw, 56dvh);
+      font-size: min(74vw, 52dvh);
       line-height: 0.85;
       letter-spacing: -0.04em;
       margin: auto 0;
     }
-    .speed-card.fullscreen-speed.three-digits .speed-num { font-size: min(50vw, 48dvh); }
+    .speed-card.fullscreen-speed.three-digits .speed-num { font-size: min(50vw, 45dvh); }
+    .speed-card.fullscreen-speed .daf-strip {
+      width: calc(100% - 16px);
+      padding: 8px 14px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      border-radius: 12px;
+    }
     .speed-card.fullscreen-speed .offset-btn,
     .speed-card.fullscreen-speed .siren-toggle,
     .speed-card.fullscreen-speed .obd-btn,
@@ -181,38 +196,33 @@
     body.night-mode .live-day, body.night-mode .live-date { color: #5b8fb9; }
     body.night-mode .live-time { color: #cbd5e1; }
     body.night-mode .theme-btn { background: #111827; border-color: #1f2937; color: #94a3b8; }
-
     body.night-mode .status-banner { background: #111827; border-color: #1f2937; }
     body.night-mode .status-sub { color: #94a3b8; }
     body.night-mode .st-rest { background: #111827; border-color: #1f2937; }
     body.night-mode .st-drive { background: #0d2b1d; border-color: #245c3e; }
     body.night-mode .st-break { background: #361d09; border-color: #7c4718; }
     body.night-mode .st-magnet { background: #231144; border-color: #542d91; }
-
     body.night-mode .btn { color: #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
     body.night-mode .btn-drive { background: #154c2e; border: 1px solid #236943; }
     body.night-mode .btn-end { background: #5c1c1c; border: 1px solid #7d2828; }
     body.night-mode .btn-magnet { background: #381d69; border: 1px solid #4e2b8f; }
     body.night-mode .btn-break { background: #63380d; border: 1px solid #854d14; }
-
     body.night-mode .card, body.night-mode .speed-card { background: #0c1220; border-color: #1a2438; }
     body.night-mode .speed-card.fullscreen-speed { background: #060911; }
+    body.night-mode .daf-strip { background: #090e1a; border-color: #162033; color: #94a3b8; }
     body.night-mode .card-label, body.night-mode .shift-footer, body.night-mode .rest-lbl, body.night-mode .gps-status { color: #64748b; }
     body.night-mode .timer-val, body.night-mode .rest-time { color: #cbd5e1; }
     body.night-mode .progress-track { background: #131c2e; }
     body.night-mode .rest-box, body.night-mode .hist-item { background: #090e1a; border-color: #162033; }
     body.night-mode .stat-row { border-bottom-color: #162033; }
-
     body.night-mode .pill-btn, body.night-mode .offset-btn { background: #11192b; color: #5b8fb9; border-color: #264366; }
     body.night-mode .pill-btn.locked { background: #2b0d0d; color: #b85c5c; border-color: #5c1c1c; }
     body.night-mode .siren-toggle { background: #11192b; border-color: #273449; color: #94a3b8; }
     body.night-mode .obd-btn { background: #090e1a; border-color: #264366; color: #5b8fb9; }
     body.night-mode .obd-btn.connected { background: #0d2b1d; border-color: #245c3e; color: #4d9e70; }
     body.night-mode .test-btn { background: #11192b; border-color: #273449; color: #b08833; }
-
     body.night-mode .tab-btn { background: #111827; color: #94a3b8; border-color: #1f2937; }
     body.night-mode .tab-btn.active { background: #1b3b6b; color: #cbd5e1; border-color: #2b5494; }
-
     @keyframes orangeBlinkNight {
       0%, 100% { border-color: #8a4414; background: #261005; }
       50% { border-color: #b5652d; background: #0c1220; }
@@ -276,6 +286,11 @@
         <button class="siren-toggle" id="btnSirenToggle">🔊 ON</button>
       </div>
       <div class="speed-num" id="speedVal">0</div>
+      <div class="daf-strip" id="dafStrip">
+        <span class="daf-item" id="dafTemp">🌡️ --°C</span>
+        <span class="daf-item" id="dafCoolant">💧 --</span>
+        <span class="daf-item" id="dafOil">🛢️ --% · --b</span>
+      </div>
       <div class="speed-bottom">
         <span class="gps-status" id="gpsStatus">Αναμονή GPS...</span>
         <button class="obd-btn" id="btnObdConnect">🔌 OBD</button>
@@ -333,7 +348,6 @@
   <div class="card tab-panel" id="tab-history">
     <div id="historyList" style="color: #94a3b8; font-size: 13px;">Δεν υπάρχουν καταχωρημένες βάρδιες ακόμα.</div>
   </div>
-
   <script>
     (function() {
       var STORAGE_KEY = "mobile_taxo_state_v9";
@@ -346,6 +360,7 @@
         todayBreakSec: 0, todayMagnetSec: 0, restStartTs: null,
         weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3, soundEnabled: true,
         gpsOffset: -1, themeMode: "AUTO", lastLat: 38.9, lastLng: 22.43,
+        lastOilLevel: null,
         history: [], warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
 
@@ -362,6 +377,7 @@
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
+
       function calcSunEvent(date, lat, lng, isSunrise) {
         var rad = Math.PI / 180;
         var deg = 180 / Math.PI;
@@ -389,7 +405,6 @@
         var tzOffset = -date.getTimezoneOffset() / 60;
         return (UT + tzOffset + 24) % 24;
       }
-
       function applyTheme() {
         var now = new Date();
         var isNight = false;
@@ -567,7 +582,6 @@
         speak("Τέλος βάρδιας. Καλή ανάπαυση.");
         saveState(); render();
       }
-
       var announcedOver80 = false;
       var voiceInterval = null;
       var over84Since = null;
@@ -636,9 +650,67 @@
           }
         }
       }
+
+      var dafCoolantTemp = null;
+      var dafCoolantLevel = null;
+      var dafOilPressure = null;
+      var warnedTemp98 = false;
+      var warnedTemp102 = false;
+      var warnedCoolantLow = false;
+
+      function updateDafStripUI() {
+        var tempEl = document.getElementById("dafTemp");
+        var coolEl = document.getElementById("dafCoolant");
+        var oilEl = document.getElementById("dafOil");
+        if (!tempEl || !coolEl || !oilEl) return;
+
+        tempEl.className = "daf-item";
+        if (dafCoolantTemp === null) {
+          tempEl.textContent = "🌡️ --°C";
+        } else {
+          tempEl.textContent = "🌡️ " + dafCoolantTemp + "°C";
+          if (dafCoolantTemp >= 102) {
+            tempEl.classList.add("daf-crit");
+            if (!warnedTemp102) {
+              warnedTemp102 = true;
+              if (state.soundEnabled) speak("Προσοχή! Υπερθέρμανση κινητήρα, " + dafCoolantTemp + " βαθμοί");
+            }
+          } else if (dafCoolantTemp >= 98) {
+            tempEl.classList.add("daf-warn");
+            warnedTemp102 = false;
+            if (!warnedTemp98) {
+              warnedTemp98 = true;
+              if (state.soundEnabled) speak("Προσοχή, θερμοκρασία " + dafCoolantTemp + " βαθμοί");
+            }
+          } else {
+            if (dafCoolantTemp <= 94) warnedTemp98 = false;
+            warnedTemp102 = false;
+          }
+        }
+
+        coolEl.className = "daf-item";
+        if (dafCoolantLevel === null) {
+          coolEl.textContent = "💧 --";
+        } else if (dafCoolantLevel <= 25) {
+          coolEl.textContent = "💧 LOW";
+          coolEl.classList.add("daf-crit");
+          if (!warnedCoolantLow) {
+            warnedCoolantLow = true;
+            if (state.soundEnabled) speak("Προσοχή, χαμηλή στάθμη ψυκτικού υγρού");
+          }
+        } else {
+          coolEl.textContent = "💧 OK";
+          warnedCoolantLow = false;
+        }
+
+        var lvlTxt = state.lastOilLevel !== null ? state.lastOilLevel + "%" : "--%";
+        var barTxt = dafOilPressure !== null ? dafOilPressure.toFixed(1) + "b" : "--b";
+        oilEl.textContent = "🛢️ " + lvlTxt + "·" + barTxt;
+      }
       var obdDevice = null;
       var obdWriteChar = null;
       var obdPollTimer = null;
+      var obdPollStep = 0;
       var obdRxBuffer = "";
 
       var VLINKER_SERVICE = "0000fff0-0000-1000-8000-00805f9b34fb";
@@ -666,17 +738,46 @@
 
           for (var i = 0; i < lines.length; i++) {
             var clean = lines[i].replace(/\s+/g, "").toUpperCase();
-            var idx = clean.indexOf("FEF1");
-            if (idx !== -1 && clean.length >= idx + 12) {
-              var dataStart = idx + 6;
-              if (clean.length >= dataStart + 6) {
-                var byte2 = parseInt(clean.substring(dataStart + 2, dataStart + 4), 16);
-                var byte3 = parseInt(clean.substring(dataStart + 4, dataStart + 6), 16);
-                if (!isNaN(byte2) && !isNaN(byte3) && !(byte2 === 255 && byte3 === 255)) {
-                  var tachoKmh = ((byte3 * 256) + byte2) / 256;
-                  updateSpeedUI(tachoKmh, false, true);
+
+            var idxSpeed = clean.indexOf("FEF1");
+            if (idxSpeed !== -1 && clean.length >= idxSpeed + 12) {
+              var dStart = idxSpeed + 6;
+              if (clean.length >= dStart + 6) {
+                var b2 = parseInt(clean.substring(dStart + 2, dStart + 4), 16);
+                var b3 = parseInt(clean.substring(dStart + 4, dStart + 6), 16);
+                if (!isNaN(b2) && !isNaN(b3) && !(b2 === 255 && b3 === 255)) {
+                  updateSpeedUI(((b3 * 256) + b2) / 256, false, true);
                 }
               }
+            }
+
+            var idxTemp = clean.indexOf("FEEE");
+            if (idxTemp !== -1 && clean.length >= idxTemp + 8) {
+              var tByte = parseInt(clean.substring(idxTemp + 6, idxTemp + 8), 16);
+              if (!isNaN(tByte) && tByte < 251) {
+                dafCoolantTemp = tByte - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxFluid = clean.indexOf("FEEF");
+            if (idxFluid !== -1 && clean.length >= idxFluid + 22) {
+              var fStart = idxFluid + 6;
+              var oilLvlByte = parseInt(clean.substring(fStart + 4, fStart + 6), 16);
+              var oilPrsByte = parseInt(clean.substring(fStart + 6, fStart + 8), 16);
+              var coolLvlByte = parseInt(clean.substring(fStart + 14, fStart + 16), 16);
+
+              if (!isNaN(oilLvlByte) && oilLvlByte <= 250) {
+                state.lastOilLevel = Math.round(oilLvlByte * 0.4);
+                saveState();
+              }
+              if (!isNaN(oilPrsByte) && oilPrsByte <= 250) {
+                dafOilPressure = (oilPrsByte * 4) / 100;
+              }
+              if (!isNaN(coolLvlByte) && coolLvlByte <= 250) {
+                dafCoolantLevel = Math.round(coolLvlByte * 0.4);
+              }
+              updateDafStripUI();
             }
           }
         }
@@ -732,20 +833,25 @@
           await sendObdCmd("ATE0");
           await sendObdCmd("ATH1");
           await sendObdCmd("ATSP B");
-          await sendObdCmd("ATCRA 00FEF100");
+          await sendObdCmd("ATCAF 0");
 
           obdConnected = true;
           btn.textContent = "✅ TAXO";
           btn.classList.add("connected");
           updateOffsetButtonUI();
-          statusEl.textContent = "DAF J1939 Ενεργό";
-          speak("Ταχογράφος συνδεδεμένος");
+          statusEl.textContent = "DAF XF105 Ενεργό";
+          speak("Ταχογράφος και κινητήρας συνδεδεμένα");
 
+          obdPollStep = 0;
           obdPollTimer = setInterval(function() {
-            if (obdConnected && obdWriteChar) {
-              obdWriteChar.writeValue(new TextEncoder().encode("00FEF1\r")).catch(function() {});
-            }
-          }, 700);
+            if (!obdConnected || !obdWriteChar) return;
+            var enc = new TextEncoder();
+            var pgnReq = "00FEF1\r";
+            if (obdPollStep === 3) pgnReq = "00FEEE\r";
+            else if (obdPollStep === 7) pgnReq = "00FEEF\r";
+            obdPollStep = (obdPollStep + 1) % 8;
+            obdWriteChar.writeValue(enc.encode(pgnReq)).catch(function() {});
+          }, 450);
 
         } catch (err) {
           statusEl.textContent = "Σφάλμα OBD • GPS";
@@ -803,6 +909,7 @@
       } catch (e) {}
       function render() {
         applyTheme();
+        updateDafStripUI();
         var now = new Date();
         document.getElementById("liveTime").textContent =
           String(now.getHours()).padStart(2, "0") + ":" +
@@ -915,7 +1022,6 @@
           }).join("");
         }
       }
-
       setInterval(function() {
         catchUpTime();
 
@@ -984,59 +1090,82 @@
         if (state.shiftLimitHours === 13) {
           if (state.rem15Shifts <= 0) { alert("Έχουν εξαντληθεί τα 3 δεκαπεντάωρα. Επιτρέπεται μόνο 13ωρο."); return; }
           state.shiftLimitHours = 15;
-} else { state.shiftLimitHours = 13; }
-saveState(); render();
-});
-document.getElementById("btnSirenToggle").addEventListener("click", function() {
-state.soundEnabled = !state.soundEnabled;
-if (!state.soundEnabled) stopVoiceAlert();
-saveState(); render();
-});
-var testTimers = [];
-function clearTestTimers() {
-while (testTimers.length > 0) clearTimeout(testTimers.pop());
-}
-document.getElementById("btnTestSiren").addEventListener("click", function() {
-clearTestTimers();
-updateSpeedUI(0, true, true);
-updateSpeedUI(78, true, true);
-testTimers.push(setTimeout(function() {
-updateSpeedUI(0, true, true);
-testTimers.push(setTimeout(function() {
-updateSpeedUI(83, true, true);
-testTimers.push(setTimeout(function() {
-updateSpeedUI(0, true, true);
-testTimers.push(setTimeout(function() {
-updateSpeedUI(88, true, true);
-testTimers.push(setTimeout(function() {
-updateSpeedUI(0, true, true);
-}, 2600));
-}, 1000));
-}, 2500));
-}, 1000));
-}, 3000));
-});
-document.getElementById("btnResetWeek").addEventListener("click", function() {
-if (!confirm("Επαναφορά εβδομάδας (μετά από 24ωρη ή 45ωρη ανάπαυση);")) return;
-state.weekDriveSec = 0; state.rem10Hours = 2; state.rem15Shifts = 3;
-saveState(); render();
-});
-document.querySelectorAll(".tab-btn").forEach(function(btn) {
-btn.addEventListener("click", function() {
-document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
-document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
-btn.classList.add("active");
-document.getElementById("tab-" + btn.getAttribute("data-tab")).classList.add("active");
-});
-});
-catchUpTime();
-render();
-if ("serviceWorker" in navigator) {
-navigator.serviceWorker.register("/sw.js").catch(function() {});
-}
-})();
+        } else { state.shiftLimitHours = 13; }
+        saveState(); render();
+      });
+
+      document.getElementById("btnSirenToggle").addEventListener("click", function() {
+        state.soundEnabled = !state.soundEnabled;
+        if (!state.soundEnabled) stopVoiceAlert();
+        saveState(); render();
+      });
+
+      var testTimers = [];
+      function clearTestTimers() {
+        while (testTimers.length > 0) clearTimeout(testTimers.pop());
+      }
+      document.getElementById("btnTestSiren").addEventListener("click", function() {
+        clearTestTimers();
+        var prevOil = state.lastOilLevel;
+        updateSpeedUI(0, true, true);
+        updateSpeedUI(78, true, true);
+        testTimers.push(setTimeout(function() {
+          updateSpeedUI(0, true, true);
+          testTimers.push(setTimeout(function() {
+            updateSpeedUI(83, true, true);
+            testTimers.push(setTimeout(function() {
+              updateSpeedUI(0, true, true);
+              testTimers.push(setTimeout(function() {
+                updateSpeedUI(88, true, true);
+                testTimers.push(setTimeout(function() {
+                  updateSpeedUI(0, true, true);
+                  testTimers.push(setTimeout(function() {
+                    dafCoolantTemp = 99;
+                    dafCoolantLevel = 100;
+                    dafOilPressure = 4.2;
+                    state.lastOilLevel = 85;
+                    updateDafStripUI();
+                    testTimers.push(setTimeout(function() {
+                      dafCoolantTemp = null;
+                      dafCoolantLevel = null;
+                      dafOilPressure = null;
+                      state.lastOilLevel = prevOil;
+                      warnedTemp98 = false;
+                      updateDafStripUI();
+                    }, 3000));
+                  }, 1000));
+                }, 2600));
+              }, 1000));
+            }, 2500));
+          }, 1000));
+        }, 3000));
+      });
+
+      document.getElementById("btnResetWeek").addEventListener("click", function() {
+        if (!confirm("Επαναφορά εβδομάδας (μετά από 24ωρη ή 45ωρη ανάπαυση);")) return;
+        state.weekDriveSec = 0; state.rem10Hours = 2; state.rem15Shifts = 3;
+        saveState(); render();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+          document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.getAttribute("data-tab")).classList.add("active");
+        });
+      });
+
+      catchUpTime();
+      render();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(function() {});
+      }
+    })();
   </script>
 </body>
 </html>
+
+
 
 
