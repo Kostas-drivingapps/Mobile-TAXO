@@ -111,7 +111,10 @@
     .obd-btn.connected {
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
-    .speed-num { font-size: 80px; line-height: 0.92; font-weight: 900; font-variant-numeric: tabular-nums; color: #22c55e; margin: 2px 0; }
+    .speed-num {
+      font-size: 80px; line-height: 0.92; font-weight: 900; font-variant-numeric: tabular-nums;
+      color: #22c55e; margin: 2px 0; cursor: pointer; width: 100%; text-align: center;
+    }
     .daf-strip {
       width: 100%; display: flex; justify-content: space-between; align-items: center;
       background: #0f172a; border: 1px solid #1e293b; border-radius: 8px;
@@ -126,7 +129,7 @@
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    /* Fullscreen Speedometer Mode (> 75 km/h) */
+    /* Fullscreen Speedometer Mode (Toggle on Tap) */
     .speed-card.fullscreen-speed {
       position: fixed;
       top: 6px;
@@ -431,13 +434,67 @@
         }
       }
 
-      function speak(text) {
+      var audioCtx = null;
+      var activeUtterance = null;
+
+      function unlockAudioEngine() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+          }
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.getVoices();
+          }
+        } catch (e) {}
+      }
+
+      function playAlertBeep() {
+        try {
+          unlockAudioEngine();
+          if (!audioCtx) return;
+          var now = audioCtx.currentTime;
+          for (var i = 0; i < 2; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, now + i * 0.18);
+            gain.gain.setValueAtTime(0.35, now + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.13);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.18);
+            osc.stop(now + i * 0.18 + 0.14);
+          }
+        } catch (e) {}
+      }
+
+      function speak(text, withBeep) {
+        if (withBeep) playAlertBeep();
         try {
           if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(text);
-            u.lang = "el-GR";
-            window.speechSynthesis.speak(u);
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+            }
+            setTimeout(function() {
+              try {
+                var u = new SpeechSynthesisUtterance(text);
+                u.lang = "el-GR";
+                u.rate = 1.0;
+                u.volume = 1.0;
+                var voices = window.speechSynthesis.getVoices();
+                for (var i = 0; i < voices.length; i++) {
+                  if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("el") === 0) {
+                    u.voice = voices[i];
+                    break;
+                  }
+                }
+                activeUtterance = u;
+                window.speechSynthesis.resume();
+                window.speechSynthesis.speak(u);
+              } catch (err) {}
+            }, 60);
           }
         } catch (e) {}
       }
@@ -543,13 +600,13 @@
         if (newMode === "BREAK") {
           state.breakTargetMin = breakMin;
           state.breakCountdownSec = breakMin * 60 - 1;
-          speak("Έναρξη διαλείμματος " + breakMin + " λεπτών");
+          speak("Έναρξη διαλείμματος " + breakMin + " λεπτών", false);
         } else if (newMode === "DRIVE") {
           state.breakCountdownSec = 0;
-          speak("Έναρξη οδήγησης");
+          speak("Έναρξη οδήγησης", false);
         } else if (newMode === "MAGNET") {
           state.breakCountdownSec = 0;
-          speak("Μαγνήτης ενεργός");
+          speak("Μαγνήτης ενεργός", false);
         }
         saveState(); render();
       }
@@ -579,7 +636,7 @@
         state.had15Break = false; state.dailyLimitHours = 9; state.shiftLimitHours = 13;
         state.restStartTs = now; state.warnedCont15 = false;
         state.warnedDaily15 = false; state.warnedShift15 = false;
-        speak("Τέλος βάρδιας. Καλή ανάπαυση.");
+        speak("Τέλος βάρδιας. Καλή ανάπαυση.", false);
         saveState(); render();
       }
       var announcedOver80 = false;
@@ -589,12 +646,13 @@
       var lastValidKmh = null;
       var lastValidTs = 0;
       var obdConnected = false;
+      var isSpeedFullscreen = false;
 
       function startVoiceAlert() {
         if (voiceInterval) return;
-        if (state.soundEnabled) speak("Υπέρβαση ορίου ταχύτητας");
+        if (state.soundEnabled) speak("Υπέρβαση ορίου ταχύτητας", true);
         voiceInterval = setInterval(function() {
-          if (state.soundEnabled) speak("Υπέρβαση ορίου ταχύτητας");
+          if (state.soundEnabled) speak("Υπέρβαση ορίου ταχύτητας", true);
         }, 3500);
       }
 
@@ -615,7 +673,7 @@
         el.textContent = kmh;
         card.classList.remove("warn-orange", "warn-red");
 
-        if (kmh > 75) {
+        if (isSpeedFullscreen) {
           card.classList.add("fullscreen-speed");
           card.classList.toggle("three-digits", kmh >= 100);
         } else {
@@ -635,7 +693,7 @@
           stopVoiceAlert();
           if (kmh >= 82 && !announcedOver80) {
             announcedOver80 = true;
-            if (state.soundEnabled) speak("Ταχύτητα " + kmh + " χιλιόμετρα");
+            if (state.soundEnabled) speak("Ταχύτητα " + kmh + " χιλιόμετρα", true);
           }
         } else {
           el.style.color = "#ef4444";
@@ -673,14 +731,14 @@
             tempEl.classList.add("daf-crit");
             if (!warnedTemp102) {
               warnedTemp102 = true;
-              if (state.soundEnabled) speak("Προσοχή! Υπερθέρμανση κινητήρα, " + dafCoolantTemp + " βαθμοί");
+              if (state.soundEnabled) speak("Προσοχή! Υπερθέρμανση κινητήρα, " + dafCoolantTemp + " βαθμοί", true);
             }
           } else if (dafCoolantTemp >= 98) {
             tempEl.classList.add("daf-warn");
             warnedTemp102 = false;
             if (!warnedTemp98) {
               warnedTemp98 = true;
-              if (state.soundEnabled) speak("Προσοχή, θερμοκρασία " + dafCoolantTemp + " βαθμοί");
+              if (state.soundEnabled) speak("Προσοχή, θερμοκρασία " + dafCoolantTemp + " βαθμοί", true);
             }
           } else {
             if (dafCoolantTemp <= 94) warnedTemp98 = false;
@@ -696,7 +754,7 @@
           coolEl.classList.add("daf-crit");
           if (!warnedCoolantLow) {
             warnedCoolantLow = true;
-            if (state.soundEnabled) speak("Προσοχή, χαμηλή στάθμη ψυκτικού υγρού");
+            if (state.soundEnabled) speak("Προσοχή, χαμηλή στάθμη ψυκτικού υγρού", true);
           }
         } else {
           coolEl.textContent = "💧 OK";
@@ -792,7 +850,7 @@
         btn.classList.remove("connected");
         updateOffsetButtonUI();
         document.getElementById("gpsStatus").textContent = "OBD αποσυνδέθηκε • GPS";
-        speak("Αποσύνδεση ταχογράφου");
+        speak("Αποσύνδεση ταχογράφου", false);
       }
 
       async function toggleObdConnection() {
@@ -840,7 +898,7 @@
           btn.classList.add("connected");
           updateOffsetButtonUI();
           statusEl.textContent = "DAF XF105 Ενεργό";
-          speak("Ταχογράφος και κινητήρας συνδεδεμένα");
+          speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
 
           obdPollStep = 0;
           obdPollTimer = setInterval(function() {
@@ -1029,12 +1087,12 @@
           var remCont = (4.5 * 3600) - state.contDriveSec;
           if (remCont <= 900 && remCont > 0 && !state.warnedCont15) {
             state.warnedCont15 = true;
-            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για διάλειμμα");
+            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για διάλειμμα", true);
           }
           var remDaily = (state.dailyLimitHours * 3600) - state.dailyDriveSec;
           if (remDaily <= 900 && remDaily > 0 && !state.warnedDaily15) {
             state.warnedDaily15 = true;
-            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για τέλος ημερήσιας οδήγησης");
+            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για τέλος ημερήσιας οδήγησης", true);
           }
         }
         if (state.shiftActive && state.shiftStartTs) {
@@ -1042,13 +1100,27 @@
           var remShift = (state.shiftLimitHours * 3600) - elapsedShift;
           if (remShift <= 900 && remShift > 0 && !state.warnedShift15) {
             state.warnedShift15 = true;
-            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για λήξη βάρδιας");
+            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για λήξη βάρδιας", true);
           }
         }
 
         saveState();
         render();
       }, 1000);
+
+      document.body.addEventListener("pointerdown", unlockAudioEngine, { passive: true });
+
+      document.getElementById("speedVal").addEventListener("click", function() {
+        isSpeedFullscreen = !isSpeedFullscreen;
+        var currentVal = parseInt(this.textContent, 10) || 0;
+        var card = document.getElementById("speedCard");
+        if (isSpeedFullscreen) {
+          card.classList.add("fullscreen-speed");
+          card.classList.toggle("three-digits", currentVal >= 100);
+        } else {
+          card.classList.remove("fullscreen-speed", "three-digits");
+        }
+      });
 
       document.getElementById("btnThemeToggle").addEventListener("click", function() {
         var order = ["AUTO", "NIGHT", "DAY"];
@@ -1105,6 +1177,7 @@
         while (testTimers.length > 0) clearTimeout(testTimers.pop());
       }
       document.getElementById("btnTestSiren").addEventListener("click", function() {
+        unlockAudioEngine();
         clearTestTimers();
         var prevOil = state.lastOilLevel;
         updateSpeedUI(0, true, true);
@@ -1165,7 +1238,6 @@
   </script>
 </body>
 </html>
-
 
 
 
