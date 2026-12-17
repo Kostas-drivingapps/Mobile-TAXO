@@ -260,7 +260,7 @@
   <div class="btn-grid">
     <button class="btn btn-drive" id="btnDrive">🚛 ΟΔΗΓΗΣΗ</button>
     <button class="btn btn-end" id="btnEnd">🏁 ΤΕΛΟΣ ΒΑΡΔ.</button>
-    <button class="btn btn-magnet" id="btnMagnet">🧲 ΜΑΓΝΗΤΗΣ</button>
+    <button class="btn btn-magnet" id="btnMagnet">🧲 ΑΛΛΗ ΕΡΓΑΣΙΑ</button>
     <button class="btn btn-break" id="btnB15">☕ ΔΙΑΛ. 15'</button>
     <button class="btn btn-break" id="btnB30">🥪 ΔΙΑΛ. 30'</button>
     <button class="btn btn-break" id="btnB45">🍽️ ΔΙΑΛ. 45'</button>
@@ -335,7 +335,7 @@
   <div class="card tab-panel active" id="tab-today">
     <div class="stat-row"><span>Καθαρή Οδήγηση Σήμερα:</span><span class="stat-val" id="statDrive">00:00:00</span></div>
     <div class="stat-row"><span>Διαλείμματα Σήμερα:</span><span class="stat-val" id="statBreak">00:00:00</span></div>
-    <div class="stat-row"><span>Χρόνος Μαγνήτη Σήμερα:</span><span class="stat-val" id="statMagnet">00:00:00</span></div>
+    <div class="stat-row"><span>Χρόνος Άλλης Εργασίας Σήμερα:</span><span class="stat-val" id="statMagnet">00:00:00</span></div>
     <div class="stat-row"><span>Συνολική Διάρκεια Βάρδιας:</span><span class="stat-val" id="statShift">00:00:00</span></div>
   </div>
 
@@ -360,7 +360,7 @@
         mode: "REST", shiftActive: false, shiftStartTs: null, lastTickTs: Date.now(),
         contDriveSec: 0, dailyDriveSec: 0, dailyLimitHours: 9, shiftLimitHours: 13,
         breakCountdownSec: 0, breakTargetMin: 0, had15Break: false,
-        todayBreakSec: 0, todayMagnetSec: 0, restStartTs: null,
+        todayBreakSec: 0, todayMagnetSec: 0, magnetSessionSec: 0, restStartTs: null,
         weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3, soundEnabled: true,
         gpsOffset: -1, themeMode: "AUTO", lastLat: 38.9, lastLng: 22.43,
         lastOilLevel: null,
@@ -557,6 +557,14 @@
           }
         } else if (state.mode === "MAGNET") {
           state.todayMagnetSec += delta;
+          state.magnetSessionSec = (state.magnetSessionSec || 0) + delta;
+          if (state.magnetSessionSec >= 45 * 60 || (state.had15Break && state.magnetSessionSec >= 30 * 60)) {
+            state.contDriveSec = 0;
+            state.had15Break = false;
+            state.warnedCont15 = false;
+          } else if (state.magnetSessionSec >= 15 * 60 && !state.had15Break) {
+            state.had15Break = true;
+          }
         }
       }
 
@@ -584,17 +592,30 @@
           state.shiftActive = true; state.shiftStartTs = now;
           state.shiftLimitHours = 13; state.dailyLimitHours = 9;
           state.contDriveSec = 0; state.dailyDriveSec = 0;
-          state.todayBreakSec = 0; state.todayMagnetSec = 0;
+          state.todayBreakSec = 0; state.todayMagnetSec = 0; state.magnetSessionSec = 0;
           state.had15Break = false; state.warnedCont15 = false;
           state.warnedDaily15 = false; state.warnedShift15 = false;
         }
       }
 
+      function toggleMagnetMode() {
+        catchUpTime();
+        startShiftIfNeeded();
+        if (state.mode === "MAGNET") {
+          state.mode = "DRIVE";
+          state.breakCountdownSec = 0;
+          speak("Μαγνήτης ξεκούμπωσε", false);
+        } else {
+          state.mode = "MAGNET";
+          state.breakCountdownSec = 0;
+          state.magnetSessionSec = 0;
+          speak("Μαγνήτης κούμπωσε", false);
+        }
+        saveState(); render();
+      }
+
       function setMode(newMode, breakMin) {
         catchUpTime();
-        if (state.mode === "MAGNET" && newMode !== "MAGNET") {
-          state.contDriveSec = 0; state.had15Break = false; state.warnedCont15 = false;
-        }
         startShiftIfNeeded();
         state.mode = newMode;
         if (newMode === "BREAK") {
@@ -604,9 +625,6 @@
         } else if (newMode === "DRIVE") {
           state.breakCountdownSec = 0;
           speak("Έναρξη οδήγησης", false);
-        } else if (newMode === "MAGNET") {
-          state.breakCountdownSec = 0;
-          speak("Μαγνήτης ενεργός", false);
         }
         saveState(); render();
       }
@@ -631,7 +649,7 @@
 
         state.mode = "REST"; state.shiftActive = false; state.shiftStartTs = null;
         state.contDriveSec = 0; state.dailyDriveSec = 0;
-        state.todayBreakSec = 0; state.todayMagnetSec = 0;
+        state.todayBreakSec = 0; state.todayMagnetSec = 0; state.magnetSessionSec = 0;
         state.breakCountdownSec = 0; state.breakTargetMin = 0;
         state.had15Break = false; state.dailyLimitHours = 9; state.shiftLimitHours = 13;
         state.restStartTs = now; state.warnedCont15 = false;
@@ -995,8 +1013,8 @@
           banner.classList.add("st-break"); stTitle.textContent = "ΔΙΑΛΕΙΜΜΑ " + state.breakTargetMin + " ΛΕΠΤΩΝ";
           stSub.textContent = "Υπόλοιπο διαλείμματος: " + fmtHMS(state.breakCountdownSec);
         } else if (state.mode === "MAGNET") {
-          banner.classList.add("st-magnet"); stTitle.textContent = "ΜΑΓΝΗΤΗΣ ΚΟΥΜΠΩΜΕΝΟΣ";
-          stSub.textContent = "9ωρο παγωμένο • 4,5ωρο μηδενίζει στο ξεκλείδωμα";
+          banner.classList.add("st-magnet"); stTitle.textContent = "ΑΛΛΗ ΕΡΓΑΣΙΑ / ΚΡΕΒΑΤΙ";
+          stSub.textContent = "Μαγνήτης κουμπωμένος (" + fmtHMS(state.magnetSessionSec || 0) + ") • 9ωρο παγωμένο";
         }
 
         var isNight = document.body.classList.contains("night-mode");
@@ -1076,7 +1094,7 @@
         } else {
           hList.innerHTML = state.history.map(function(item) {
             return "<div class='hist-item'><strong>" + item.date + "</strong> • Βάρδια: " + item.shift +
-              "<br>Οδήγηση: " + item.drive + " | Διαλ.: " + item.breaks + " | Μαγν.: " + item.magnet + "</div>";
+              "<br>Οδήγηση: " + item.drive + " | Διαλ.: " + item.breaks + " | Άλλη Εργ.: " + item.magnet + "</div>";
           }).join("");
         }
       }
@@ -1145,7 +1163,7 @@
       document.getElementById("btnObdConnect").addEventListener("click", toggleObdConnection);
       document.getElementById("btnDrive").addEventListener("click", function() { setMode("DRIVE", 0); });
       document.getElementById("btnEnd").addEventListener("click", endShift);
-      document.getElementById("btnMagnet").addEventListener("click", function() { setMode("MAGNET", 0); });
+      document.getElementById("btnMagnet").addEventListener("click", toggleMagnetMode);
       document.getElementById("btnB15").addEventListener("click", function() { setMode("BREAK", 15); });
       document.getElementById("btnB30").addEventListener("click", function() { setMode("BREAK", 30); });
       document.getElementById("btnB45").addEventListener("click", function() { setMode("BREAK", 45); });
@@ -1238,6 +1256,5 @@
   </script>
 </body>
 </html>
-
 
 
