@@ -354,7 +354,12 @@
   <script>
     (function() {
       var STORAGE_KEY = "mobile_taxo_state_v9";
+      var BACKUP_KEY = "mobile_taxo_state_v9_safe";
       var GREEK_DAYS = ["ΚΥΡΙΑΚΗ", "ΔΕΥΤΕΡΑ", "ΤΡΙΤΗ", "ΤΕΤΑΡΤΗ", "ΠΕΜΠΤΗ", "ΠΑΡΑΣΚΕΥΗ", "ΣΑΒΒΑΤΟ"];
+
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(function() {});
+      }
 
       var defaultState = {
         mode: "REST", shiftActive: false, shiftStartTs: null, lastTickTs: Date.now(),
@@ -367,18 +372,36 @@
         history: [], warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
 
-      var state = Object.assign({}, defaultState);
-      try {
-        var saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) state = Object.assign({}, defaultState, JSON.parse(saved));
-        if (typeof state.gpsOffset !== "number") state.gpsOffset = -1;
-        if (!state.themeMode) state.themeMode = "AUTO";
-        if (typeof state.lastLat !== "number") state.lastLat = 38.9;
-        if (typeof state.lastLng !== "number") state.lastLng = 22.43;
-      } catch (e) {}
+      function loadSafeState() {
+        var keys = [STORAGE_KEY, BACKUP_KEY];
+        for (var i = 0; i < keys.length; i++) {
+          try {
+            var raw = localStorage.getItem(keys[i]);
+            if (raw && raw.charAt(0) === "{") {
+              var parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === "object" && typeof parsed.dailyDriveSec === "number") {
+                return Object.assign({}, defaultState, parsed);
+              }
+            }
+          } catch (e) {}
+        }
+        return Object.assign({}, defaultState);
+      }
+
+      var state = loadSafeState();
+      if (typeof state.gpsOffset !== "number") state.gpsOffset = -1;
+      if (!state.themeMode) state.themeMode = "AUTO";
+      if (typeof state.lastLat !== "number") state.lastLat = 38.9;
+      if (typeof state.lastLng !== "number") state.lastLng = 22.43;
 
       function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        try {
+          var serialized = JSON.stringify(state);
+          if (serialized && serialized.length > 20) {
+            localStorage.setItem(STORAGE_KEY, serialized);
+            localStorage.setItem(BACKUP_KEY, serialized);
+          }
+        } catch (e) {}
       }
 
       function calcSunEvent(date, lat, lng, isSunrise) {
@@ -1098,6 +1121,7 @@
           }).join("");
         }
       }
+      var saveCounter = 0;
       setInterval(function() {
         catchUpTime();
 
@@ -1122,9 +1146,25 @@
           }
         }
 
-        saveState();
+        saveCounter++;
+        if (saveCounter >= 5) {
+          saveCounter = 0;
+          saveState();
+        }
         render();
       }, 1000);
+
+      document.addEventListener("visibilitychange", function() {
+        if (document.hidden) {
+          catchUpTime();
+          saveState();
+        }
+      });
+
+      window.addEventListener("pagehide", function() {
+        catchUpTime();
+        saveState();
+      });
 
       document.body.addEventListener("pointerdown", unlockAudioEngine, { passive: true });
 
@@ -1248,6 +1288,7 @@
       });
 
       catchUpTime();
+      saveState();
       render();
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(function() {});
@@ -1256,5 +1297,3 @@
   </script>
 </body>
 </html>
-
-
