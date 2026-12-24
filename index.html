@@ -128,8 +128,7 @@
     .test-btn {
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    /* Fullscreen Speedometer Mode (Toggle on Tap) */
+     /* Fullscreen Speedometer Mode (Toggle on Tap) */
     .speed-card.fullscreen-speed {
       position: fixed;
       top: 6px;
@@ -175,6 +174,7 @@
     }
     .warn-orange { animation: orangeBlink 0.65s infinite; }
     .warn-red { animation: redBlink 0.45s infinite; }
+   }
     .shift-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #94a3b8; }
     .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
@@ -812,19 +812,42 @@
       var obdPollStep = 0;
       var obdRxBuffer = "";
 
-      var VLINKER_SERVICE = "0000fff0-0000-1000-8000-00805f9b34fb";
-      var VLINKER_WRITE   = "0000fff2-0000-1000-8000-00805f9b34fb";
-      var VLINKER_NOTIFY  = "0000fff1-0000-1000-8000-00805f9b34fb";
+      var OBD_CANDIDATES = [
+        {
+          service: "000018f0-0000-1000-8000-00805f9b34fb",
+          write:   "00002af1-0000-1000-8000-00805f9b34fb",
+          notify:  "00002af0-0000-1000-8000-00805f9b34fb"
+        },
+        {
+          service: "0000fff0-0000-1000-8000-00805f9b34fb",
+          write:   "0000fff2-0000-1000-8000-00805f9b34fb",
+          notify:  "0000fff1-0000-1000-8000-00805f9b34fb"
+        },
+        {
+          service: "0000ffe0-0000-1000-8000-00805f9b34fb",
+          write:   "0000ffe1-0000-1000-8000-00805f9b34fb",
+          notify:  "0000ffe1-0000-1000-8000-00805f9b34fb"
+        }
+      ];
 
       function sleep(ms) {
         return new Promise(function(r) { setTimeout(r, ms); });
       }
 
+      async function writeObdRaw(charObj, str) {
+        var enc = new TextEncoder();
+        var data = enc.encode(str);
+        if (charObj.properties && charObj.properties.writeWithoutResponse && charObj.writeValueWithoutResponse) {
+          await charObj.writeValueWithoutResponse(data);
+        } else {
+          await charObj.writeValue(data);
+        }
+      }
+
       async function sendObdCmd(cmd) {
         if (!obdWriteChar) return;
-        var enc = new TextEncoder();
-        await obdWriteChar.writeValue(enc.encode(cmd + "\r"));
-        await sleep(90);
+        await writeObdRaw(obdWriteChar, cmd + "\r");
+        await sleep(110);
       }
 
       function handleObdNotify(event) {
@@ -894,6 +917,17 @@
         speak("Αποσύνδεση ταχογράφου", false);
       }
 
+      async function connectGattWithRetry(device, retries) {
+        for (var attempt = 1; attempt <= retries; attempt++) {
+          try {
+            return await device.gatt.connect();
+          } catch (e) {
+            if (attempt === retries) throw e;
+            await sleep(500);
+          }
+        }
+      }
+
       async function toggleObdConnection() {
         if (obdConnected && obdDevice) {
           try { obdDevice.gatt.disconnect(); } catch (e) {}
@@ -910,25 +944,42 @@
         var statusEl = document.getElementById("gpsStatus");
 
         try {
-          statusEl.textContent = "Αναζήτηση vLinker...";
+          statusEl.textContent = "Αναζήτηση BLE...";
           obdDevice = await navigator.bluetooth.requestDevice({
-            filters: [{ namePrefix: "vLinker" }],
-            optionalServices: [VLINKER_SERVICE]
+            acceptAllDevices: true,
+            optionalServices: [
+              "000018f0-0000-1000-8000-00805f9b34fb",
+              "0000fff0-0000-1000-8000-00805f9b34fb",
+              "0000ffe0-0000-1000-8000-00805f9b34fb"
+            ]
           });
 
           obdDevice.addEventListener("gattserverdisconnected", onObdDisconnected);
-          statusEl.textContent = "Σύνδεση με DAF...";
+          statusEl.textContent = "Σύνδεση με " + (obdDevice.name || "OBD") + "...";
 
-          var server = await obdDevice.gatt.connect();
-          var service = await server.getPrimaryService(VLINKER_SERVICE);
-          obdWriteChar = await service.getCharacteristic(VLINKER_WRITE);
-          var notifyChar = await service.getCharacteristic(VLINKER_NOTIFY);
+          var server = await connectGattWithRetry(obdDevice, 3);
+          var notifyChar = null;
+          obdWriteChar = null;
+
+          for (var c = 0; c < OBD_CANDIDATES.length; c++) {
+            try {
+              var cand = OBD_CANDIDATES[c];
+              var srv = await server.getPrimaryService(cand.service);
+              obdWriteChar = await srv.getCharacteristic(cand.write);
+              notifyChar = await srv.getCharacteristic(cand.notify);
+              break;
+            } catch (errCand) {}
+          }
+
+          if (!obdWriteChar || !notifyChar) {
+            throw new Error("Δεν βρέθηκε κανάλι επικοινωνίας BLE στη συσκευή.");
+          }
 
           await notifyChar.startNotifications();
           notifyChar.addEventListener("characteristicvaluechanged", handleObdNotify);
 
           await sendObdCmd("ATZ");
-          await sleep(400);
+          await sleep(450);
           await sendObdCmd("ATE0");
           await sendObdCmd("ATH1");
           await sendObdCmd("ATSP B");
@@ -944,12 +995,11 @@
           obdPollStep = 0;
           obdPollTimer = setInterval(function() {
             if (!obdConnected || !obdWriteChar) return;
-            var enc = new TextEncoder();
             var pgnReq = "00FEF1\r";
             if (obdPollStep === 3) pgnReq = "00FEEE\r";
             else if (obdPollStep === 7) pgnReq = "00FEEF\r";
             obdPollStep = (obdPollStep + 1) % 8;
-            obdWriteChar.writeValue(enc.encode(pgnReq)).catch(function() {});
+            writeObdRaw(obdWriteChar, pgnReq).catch(function() {});
           }, 450);
 
         } catch (err) {
