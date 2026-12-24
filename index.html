@@ -872,11 +872,11 @@
             var idxSpeed = clean.indexOf("FEF1");
             if (idxSpeed !== -1 && clean.length >= idxSpeed + 12) {
               obdPacketsSeen++;
-              var dStart = idxSpeed + 6;
+              var dStart = idxSpeed + 8;
               if (clean.length >= dStart + 6) {
                 var b2 = parseInt(clean.substring(dStart + 2, dStart + 4), 16);
                 var b3 = parseInt(clean.substring(dStart + 4, dStart + 6), 16);
-                if (!isNaN(b2) && !isNaN(b3) && !(b2 === 255 && b3 === 255)) {
+                if (!isNaN(b2) && !isNaN(b3) && b3 < 250) {
                   updateSpeedUI(((b3 * 256) + b2) / 256, false, true);
                 }
               }
@@ -885,7 +885,7 @@
             var idxTemp = clean.indexOf("FEEE");
             if (idxTemp !== -1 && clean.length >= idxTemp + 8) {
               obdPacketsSeen++;
-              var tByte = parseInt(clean.substring(idxTemp + 6, idxTemp + 8), 16);
+              var tByte = parseInt(clean.substring(idxTemp + 8, idxTemp + 10), 16);
               if (!isNaN(tByte) && tByte < 251) {
                 dafCoolantTemp = tByte - 40;
                 updateDafStripUI();
@@ -895,7 +895,7 @@
             var idxFluid = clean.indexOf("FEEF");
             if (idxFluid !== -1 && clean.length >= idxFluid + 22) {
               obdPacketsSeen++;
-              var fStart = idxFluid + 6;
+              var fStart = idxFluid + 8;
               var oilLvlByte = parseInt(clean.substring(fStart + 4, fStart + 6), 16);
               var oilPrsByte = parseInt(clean.substring(fStart + 6, fStart + 8), 16);
               var coolLvlByte = parseInt(clean.substring(fStart + 14, fStart + 16), 16);
