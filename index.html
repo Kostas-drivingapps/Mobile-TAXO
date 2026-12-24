@@ -128,7 +128,8 @@
     .test-btn {
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
-     /* Fullscreen Speedometer Mode (Toggle on Tap) */
+    }
+    /* Fullscreen Speedometer Mode (Toggle on Tap) */
     .speed-card.fullscreen-speed {
       position: fixed;
       top: 6px;
@@ -174,7 +175,6 @@
     }
     .warn-orange { animation: orangeBlink 0.65s infinite; }
     .warn-red { animation: redBlink 0.45s infinite; }
-   }
     .shift-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #94a3b8; }
     .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
@@ -808,6 +808,7 @@
       }
       var obdDevice = null;
       var obdWriteChar = null;
+      var obdWs = null;
       var obdPollTimer = null;
       var obdPollStep = 0;
       var obdRxBuffer = "";
@@ -834,25 +835,29 @@
         return new Promise(function(r) { setTimeout(r, ms); });
       }
 
-      async function writeObdRaw(charObj, str) {
-        var enc = new TextEncoder();
-        var data = enc.encode(str);
-        if (charObj.properties && charObj.properties.writeWithoutResponse && charObj.writeValueWithoutResponse) {
-          await charObj.writeValueWithoutResponse(data);
-        } else {
-          await charObj.writeValue(data);
+      async function writeObdAny(str) {
+        if (obdWs && obdWs.readyState === 1) {
+          obdWs.send(str);
+          return;
+        }
+        if (obdWriteChar) {
+          var enc = new TextEncoder();
+          var data = enc.encode(str);
+          if (obdWriteChar.properties && obdWriteChar.properties.writeWithoutResponse && obdWriteChar.writeValueWithoutResponse) {
+            await obdWriteChar.writeValueWithoutResponse(data);
+          } else {
+            await obdWriteChar.writeValue(data);
+          }
         }
       }
 
       async function sendObdCmd(cmd) {
-        if (!obdWriteChar) return;
-        await writeObdRaw(obdWriteChar, cmd + "\r");
+        await writeObdAny(cmd + "\r");
         await sleep(110);
       }
 
-      function handleObdNotify(event) {
-        var dec = new TextDecoder();
-        obdRxBuffer += dec.decode(event.target.value);
+      function processObdChunk(chunkStr) {
+        obdRxBuffer += chunkStr;
 
         if (obdRxBuffer.indexOf(">") !== -1) {
           var lines = obdRxBuffer.split(/[\r\n>]+/);
@@ -905,9 +910,36 @@
         }
       }
 
+      function handleObdNotify(event) {
+        var dec = new TextDecoder();
+        processObdChunk(dec.decode(event.target.value));
+      }
+
+      function startJ1939Polling(labelText) {
+        var btn = document.getElementById("btnObdConnect");
+        var statusEl = document.getElementById("gpsStatus");
+        obdConnected = true;
+        btn.textContent = "✅ TAXO";
+        btn.classList.add("connected");
+        updateOffsetButtonUI();
+        statusEl.textContent = labelText;
+        speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
+
+        obdPollStep = 0;
+        obdPollTimer = setInterval(function() {
+          if (!obdConnected) return;
+          var pgnReq = "00FEF1\r";
+          if (obdPollStep === 3) pgnReq = "00FEEE\r";
+          else if (obdPollStep === 7) pgnReq = "00FEEF\r";
+          obdPollStep = (obdPollStep + 1) % 8;
+          writeObdAny(pgnReq).catch(function() {});
+        }, 450);
+      }
+
       function onObdDisconnected() {
         obdConnected = false;
         obdWriteChar = null;
+        if (obdWs) { try { obdWs.close(); } catch (e) {} obdWs = null; }
         if (obdPollTimer) { clearInterval(obdPollTimer); obdPollTimer = null; }
         var btn = document.getElementById("btnObdConnect");
         btn.textContent = "🔌 OBD";
@@ -915,6 +947,38 @@
         updateOffsetButtonUI();
         document.getElementById("gpsStatus").textContent = "OBD αποσυνδέθηκε • GPS";
         speak("Αποσύνδεση ταχογράφου", false);
+      }
+      function tryLocalBridge() {
+        return new Promise(function(resolve) {
+          try {
+            var ws = new WebSocket("ws://127.0.0.1:8765");
+            var settled = false;
+            var timer = setTimeout(function() {
+              if (!settled) {
+                settled = true;
+                try { ws.close(); } catch (e) {}
+                resolve(null);
+              }
+            }, 900);
+
+            ws.onopen = function() {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                resolve(ws);
+              }
+            };
+            ws.onerror = function() {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                resolve(null);
+              }
+            };
+          } catch (e) {
+            resolve(null);
+          }
+        });
       }
 
       async function connectGattWithRetry(device, retries) {
@@ -929,19 +993,41 @@
       }
 
       async function toggleObdConnection() {
-        if (obdConnected && obdDevice) {
-          try { obdDevice.gatt.disconnect(); } catch (e) {}
+        if (obdConnected) {
+          if (obdDevice) { try { obdDevice.gatt.disconnect(); } catch (e) {} }
           onObdDisconnected();
           return;
         }
 
-        if (!navigator.bluetooth) {
-          alert("Ο browser δεν υποστηρίζει Web Bluetooth. Χρησιμοποιήστε Google Chrome σε Android.");
+        var statusEl = document.getElementById("gpsStatus");
+        statusEl.textContent = "Έλεγχος TAXO Bridge...";
+
+        var bridgeSocket = await tryLocalBridge();
+        if (bridgeSocket) {
+          obdWs = bridgeSocket;
+          obdWs.onmessage = function(ev) {
+            if (typeof ev.data === "string") processObdChunk(ev.data);
+          };
+          obdWs.onclose = function() {
+            if (obdConnected) onObdDisconnected();
+          };
+
+          await sendObdCmd("ATZ");
+          await sleep(450);
+          await sendObdCmd("ATE0");
+          await sendObdCmd("ATH1");
+          await sendObdCmd("ATSP B");
+          await sendObdCmd("ATCAF 0");
+
+          startJ1939Polling("DAF XF105 (Bridge)");
           return;
         }
 
-        var btn = document.getElementById("btnObdConnect");
-        var statusEl = document.getElementById("gpsStatus");
+        if (!navigator.bluetooth) {
+          statusEl.textContent = "Ανοίξτε το TAXO Bridge";
+          alert("Ανοίξτε πρώτα την εφαρμογή TAXO Bridge και πατήστε Έναρξη Γέφυρας.");
+          return;
+        }
 
         try {
           statusEl.textContent = "Αναζήτηση BLE...";
@@ -972,7 +1058,7 @@
           }
 
           if (!obdWriteChar || !notifyChar) {
-            throw new Error("Δεν βρέθηκε κανάλι επικοινωνίας BLE στη συσκευή.");
+            throw new Error("Δεν βρέθηκε κανάλι BLE στη συσκευή.");
           }
 
           await notifyChar.startNotifications();
@@ -985,22 +1071,7 @@
           await sendObdCmd("ATSP B");
           await sendObdCmd("ATCAF 0");
 
-          obdConnected = true;
-          btn.textContent = "✅ TAXO";
-          btn.classList.add("connected");
-          updateOffsetButtonUI();
-          statusEl.textContent = "DAF XF105 Ενεργό";
-          speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
-
-          obdPollStep = 0;
-          obdPollTimer = setInterval(function() {
-            if (!obdConnected || !obdWriteChar) return;
-            var pgnReq = "00FEF1\r";
-            if (obdPollStep === 3) pgnReq = "00FEEE\r";
-            else if (obdPollStep === 7) pgnReq = "00FEEF\r";
-            obdPollStep = (obdPollStep + 1) % 8;
-            writeObdRaw(obdWriteChar, pgnReq).catch(function() {});
-          }, 450);
+          startJ1939Polling("DAF XF105 Ενεργό");
 
         } catch (err) {
           statusEl.textContent = "Σφάλμα OBD • GPS";
@@ -1347,3 +1418,4 @@
   </script>
 </body>
 </html>
+
