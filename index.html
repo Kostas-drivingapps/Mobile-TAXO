@@ -867,10 +867,10 @@
 
           for (var i = 0; i < lines.length; i++) {
             var clean = lines[i].replace(/\s+/g, "").toUpperCase();
-            if (clean.length < 8) continue;
+            if (clean.length < 10) continue;
 
             var idxSpeed = clean.indexOf("FEF1");
-            if (idxSpeed !== -1 && clean.length >= idxSpeed + 12) {
+            if (idxSpeed !== -1 && clean.length >= idxSpeed + 14) {
               obdPacketsSeen++;
               var dStart = idxSpeed + 8;
               if (clean.length >= dStart + 6) {
@@ -883,7 +883,7 @@
             }
 
             var idxTemp = clean.indexOf("FEEE");
-            if (idxTemp !== -1 && clean.length >= idxTemp + 8) {
+            if (idxTemp !== -1 && clean.length >= idxTemp + 10) {
               obdPacketsSeen++;
               var tByte = parseInt(clean.substring(idxTemp + 8, idxTemp + 10), 16);
               if (!isNaN(tByte) && tByte < 251) {
@@ -893,7 +893,7 @@
             }
 
             var idxFluid = clean.indexOf("FEEF");
-            if (idxFluid !== -1 && clean.length >= idxFluid + 22) {
+            if (idxFluid !== -1 && clean.length >= idxFluid + 24) {
               obdPacketsSeen++;
               var fStart = idxFluid + 8;
               var oilLvlByte = parseInt(clean.substring(fStart + 4, fStart + 6), 16);
