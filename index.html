@@ -810,7 +810,9 @@
       var obdWriteChar = null;
       var obdWs = null;
       var obdPollTimer = null;
-      var obdPollStep = 0;
+      var obdWatchdogTimer = null;
+      var obdPacketsSeen = 0;
+      var obdCurrentProto = "B";
       var obdRxBuffer = "";
 
       var OBD_CANDIDATES = [
@@ -859,15 +861,17 @@
       function processObdChunk(chunkStr) {
         obdRxBuffer += chunkStr;
 
-        if (obdRxBuffer.indexOf(">") !== -1) {
+        if (obdRxBuffer.indexOf("\r") !== -1 || obdRxBuffer.indexOf("\n") !== -1 || obdRxBuffer.indexOf(">") !== -1) {
           var lines = obdRxBuffer.split(/[\r\n>]+/);
-          obdRxBuffer = "";
+          obdRxBuffer = lines.pop() || "";
 
           for (var i = 0; i < lines.length; i++) {
             var clean = lines[i].replace(/\s+/g, "").toUpperCase();
+            if (clean.length < 8) continue;
 
             var idxSpeed = clean.indexOf("FEF1");
             if (idxSpeed !== -1 && clean.length >= idxSpeed + 12) {
+              obdPacketsSeen++;
               var dStart = idxSpeed + 6;
               if (clean.length >= dStart + 6) {
                 var b2 = parseInt(clean.substring(dStart + 2, dStart + 4), 16);
@@ -880,6 +884,7 @@
 
             var idxTemp = clean.indexOf("FEEE");
             if (idxTemp !== -1 && clean.length >= idxTemp + 8) {
+              obdPacketsSeen++;
               var tByte = parseInt(clean.substring(idxTemp + 6, idxTemp + 8), 16);
               if (!isNaN(tByte) && tByte < 251) {
                 dafCoolantTemp = tByte - 40;
@@ -889,6 +894,7 @@
 
             var idxFluid = clean.indexOf("FEEF");
             if (idxFluid !== -1 && clean.length >= idxFluid + 22) {
+              obdPacketsSeen++;
               var fStart = idxFluid + 6;
               var oilLvlByte = parseInt(clean.substring(fStart + 4, fStart + 6), 16);
               var oilPrsByte = parseInt(clean.substring(fStart + 6, fStart + 8), 16);
@@ -915,6 +921,25 @@
         processObdChunk(dec.decode(event.target.value));
       }
 
+      async function configureJ1939Stream(protoChar) {
+        obdCurrentProto = protoChar;
+        obdPacketsSeen = 0;
+        await writeObdAny("\r");
+        await sleep(120);
+        await sendObdCmd("ATZ");
+        await sleep(500);
+        await sendObdCmd("ATE0");
+        await sendObdCmd("ATH1");
+        await sendObdCmd("ATS0");
+        await sendObdCmd("ATSP " + protoChar);
+        await sendObdCmd("ATCAF 0");
+        await sendObdCmd("STFCP");
+        await sendObdCmd("STFAP 00FEF100, 00FFFF00");
+        await sendObdCmd("STFAP 00FEEE00, 00FFFF00");
+        await sendObdCmd("STFAP 00FEEF00, 00FFFF00");
+        await writeObdAny("STMA\r");
+      }
+
       function startJ1939Polling(labelText) {
         var btn = document.getElementById("btnObdConnect");
         var statusEl = document.getElementById("gpsStatus");
@@ -922,18 +947,16 @@
         btn.textContent = "✅ TAXO";
         btn.classList.add("connected");
         updateOffsetButtonUI();
-        statusEl.textContent = labelText;
+        statusEl.textContent = labelText + " (250k)";
         speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
 
-        obdPollStep = 0;
-        obdPollTimer = setInterval(function() {
-          if (!obdConnected) return;
-          var pgnReq = "00FEF1\r";
-          if (obdPollStep === 3) pgnReq = "00FEEE\r";
-          else if (obdPollStep === 7) pgnReq = "00FEEF\r";
-          obdPollStep = (obdPollStep + 1) % 8;
-          writeObdAny(pgnReq).catch(function() {});
-        }, 450);
+        if (obdWatchdogTimer) clearTimeout(obdWatchdogTimer);
+        obdWatchdogTimer = setTimeout(async function() {
+          if (obdConnected && obdPacketsSeen === 0 && obdCurrentProto === "B") {
+            statusEl.textContent = labelText + " (500k)";
+            await configureJ1939Stream("C");
+          }
+        }, 3200);
       }
 
       function onObdDisconnected() {
@@ -941,6 +964,7 @@
         obdWriteChar = null;
         if (obdWs) { try { obdWs.close(); } catch (e) {} obdWs = null; }
         if (obdPollTimer) { clearInterval(obdPollTimer); obdPollTimer = null; }
+        if (obdWatchdogTimer) { clearTimeout(obdWatchdogTimer); obdWatchdogTimer = null; }
         var btn = document.getElementById("btnObdConnect");
         btn.textContent = "🔌 OBD";
         btn.classList.remove("connected");
@@ -1012,14 +1036,8 @@
             if (obdConnected) onObdDisconnected();
           };
 
-          await sendObdCmd("ATZ");
-          await sleep(450);
-          await sendObdCmd("ATE0");
-          await sendObdCmd("ATH1");
-          await sendObdCmd("ATSP B");
-          await sendObdCmd("ATCAF 0");
-
-          startJ1939Polling("DAF XF105 (Bridge)");
+          await configureJ1939Stream("B");
+          startJ1939Polling("DAF XF105");
           return;
         }
 
@@ -1064,14 +1082,8 @@
           await notifyChar.startNotifications();
           notifyChar.addEventListener("characteristicvaluechanged", handleObdNotify);
 
-          await sendObdCmd("ATZ");
-          await sleep(450);
-          await sendObdCmd("ATE0");
-          await sendObdCmd("ATH1");
-          await sendObdCmd("ATSP B");
-          await sendObdCmd("ATCAF 0");
-
-          startJ1939Polling("DAF XF105 Ενεργό");
+          await configureJ1939Stream("B");
+          startJ1939Polling("DAF XF105");
 
         } catch (err) {
           statusEl.textContent = "Σφάλμα OBD • GPS";
@@ -1418,4 +1430,3 @@
   </script>
 </body>
 </html>
-
