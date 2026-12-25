@@ -955,7 +955,7 @@
           var pidCmd = (obdPollStep === 4) ? "0105\r" : "010D\r";
           obdPollStep = (obdPollStep + 1) % 5;
           writeObdAny(pidCmd).catch(function() {});
-        }, 350);
+        }, 1200);
       }
 
       function onObdDisconnected() {
