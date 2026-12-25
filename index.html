@@ -98,8 +98,6 @@
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
 /* === KOMMATI 2 TELOS === */
 
-
-
 /* === KOMMATI 3 ARXH === */
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
@@ -122,16 +120,20 @@
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
     .speed-num {
-      font-size: 80px; line-height: 0.92; font-weight: 900; font-variant-numeric: tabular-nums;
-      color: #22c55e; margin: 2px 0; cursor: pointer; width: 100%; text-align: center;
+      font-size: 86px; line-height: 0.92; font-weight: 900; font-variant-numeric: tabular-nums;
+      color: #22c55e; margin: auto 0; cursor: pointer; width: 100%; text-align: center;
     }
     .daf-strip {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      background: #0f172a; border: 1px solid #1e293b; border-radius: 8px;
-      padding: 3px 5px; margin-bottom: 4px; font-size: 10.5px; font-weight: 800;
+      display: none;
+      width: 100%; justify-content: space-around; align-items: center;
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 8px 10px; margin-bottom: 10px; font-size: 15px; font-weight: 800;
       font-variant-numeric: tabular-nums; color: #cbd5e1; white-space: nowrap;
     }
-    .daf-item { display: inline-flex; align-items: center; gap: 2px; }
+    .speed-card.fullscreen-speed .daf-strip {
+      display: flex;
+    }
+    .daf-item { display: inline-flex; align-items: center; gap: 3px; }
     .daf-warn { color: #f97316 !important; }
     .daf-crit { color: #ef4444 !important; }
     .gps-status { font-size: 10px; color: #94a3b8; }
@@ -858,7 +860,6 @@
       }
 /* === KOMMATI 11 TELOS === */
 
-
 /* === KOMMATI 12 ARXH === */
       var announcedOver80 = false;
       var voiceInterval = null;
@@ -931,11 +932,11 @@
       }
 
       var dafCoolantTemp = null;
-      var dafCoolantLevel = null;
-      var dafOilPressure = null;
+      var dafOilTemp = null;
+      var dafBatteryVolt = null;
+      var dafBoostBar = null;
       var warnedTemp98 = false;
       var warnedTemp102 = false;
-      var warnedCoolantLow = false;
 
       function updateDafStripUI() {
         var tempEl = document.getElementById("dafTemp");
@@ -968,26 +969,13 @@
         }
 
         coolEl.className = "daf-item";
-        if (dafCoolantLevel === null) {
-          coolEl.textContent = "💧 --";
-        } else if (dafCoolantLevel <= 25) {
-          coolEl.textContent = "💧 LOW";
-          coolEl.classList.add("daf-crit");
-          if (!warnedCoolantLow) {
-            warnedCoolantLow = true;
-            if (state.soundEnabled) speak("Προσοχή, χαμηλή στάθμη ψυκτικού υγρού", true);
-          }
-        } else {
-          coolEl.textContent = "💧 OK";
-          warnedCoolantLow = false;
-        }
+        coolEl.textContent = dafOilTemp !== null ? ("🛢️ " + dafOilTemp + "°C") : "🛢️ --°C";
 
-        var lvlTxt = state.lastOilLevel !== null ? state.lastOilLevel + "%" : "--%";
-        var barTxt = dafOilPressure !== null ? dafOilPressure.toFixed(1) + "b" : "--b";
-        oilEl.textContent = "🛢️ " + lvlTxt + "·" + barTxt;
+        var voltTxt = dafBatteryVolt !== null ? (dafBatteryVolt.toFixed(1) + "V") : "--V";
+        var boostTxt = dafBoostBar !== null ? (dafBoostBar.toFixed(1) + "b") : "--b";
+        oilEl.textContent = "🔋" + voltTxt + " 💨" + boostTxt;
       }
 /* === KOMMATI 12 TELOS === */
-
 
 /* === KOMMATI 13A ARXH === */
       var obdDevice = null;
@@ -998,6 +986,7 @@
       var obdBusy = false;
       var obdConnecting = false;
       var obdRxBuffer = "";
+      var pidFailCounts = { "015C": 0, "0142": 0, "010B": 0 };
 
       var OBD_CANDIDATES = [
         {
@@ -1055,8 +1044,7 @@
 
             var idxSpeed = clean.indexOf("410D");
             if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
-              var spdHex = clean.substring(idxSpeed + 4, idxSpeed + 6);
-              var kmhVal = parseInt(spdHex, 16);
+              var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
               if (!isNaN(kmhVal) && kmhVal < 250) {
                 updateSpeedUI(kmhVal, false, true);
               }
@@ -1064,10 +1052,40 @@
 
             var idxTemp = clean.indexOf("4105");
             if (idxTemp !== -1 && clean.length >= idxTemp + 6) {
-              var tmpHex = clean.substring(idxTemp + 4, idxTemp + 6);
-              var tmpRaw = parseInt(tmpHex, 16);
+              var tmpRaw = parseInt(clean.substring(idxTemp + 4, idxTemp + 6), 16);
               if (!isNaN(tmpRaw) && tmpRaw < 250) {
                 dafCoolantTemp = tmpRaw - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxOilT = clean.indexOf("415C");
+            if (idxOilT !== -1 && clean.length >= idxOilT + 6) {
+              var oilRaw = parseInt(clean.substring(idxOilT + 4, idxOilT + 6), 16);
+              if (!isNaN(oilRaw) && oilRaw < 250) {
+                pidFailCounts["015C"] = -999;
+                dafOilTemp = oilRaw - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxVolt = clean.indexOf("4142");
+            if (idxVolt !== -1 && clean.length >= idxVolt + 8) {
+              var vA = parseInt(clean.substring(idxVolt + 4, idxVolt + 6), 16);
+              var vB = parseInt(clean.substring(idxVolt + 6, idxVolt + 8), 16);
+              if (!isNaN(vA) && !isNaN(vB)) {
+                pidFailCounts["0142"] = -999;
+                dafBatteryVolt = ((vA * 256) + vB) / 1000;
+                updateDafStripUI();
+              }
+            }
+
+            var idxMap = clean.indexOf("410B");
+            if (idxMap !== -1 && clean.length >= idxMap + 6) {
+              var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
+              if (!isNaN(mapRaw) && mapRaw < 255) {
+                pidFailCounts["010B"] = -999;
+                dafBoostBar = Math.max(0, (mapRaw - 100) / 100);
                 updateDafStripUI();
               }
             }
@@ -1096,6 +1114,7 @@
         var statusEl = document.getElementById("gpsStatus");
         obdConnected = true;
         obdBusy = false;
+        pidFailCounts = { "015C": 0, "0142": 0, "010B": 0 };
         btn.textContent = "✅ TAXO";
         btn.classList.add("connected");
         updateOffsetButtonUI();
@@ -1105,11 +1124,23 @@
         obdPollStep = 0;
         obdPollTimer = setInterval(function() {
           if (!obdConnected || obdBusy) return;
+          var pidCmd = "010D\r";
+          if (obdPollStep === 3) {
+            pidCmd = "0105\r";
+          } else if (obdPollStep === 6 && pidFailCounts["015C"] < 3) {
+            pidFailCounts["015C"]++;
+            pidCmd = "015C\r";
+          } else if (obdPollStep === 7 && pidFailCounts["0142"] < 3) {
+            pidFailCounts["0142"]++;
+            pidCmd = "0142\r";
+          } else if (obdPollStep === 8 && pidFailCounts["010B"] < 3) {
+            pidFailCounts["010B"]++;
+            pidCmd = "010B\r";
+          }
+          obdPollStep = (obdPollStep + 1) % 9;
           obdBusy = true;
-          var pidCmd = (obdPollStep === 4) ? "0105\r" : "010D\r";
-          obdPollStep = (obdPollStep + 1) % 5;
           writeObdAny(pidCmd).catch(function() { obdBusy = false; });
-        }, 400);
+        }, 380);
       }
 
       function onObdDisconnected(silent) {
@@ -1126,7 +1157,6 @@
         if (!silent) speak("Αποσύνδεση ταχογράφου", false);
       }
 /* === KOMMATI 13A TELOS === */
-
 
 /* === KOMMATI 13B ARXH === */
       function tryLocalBridge() {
