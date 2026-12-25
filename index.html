@@ -1,3 +1,4 @@
+<!-- === KOMMATI 1 ARXH === -->
 <!DOCTYPE html>
 <html lang="el">
 <head>
@@ -49,8 +50,10 @@
       width: 100%;
       text-align: center;
     }
+/* === KOMMATI 1 TELOS === -->
 
 
+/* === KOMMATI 2 ARXH === */
     .clock-box { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; gap: 2px; }
     .live-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
     .theme-btn {
@@ -93,8 +96,11 @@
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
+/* === KOMMATI 2 TELOS === */
 
 
+
+/* === KOMMATI 3 ARXH === */
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -133,8 +139,10 @@
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
+/* === KOMMATI 3 TELOS === */
 
 
+/* === KOMMATI 4 ARXH === */
     /* Fullscreen Speedometer Mode (Toggle on Tap) */
     .speed-card.fullscreen-speed {
       position: fixed;
@@ -181,9 +189,9 @@
     }
     .warn-orange { animation: orangeBlink 0.65s infinite; }
     .warn-red { animation: redBlink 0.45s infinite; }
+/* === KOMMATI 4 TELOS === */
 
-
-
+/* === KOMMATI 5 ARXH === */
     .shift-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #94a3b8; }
     .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
@@ -201,8 +209,10 @@
     .stat-row:last-child { border-bottom: none; }
     .stat-val { font-weight: 800; font-variant-numeric: tabular-nums; }
     .hist-item { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
+/* === KOMMATI 5 TELOS === */
 
 
+/* === KOMMATI 6 ARXH === */
     /* SOFT NIGHT MODE (Sunset to Sunrise) */
     body.night-mode { background-color: #060911; color: #cbd5e1; }
     body.night-mode .brand-green { color: #3d8b5e; }
@@ -249,9 +259,9 @@
     body.night-mode .warn-red { animation: redBlinkNight 0.45s infinite; }
   </style>
 </head>
+<!-- === KOMMATI 6 TELOS === -->
 
-
-
+<!-- === KOMMATI 7 ARXH === -->
 <body>
 
   <div class="header">
@@ -299,7 +309,7 @@
 
     <div class="speed-card" id="speedCard">
       <div class="speed-top">
-        <button class="offset-btn" id="btnGpsOffset">GPS (-1)</button>
+        <button class="offset-btn" id="btnGpsOffset">ΤΑΧΟΓΡΑΦΟΣ ⇄</button>
         <button class="siren-toggle" id="btnSirenToggle">🔊 ON</button>
       </div>
       <div class="speed-num" id="speedVal">0</div>
@@ -309,14 +319,15 @@
         <span class="daf-item" id="dafOil">🛢️ --% · --b</span>
       </div>
       <div class="speed-bottom">
-        <span class="gps-status" id="gpsStatus">Αναμονή GPS...</span>
+        <span class="gps-status" id="gpsStatus">Αναμονή Γέφυρας...</span>
         <button class="obd-btn" id="btnObdConnect">🔌 OBD</button>
         <button class="test-btn" id="btnTestSiren">🔔</button>
       </div>
     </div>
   </div>
+<!-- === KOMMATI 7 TELOS === -->
 
-
+<!-- === KOMMATI 8 ARXH === -->
   <div class="card" style="margin-bottom: 10px;">
     <div class="card-top">
       <span class="card-label" id="shiftLabel">ΠΛΑΤΟΣ ΒΑΡΔΙΑΣ (13 ΩΡΕΣ)</span>
@@ -367,8 +378,10 @@
   <div class="card tab-panel" id="tab-history">
     <div id="historyList" style="color: #94a3b8; font-size: 13px;">Δεν υπάρχουν καταχωρημένες βάρδιες ακόμα.</div>
   </div>
+<!-- === KOMMATI 8 TELOS === -->
 
 
+/* === KOMMATI 9 ARXH === */
   <script>
     (function() {
       var STORAGE_KEY = "mobile_taxo_state_v9";
@@ -385,7 +398,7 @@
         breakCountdownSec: 0, breakTargetMin: 0, had15Break: false,
         todayBreakSec: 0, todayMagnetSec: 0, magnetSessionSec: 0, restStartTs: null,
         weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3, soundEnabled: true,
-        gpsOffset: -1, themeMode: "AUTO", lastLat: 38.9, lastLng: 22.43,
+        gpsOffset: -1, useObdMode: true, themeMode: "AUTO", lastLat: 38.9, lastLng: 22.43,
         lastOilLevel: null,
         history: [], warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
@@ -408,6 +421,7 @@
 
       var state = loadSafeState();
       if (typeof state.gpsOffset !== "number") state.gpsOffset = -1;
+      if (typeof state.useObdMode !== "boolean") state.useObdMode = true;
       if (!state.themeMode) state.themeMode = "AUTO";
       if (typeof state.lastLat !== "number") state.lastLat = 38.9;
       if (typeof state.lastLng !== "number") state.lastLng = 22.43;
@@ -449,8 +463,10 @@
         var tzOffset = -date.getTimezoneOffset() / 60;
         return (UT + tzOffset + 24) % 24;
       }
+/* === KOMMATI 9 TELOS === */
 
 
+/* === KOMMATI 10 ARXH === */
       function applyTheme() {
         var now = new Date();
         var isNight = false;
@@ -572,20 +588,157 @@
       function updateOffsetButtonUI() {
         var btn = document.getElementById("btnGpsOffset");
         if (!btn) return;
-        if (obdConnected) {
-          btn.textContent = "ΤΑΧΟΓΡΑΦΟΣ";
-          btn.style.borderColor = "#22c55e";
-          btn.style.color = "#4ade80";
+        if (state.useObdMode) {
+          btn.textContent = "ΤΑΧΟΓΡΑΦΟΣ ⇄";
+          btn.style.borderColor = obdConnected ? "#22c55e" : "#3b82f6";
+          btn.style.color = obdConnected ? "#4ade80" : "#60a5fa";
         } else {
           var lbl = state.gpsOffset > 0 ? "+" + state.gpsOffset : String(state.gpsOffset);
           btn.textContent = "GPS (" + lbl + ") ⇄";
-          btn.style.borderColor = "#3b82f6";
-          btn.style.color = "#60a5fa";
+          btn.style.borderColor = "#f59e0b";
+          btn.style.color = "#fbbf24";
+        }
+      }
+/* === KOMMATI 10 TELOS === */
+
+
+/* === KOMMATI 10 ARXH === */
+      function applyTheme() {
+        var now = new Date();
+        var isNight = false;
+        if (state.themeMode === "NIGHT") {
+          isNight = true;
+        } else if (state.themeMode === "DAY") {
+          isNight = false;
+        } else {
+          var sunriseH = calcSunEvent(now, state.lastLat, state.lastLng, true);
+          var sunsetH = calcSunEvent(now, state.lastLat, state.lastLng, false);
+          var curH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+          isNight = (curH < sunriseH || curH >= sunsetH);
+        }
+
+        document.body.classList.toggle("night-mode", isNight);
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", isNight ? "#060911" : "#0b0f19");
+
+        var btn = document.getElementById("btnThemeToggle");
+        if (btn) {
+          if (state.themeMode === "AUTO") btn.textContent = isNight ? "🌓 AUTO (🌙)" : "🌓 AUTO (☀️)";
+          else if (state.themeMode === "NIGHT") btn.textContent = "🌙 NIGHT";
+          else btn.textContent = "☀️ DAY";
         }
       }
 
+      var audioCtx = null;
+      var activeUtterance = null;
+
+      function unlockAudioEngine() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+          }
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.getVoices();
+          }
+        } catch (e) {}
+      }
+
+      function playAlertBeep() {
+        try {
+          unlockAudioEngine();
+          if (!audioCtx) return;
+          var now = audioCtx.currentTime;
+          for (var i = 0; i < 2; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, now + i * 0.18);
+            gain.gain.setValueAtTime(0.35, now + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.13);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.18);
+            osc.stop(now + i * 0.18 + 0.14);
+          }
+        } catch (e) {}
+      }
+
+      function speak(text, withBeep) {
+        if (withBeep) playAlertBeep();
+        try {
+          if ("speechSynthesis" in window) {
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+            }
+            setTimeout(function() {
+              try {
+                var u = new SpeechSynthesisUtterance(text);
+                u.lang = "el-GR";
+                u.rate = 1.0;
+                u.volume = 1.0;
+                var voices = window.speechSynthesis.getVoices();
+                for (var i = 0; i < voices.length; i++) {
+                  if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("el") === 0) {
+                    u.voice = voices[i];
+                    break;
+                  }
+                }
+                activeUtterance = u;
+                window.speechSynthesis.resume();
+                window.speechSynthesis.speak(u);
+              } catch (err) {}
+            }, 60);
+          }
+        } catch (e) {}
+      }
+
+      function fmtHMS(totalSec) {
+        var s = Math.max(0, Math.floor(totalSec));
+        var h = Math.floor(s / 3600);
+        var m = Math.floor((s % 3600) / 60);
+        var sec = s % 60;
+        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+      }
+
+      function fmtHM(ts) {
+        if (!ts) return "--:--";
+        var d = new Date(ts);
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+
+      function matchDateWidthToDay() {
+        var dayEl = document.getElementById("liveDay");
+        var dateEl = document.getElementById("liveDate");
+        if (!dayEl || !dateEl) return;
+        dateEl.style.transform = "none";
+        var dayW = dayEl.getBoundingClientRect().width;
+        var dateW = dateEl.getBoundingClientRect().width;
+        if (dayW > 0 && dateW > 0) {
+          var scaleX = dayW / dateW;
+          dateEl.style.transform = "scaleX(" + scaleX.toFixed(3) + ")";
+        }
+      }
+
+      function updateOffsetButtonUI() {
+        var btn = document.getElementById("btnGpsOffset");
+        if (!btn) return;
+        if (state.useObdMode) {
+          btn.textContent = "ΤΑΧΟΓΡΑΦΟΣ ⇄";
+          btn.style.borderColor = obdConnected ? "#22c55e" : "#3b82f6";
+          btn.style.color = obdConnected ? "#4ade80" : "#60a5fa";
+        } else {
+          var lbl = state.gpsOffset > 0 ? "+" + state.gpsOffset : String(state.gpsOffset);
+          btn.textContent = "GPS (" + lbl + ") ⇄";
+          btn.style.borderColor = "#f59e0b";
+          btn.style.color = "#fbbf24";
+        }
+      }
+/* === KOMMATI 10 TELOS === */
 
 
+/* === KOMMATI 11 ARXH === */
       function catchUpTime() {
         var now = Date.now();
         var delta = Math.floor((now - (state.lastTickTs || now)) / 1000);
@@ -703,8 +856,10 @@
         speak("Τέλος βάρδιας. Καλή ανάπαυση.", false);
         saveState(); render();
       }
+/* === KOMMATI 11 TELOS === */
 
 
+/* === KOMMATI 12 ARXH === */
       var announcedOver80 = false;
       var voiceInterval = null;
       var over84Since = null;
@@ -831,14 +986,17 @@
         var barTxt = dafOilPressure !== null ? dafOilPressure.toFixed(1) + "b" : "--b";
         oilEl.textContent = "🛢️ " + lvlTxt + "·" + barTxt;
       }
+/* === KOMMATI 12 TELOS === */
 
 
+/* === KOMMATI 13A ARXH === */
       var obdDevice = null;
       var obdWriteChar = null;
       var obdWs = null;
       var obdPollTimer = null;
       var obdPollStep = 0;
       var obdBusy = false;
+      var obdConnecting = false;
       var obdRxBuffer = "";
 
       var OBD_CANDIDATES = [
@@ -894,9 +1052,6 @@
 
           for (var i = 0; i < blocks.length; i++) {
             var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
-            if (clean.length > 0) {
-              document.getElementById("gpsStatus").textContent = "RX: " + clean.substring(0, 18);
-            }
 
             var idxSpeed = clean.indexOf("410D");
             if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
@@ -957,7 +1112,7 @@
         }, 400);
       }
 
-      function onObdDisconnected() {
+      function onObdDisconnected(silent) {
         obdConnected = false;
         obdBusy = false;
         obdWriteChar = null;
@@ -967,11 +1122,13 @@
         btn.textContent = "🔌 OBD";
         btn.classList.remove("connected");
         updateOffsetButtonUI();
-        document.getElementById("gpsStatus").textContent = "OBD αποσυνδέθηκε • GPS";
-        speak("Αποσύνδεση ταχογράφου", false);
+        document.getElementById("gpsStatus").textContent = state.useObdMode ? "Αναμονή Γέφυρας..." : "GPS Ενεργό";
+        if (!silent) speak("Αποσύνδεση ταχογράφου", false);
       }
+/* === KOMMATI 13A TELOS === */
 
 
+/* === KOMMATI 13B ARXH === */
       function tryLocalBridge() {
         return new Promise(function(resolve) {
           try {
@@ -1005,6 +1162,26 @@
         });
       }
 
+      async function autoConnectBridge() {
+        if (!state.useObdMode || obdConnected || obdConnecting) return;
+        obdConnecting = true;
+        try {
+          var bridgeSocket = await tryLocalBridge();
+          if (bridgeSocket) {
+            obdWs = bridgeSocket;
+            obdWs.onmessage = function(ev) {
+              if (typeof ev.data === "string") processObdChunk(ev.data);
+            };
+            obdWs.onclose = function() {
+              if (obdConnected) onObdDisconnected(false);
+            };
+            await configureIso15765();
+            startObd2Polling("DAF XF105 • CAN");
+          }
+        } catch (e) {}
+        obdConnecting = false;
+      }
+
       async function connectGattWithRetry(device, retries) {
         for (var attempt = 1; attempt <= retries; attempt++) {
           try {
@@ -1019,9 +1196,13 @@
       async function toggleObdConnection() {
         if (obdConnected) {
           if (obdDevice) { try { obdDevice.gatt.disconnect(); } catch (e) {} }
-          onObdDisconnected();
+          onObdDisconnected(false);
           return;
         }
+
+        state.useObdMode = true;
+        saveState();
+        updateOffsetButtonUI();
 
         var statusEl = document.getElementById("gpsStatus");
         statusEl.textContent = "Έλεγχος TAXO Bridge...";
@@ -1033,11 +1214,11 @@
             if (typeof ev.data === "string") processObdChunk(ev.data);
           };
           obdWs.onclose = function() {
-            if (obdConnected) onObdDisconnected();
+            if (obdConnected) onObdDisconnected(false);
           };
 
           await configureIso15765();
-          startObd2Polling("DAF XF105 (CAN 29b)");
+          startObd2Polling("DAF XF105 • CAN");
           return;
         }
 
@@ -1058,7 +1239,7 @@
             ]
           });
 
-          obdDevice.addEventListener("gattserverdisconnected", onObdDisconnected);
+          obdDevice.addEventListener("gattserverdisconnected", function() { onObdDisconnected(false); });
           statusEl.textContent = "Σύνδεση με " + (obdDevice.name || "OBD") + "...";
 
           var server = await connectGattWithRetry(obdDevice, 3);
@@ -1083,10 +1264,10 @@
           notifyChar.addEventListener("characteristicvaluechanged", handleObdNotify);
 
           await configureIso15765();
-          startObd2Polling("DAF XF105 (CAN 29b)");
+          startObd2Polling("DAF XF105 • CAN");
 
         } catch (err) {
-          statusEl.textContent = "Σφάλμα OBD • GPS";
+          statusEl.textContent = "Αναμονή Γέφυρας...";
           if (err.name !== "NotFoundError") {
             alert("Σφάλμα σύνδεσης OBD: " + err.message);
           }
@@ -1101,7 +1282,7 @@
                 state.lastLat = pos.coords.latitude;
                 state.lastLng = pos.coords.longitude;
               }
-              if (obdConnected) return;
+              if (state.useObdMode || obdConnected) return;
 
               var acc = pos.coords.accuracy || 999;
               document.getElementById("gpsStatus").textContent = "GPS ±" + Math.round(acc) + "m";
@@ -1131,7 +1312,7 @@
               updateSpeedUI(avgKmh, false, false);
             },
             function() {
-              if (!obdConnected) {
+              if (!state.useObdMode && !obdConnected) {
                 document.getElementById("gpsStatus").textContent = "Ενεργοποιήστε GPS";
               }
             },
@@ -1139,8 +1320,10 @@
           );
         }
       } catch (e) {}
+/* === KOMMATI 13B TELOS === */
 
 
+/* === KOMMATI 14 ARXH === */
       function render() {
         applyTheme();
         updateDafStripUI();
@@ -1256,8 +1439,10 @@
           }).join("");
         }
       }
+/* === KOMMATI 14 TELOS === */
 
 
+/* === KOMMATI 15 ARXH === */
       var saveCounter = 0;
       setInterval(function() {
         catchUpTime();
@@ -1284,6 +1469,9 @@
         }
 
         saveCounter++;
+        if (saveCounter % 3 === 0 && state.useObdMode && !obdConnected) {
+          autoConnectBridge();
+        }
         if (saveCounter >= 5) {
           saveCounter = 0;
           saveState();
@@ -1295,6 +1483,8 @@
         if (document.hidden) {
           catchUpTime();
           saveState();
+        } else if (state.useObdMode && !obdConnected) {
+          autoConnectBridge();
         }
       });
 
@@ -1326,14 +1516,34 @@
       });
 
       document.getElementById("btnGpsOffset").addEventListener("click", function() {
-        if (obdConnected) return;
-        var steps = [0, -1, -2, -3, -4, +1, +2];
-        var idx = steps.indexOf(state.gpsOffset);
-        state.gpsOffset = steps[(idx + 1) % steps.length];
-        saveState();
-        updateOffsetButtonUI();
-        if (lastValidKmh !== null && lastValidKmh >= 2) {
-          updateSpeedUI(lastValidKmh, false, false);
+        if (state.useObdMode) {
+          state.useObdMode = false;
+          if (obdConnected) {
+            if (obdDevice) { try { obdDevice.gatt.disconnect(); } catch (e) {} }
+            onObdDisconnected(true);
+          }
+          saveState();
+          updateOffsetButtonUI();
+          document.getElementById("gpsStatus").textContent = "GPS Ενεργό";
+          speak("Επιλογή GPS", false);
+        } else {
+          var steps = [0, -1, -2, -3, -4, +1, +2];
+          var idx = steps.indexOf(state.gpsOffset);
+          if (idx === steps.length - 1) {
+            state.useObdMode = true;
+            saveState();
+            updateOffsetButtonUI();
+            document.getElementById("gpsStatus").textContent = "Αναμονή Γέφυρας...";
+            speak("Επιλογή ταχογράφου", false);
+            autoConnectBridge();
+          } else {
+            state.gpsOffset = steps[(idx + 1) % steps.length];
+            saveState();
+            updateOffsetButtonUI();
+            if (lastValidKmh !== null && lastValidKmh >= 2) {
+              updateSpeedUI(lastValidKmh, false, false);
+            }
+          }
         }
       });
 
@@ -1427,6 +1637,9 @@
       catchUpTime();
       saveState();
       render();
+      if (state.useObdMode) {
+        autoConnectBridge();
+      }
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(function() {});
       }
@@ -1434,3 +1647,6 @@
   </script>
 </body>
 </html>
+/* === KOMMATI 15 TELOS === */
+
+
