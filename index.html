@@ -49,6 +49,8 @@
       width: 100%;
       text-align: center;
     }
+
+
     .clock-box { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; gap: 2px; }
     .live-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
     .theme-btn {
@@ -91,6 +93,9 @@
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
+
+
+
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -129,6 +134,10 @@
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
+
+
+
+
     /* Fullscreen Speedometer Mode (Toggle on Tap) */
     .speed-card.fullscreen-speed {
       position: fixed;
@@ -175,6 +184,10 @@
     }
     .warn-orange { animation: orangeBlink 0.65s infinite; }
     .warn-red { animation: redBlink 0.45s infinite; }
+
+
+
+
     .shift-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #94a3b8; }
     .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
@@ -192,6 +205,9 @@
     .stat-row:last-child { border-bottom: none; }
     .stat-val { font-weight: 800; font-variant-numeric: tabular-nums; }
     .hist-item { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
+
+
+
     /* SOFT NIGHT MODE (Sunset to Sunrise) */
     body.night-mode { background-color: #060911; color: #cbd5e1; }
     body.night-mode .brand-green { color: #3d8b5e; }
@@ -238,6 +254,8 @@
     body.night-mode .warn-red { animation: redBlinkNight 0.45s infinite; }
   </style>
 </head>
+
+
 <body>
 
   <div class="header">
@@ -301,6 +319,9 @@
       </div>
     </div>
   </div>
+
+
+
   <div class="card" style="margin-bottom: 10px;">
     <div class="card-top">
       <span class="card-label" id="shiftLabel">ΠΛΑΤΟΣ ΒΑΡΔΙΑΣ (13 ΩΡΕΣ)</span>
@@ -351,6 +372,8 @@
   <div class="card tab-panel" id="tab-history">
     <div id="historyList" style="color: #94a3b8; font-size: 13px;">Δεν υπάρχουν καταχωρημένες βάρδιες ακόμα.</div>
   </div>
+
+
   <script>
     (function() {
       var STORAGE_KEY = "mobile_taxo_state_v9";
@@ -431,6 +454,8 @@
         var tzOffset = -date.getTimezoneOffset() / 60;
         return (UT + tzOffset + 24) % 24;
       }
+
+
       function applyTheme() {
         var now = new Date();
         var isNight = false;
@@ -563,6 +588,9 @@
           btn.style.color = "#60a5fa";
         }
       }
+
+
+
       function catchUpTime() {
         var now = Date.now();
         var delta = Math.floor((now - (state.lastTickTs || now)) / 1000);
@@ -679,7 +707,10 @@
         state.warnedDaily15 = false; state.warnedShift15 = false;
         speak("Τέλος βάρδιας. Καλή ανάπαυση.", false);
         saveState(); render();
-       var announcedOver80 = false;
+      }
+
+
+      var announcedOver80 = false;
       var voiceInterval = null;
       var over84Since = null;
       var speedHistory = [];
@@ -805,7 +836,8 @@
         var barTxt = dafOilPressure !== null ? dafOilPressure.toFixed(1) + "b" : "--b";
         oilEl.textContent = "🛢️ " + lvlTxt + "·" + barTxt;
       }
-     }
+
+
       var obdDevice = null;
       var obdWriteChar = null;
       var obdWs = null;
@@ -935,6 +967,8 @@
         document.getElementById("gpsStatus").textContent = "OBD αποσυνδέθηκε • GPS";
         speak("Αποσύνδεση ταχογράφου", false);
       }
+
+
       function tryLocalBridge() {
         return new Promise(function(resolve) {
           try {
@@ -1102,6 +1136,8 @@
           );
         }
       } catch (e) {}
+
+
       function render() {
         applyTheme();
         updateDafStripUI();
@@ -1217,6 +1253,8 @@
           }).join("");
         }
       }
+
+
       var saveCounter = 0;
       setInterval(function() {
         catchUpTime();
