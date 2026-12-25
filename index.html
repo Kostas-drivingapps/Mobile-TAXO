@@ -95,7 +95,6 @@
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
 
 
-
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -134,8 +133,6 @@
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-
-
 
 
     /* Fullscreen Speedometer Mode (Toggle on Tap) */
@@ -187,7 +184,6 @@
 
 
 
-
     .shift-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #94a3b8; }
     .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
@@ -205,7 +201,6 @@
     .stat-row:last-child { border-bottom: none; }
     .stat-val { font-weight: 800; font-variant-numeric: tabular-nums; }
     .hist-item { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
-
 
 
     /* SOFT NIGHT MODE (Sunset to Sunrise) */
@@ -254,6 +249,7 @@
     body.night-mode .warn-red { animation: redBlinkNight 0.45s infinite; }
   </style>
 </head>
+
 
 
 <body>
@@ -319,7 +315,6 @@
       </div>
     </div>
   </div>
-
 
 
   <div class="card" style="margin-bottom: 10px;">
@@ -843,6 +838,7 @@
       var obdWs = null;
       var obdPollTimer = null;
       var obdPollStep = 0;
+      var obdBusy = false;
       var obdRxBuffer = "";
 
       var OBD_CANDIDATES = [
@@ -885,19 +881,22 @@
 
       async function sendObdCmd(cmd) {
         await writeObdAny(cmd + "\r");
-        await sleep(120);
+        await sleep(150);
       }
 
       function processObdChunk(chunkStr) {
         obdRxBuffer += chunkStr;
 
         if (obdRxBuffer.indexOf(">") !== -1) {
+          obdBusy = false;
           var blocks = obdRxBuffer.split(">");
           obdRxBuffer = blocks.pop() || "";
 
           for (var i = 0; i < blocks.length; i++) {
             var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
-            if (clean.length > 0) document.getElementById("gpsStatus").textContent = "RX: " + clean.substring(0, 18);
+            if (clean.length > 0) {
+              document.getElementById("gpsStatus").textContent = "RX: " + clean.substring(0, 18);
+            }
 
             var idxSpeed = clean.indexOf("410D");
             if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
@@ -926,23 +925,22 @@
         processObdChunk(dec.decode(event.target.value));
       }
 
-        async function configureIso15765() {
+      async function configureIso15765() {
         await writeObdAny("\r");
-        await sleep(120);
+        await sleep(150);
         await sendObdCmd("ATZ");
-        await sleep(500);
+        await sleep(600);
         await sendObdCmd("ATE0");
         await sendObdCmd("ATH0");
         await sendObdCmd("ATS0");
-        await sendObdCmd("ATSP 0");
-        await sendObdCmd("ATSH 18DB33F1");
+        await sendObdCmd("ATSP 9");
       }
-
 
       function startObd2Polling(labelText) {
         var btn = document.getElementById("btnObdConnect");
         var statusEl = document.getElementById("gpsStatus");
         obdConnected = true;
+        obdBusy = false;
         btn.textContent = "✅ TAXO";
         btn.classList.add("connected");
         updateOffsetButtonUI();
@@ -951,15 +949,17 @@
 
         obdPollStep = 0;
         obdPollTimer = setInterval(function() {
-          if (!obdConnected) return;
+          if (!obdConnected || obdBusy) return;
+          obdBusy = true;
           var pidCmd = (obdPollStep === 4) ? "0105\r" : "010D\r";
           obdPollStep = (obdPollStep + 1) % 5;
-          writeObdAny(pidCmd).catch(function() {});
-        }, 1200);
+          writeObdAny(pidCmd).catch(function() { obdBusy = false; });
+        }, 400);
       }
 
       function onObdDisconnected() {
         obdConnected = false;
+        obdBusy = false;
         obdWriteChar = null;
         if (obdWs) { try { obdWs.close(); } catch (e) {} obdWs = null; }
         if (obdPollTimer) { clearInterval(obdPollTimer); obdPollTimer = null; }
