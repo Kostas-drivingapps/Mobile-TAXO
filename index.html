@@ -897,6 +897,7 @@
 
           for (var i = 0; i < blocks.length; i++) {
             var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
+            if (clean.length > 0) document.getElementById("gpsStatus").textContent = "RX: " + clean.substring(0, 18);
 
             var idxSpeed = clean.indexOf("410D");
             if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
