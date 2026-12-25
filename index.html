@@ -679,8 +679,7 @@
         state.warnedDaily15 = false; state.warnedShift15 = false;
         speak("Τέλος βάρδιας. Καλή ανάπαυση.", false);
         saveState(); render();
-      }
-      var announcedOver80 = false;
+       var announcedOver80 = false;
       var voiceInterval = null;
       var over84Since = null;
       var speedHistory = [];
@@ -806,13 +805,12 @@
         var barTxt = dafOilPressure !== null ? dafOilPressure.toFixed(1) + "b" : "--b";
         oilEl.textContent = "🛢️ " + lvlTxt + "·" + barTxt;
       }
+     }
       var obdDevice = null;
       var obdWriteChar = null;
       var obdWs = null;
       var obdPollTimer = null;
-      var obdWatchdogTimer = null;
-      var obdPacketsSeen = 0;
-      var obdCurrentProto = "B";
+      var obdPollStep = 0;
       var obdRxBuffer = "";
 
       var OBD_CANDIDATES = [
@@ -855,62 +853,36 @@
 
       async function sendObdCmd(cmd) {
         await writeObdAny(cmd + "\r");
-        await sleep(110);
+        await sleep(120);
       }
 
       function processObdChunk(chunkStr) {
         obdRxBuffer += chunkStr;
 
-        if (obdRxBuffer.indexOf("\r") !== -1 || obdRxBuffer.indexOf("\n") !== -1 || obdRxBuffer.indexOf(">") !== -1) {
-          var lines = obdRxBuffer.split(/[\r\n>]+/);
-          obdRxBuffer = lines.pop() || "";
+        if (obdRxBuffer.indexOf(">") !== -1) {
+          var blocks = obdRxBuffer.split(">");
+          obdRxBuffer = blocks.pop() || "";
 
-          for (var i = 0; i < lines.length; i++) {
-            var clean = lines[i].replace(/\s+/g, "").toUpperCase();
-            if (clean.length < 10) continue;
+          for (var i = 0; i < blocks.length; i++) {
+            var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
 
-            var idxSpeed = clean.indexOf("FEF1");
-            if (idxSpeed !== -1 && clean.length >= idxSpeed + 14) {
-              obdPacketsSeen++;
-              var dStart = idxSpeed + 8;
-              if (clean.length >= dStart + 6) {
-                var b2 = parseInt(clean.substring(dStart + 2, dStart + 4), 16);
-                var b3 = parseInt(clean.substring(dStart + 4, dStart + 6), 16);
-                if (!isNaN(b2) && !isNaN(b3) && b3 < 250) {
-                  updateSpeedUI(((b3 * 256) + b2) / 256, false, true);
-                }
+            var idxSpeed = clean.indexOf("410D");
+            if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
+              var spdHex = clean.substring(idxSpeed + 4, idxSpeed + 6);
+              var kmhVal = parseInt(spdHex, 16);
+              if (!isNaN(kmhVal) && kmhVal < 250) {
+                updateSpeedUI(kmhVal, false, true);
               }
             }
 
-            var idxTemp = clean.indexOf("FEEE");
-            if (idxTemp !== -1 && clean.length >= idxTemp + 10) {
-              obdPacketsSeen++;
-              var tByte = parseInt(clean.substring(idxTemp + 10, idxTemp + 12), 16);
-              if (!isNaN(tByte) && tByte < 251) {
-                dafCoolantTemp = tByte - 40;
+            var idxTemp = clean.indexOf("4105");
+            if (idxTemp !== -1 && clean.length >= idxTemp + 6) {
+              var tmpHex = clean.substring(idxTemp + 4, idxTemp + 6);
+              var tmpRaw = parseInt(tmpHex, 16);
+              if (!isNaN(tmpRaw) && tmpRaw < 250) {
+                dafCoolantTemp = tmpRaw - 40;
                 updateDafStripUI();
               }
-            }
-
-            var idxFluid = clean.indexOf("FEEF");
-            if (idxFluid !== -1 && clean.length >= idxFluid + 24) {
-              obdPacketsSeen++;
-              var fStart = idxFluid + 10;
-              var oilLvlByte = parseInt(clean.substring(fStart + 4, fStart + 6), 16);
-              var oilPrsByte = parseInt(clean.substring(fStart + 6, fStart + 8), 16);
-              var coolLvlByte = parseInt(clean.substring(fStart + 14, fStart + 16), 16);
-
-              if (!isNaN(oilLvlByte) && oilLvlByte <= 250) {
-                state.lastOilLevel = Math.round(oilLvlByte * 0.4);
-                saveState();
-              }
-              if (!isNaN(oilPrsByte) && oilPrsByte <= 250) {
-                dafOilPressure = (oilPrsByte * 4) / 100;
-              }
-              if (!isNaN(coolLvlByte) && coolLvlByte <= 250) {
-                dafCoolantLevel = Math.round(coolLvlByte * 0.4);
-              }
-              updateDafStripUI();
             }
           }
         }
@@ -921,42 +893,34 @@
         processObdChunk(dec.decode(event.target.value));
       }
 
-      async function configureJ1939Stream(protoChar) {
-        obdCurrentProto = protoChar;
-        obdPacketsSeen = 0;
+      async function configureIso15765() {
         await writeObdAny("\r");
         await sleep(120);
         await sendObdCmd("ATZ");
         await sleep(500);
         await sendObdCmd("ATE0");
-        await sendObdCmd("ATH1");
+        await sendObdCmd("ATH0");
         await sendObdCmd("ATS0");
-        await sendObdCmd("ATSP " + protoChar);
-        await sendObdCmd("ATCAF 0");
-        await sendObdCmd("STFCP");
-        await sendObdCmd("STFAP 00FEF100, 00FFFF00");
-        await sendObdCmd("STFAP 00FEEE00, 00FFFF00");
-        await sendObdCmd("STFAP 00FEEF00, 00FFFF00");
-        await writeObdAny("STMA\r");
+        await sendObdCmd("ATSP 9");
       }
 
-      function startJ1939Polling(labelText) {
+      function startObd2Polling(labelText) {
         var btn = document.getElementById("btnObdConnect");
         var statusEl = document.getElementById("gpsStatus");
         obdConnected = true;
         btn.textContent = "✅ TAXO";
         btn.classList.add("connected");
         updateOffsetButtonUI();
-        statusEl.textContent = labelText + " (250k)";
+        statusEl.textContent = labelText;
         speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
 
-        if (obdWatchdogTimer) clearTimeout(obdWatchdogTimer);
-        obdWatchdogTimer = setTimeout(async function() {
-          if (obdConnected && obdPacketsSeen === 0 && obdCurrentProto === "B") {
-            statusEl.textContent = labelText + " (500k)";
-            await configureJ1939Stream("C");
-          }
-        }, 3200);
+        obdPollStep = 0;
+        obdPollTimer = setInterval(function() {
+          if (!obdConnected) return;
+          var pidCmd = (obdPollStep === 4) ? "0105\r" : "010D\r";
+          obdPollStep = (obdPollStep + 1) % 5;
+          writeObdAny(pidCmd).catch(function() {});
+        }, 350);
       }
 
       function onObdDisconnected() {
@@ -964,7 +928,6 @@
         obdWriteChar = null;
         if (obdWs) { try { obdWs.close(); } catch (e) {} obdWs = null; }
         if (obdPollTimer) { clearInterval(obdPollTimer); obdPollTimer = null; }
-        if (obdWatchdogTimer) { clearTimeout(obdWatchdogTimer); obdWatchdogTimer = null; }
         var btn = document.getElementById("btnObdConnect");
         btn.textContent = "🔌 OBD";
         btn.classList.remove("connected");
@@ -1036,8 +999,8 @@
             if (obdConnected) onObdDisconnected();
           };
 
-          await configureJ1939Stream("B");
-          startJ1939Polling("DAF XF105");
+          await configureIso15765();
+          startObd2Polling("DAF XF105 (CAN 29b)");
           return;
         }
 
@@ -1082,8 +1045,8 @@
           await notifyChar.startNotifications();
           notifyChar.addEventListener("characteristicvaluechanged", handleObdNotify);
 
-          await configureJ1939Stream("B");
-          startJ1939Polling("DAF XF105");
+          await configureIso15765();
+          startObd2Polling("DAF XF105 (CAN 29b)");
 
         } catch (err) {
           statusEl.textContent = "Σφάλμα OBD • GPS";
