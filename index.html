@@ -925,7 +925,7 @@
         processObdChunk(dec.decode(event.target.value));
       }
 
-      async function configureIso15765() {
+        async function configureIso15765() {
         await writeObdAny("\r");
         await sleep(120);
         await sendObdCmd("ATZ");
@@ -933,7 +933,10 @@
         await sendObdCmd("ATE0");
         await sendObdCmd("ATH0");
         await sendObdCmd("ATS0");
-        await sendObdCmd("ATSP 9");
+        await sendObdCmd("ATSP 0");
+        await sendObdCmd("ATSH 18DB33F1");
+      }
+
       }
 
       function startObd2Polling(labelText) {
