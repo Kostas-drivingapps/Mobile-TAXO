@@ -160,20 +160,52 @@
       overflow: hidden;
     }
     .speed-card.fullscreen-speed .speed-top,
-    .speed-card.fullscreen-speed .speed-bottom { padding: 0 8px; }
+    .speed-card.fullscreen-speed .speed-bottom { padding: 0 8px; z-index: 2; }
     .speed-card.fullscreen-speed .speed-num {
-      font-size: min(74vw, 52dvh);
+      font-size: min(62vw, 48dvh);
       line-height: 0.85;
       letter-spacing: -0.04em;
       margin: auto 0;
+      padding-left: 88px;
     }
-    .speed-card.fullscreen-speed.three-digits .speed-num { font-size: min(50vw, 45dvh); }
+    .speed-card.fullscreen-speed.three-digits .speed-num { font-size: min(44vw, 40dvh); padding-left: 88px; }
+    .pid-sidebar { display: none; }
+    .speed-card.fullscreen-speed .pid-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: absolute;
+      left: 10px;
+      top: 62px;
+      bottom: 105px;
+      width: 96px;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 6px 5px;
+      z-index: 3;
+    }
+    .pid-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #64748b;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 2px;
+    }
+    .pid-row:last-child { border-bottom: none; }
+    .pid-row.pid-live { color: #4ade80; }
     .speed-card.fullscreen-speed .daf-strip {
       width: calc(100% - 16px);
       padding: 8px 14px;
       margin-bottom: 10px;
       font-size: 16px;
       border-radius: 12px;
+      z-index: 2;
     }
     .speed-card.fullscreen-speed .offset-btn,
     .speed-card.fullscreen-speed .siren-toggle,
@@ -263,7 +295,7 @@
 </head>
 <!-- === KOMMATI 6 TELOS === -->
 
-<!-- === KOMMATI 7 ARXH === -->
+/* === KOMMATI 7 ARXH === -->
 <body>
 
   <div class="header">
@@ -314,11 +346,12 @@
         <button class="offset-btn" id="btnGpsOffset">ΤΑΧΟΓΡΑΦΟΣ ⇄</button>
         <button class="siren-toggle" id="btnSirenToggle">🔊 ON</button>
       </div>
+      <div class="pid-sidebar" id="pidSidebar"></div>
       <div class="speed-num" id="speedVal">0</div>
       <div class="daf-strip" id="dafStrip">
         <span class="daf-item" id="dafTemp">🌡️ --°C</span>
-        <span class="daf-item" id="dafCoolant">💧 --</span>
-        <span class="daf-item" id="dafOil">🛢️ --% · --b</span>
+        <span class="daf-item" id="dafCoolant">🔋 --.-V</span>
+        <span class="daf-item" id="dafOil">💨 --.-b</span>
       </div>
       <div class="speed-bottom">
         <span class="gps-status" id="gpsStatus">Αναμονή Γέφυρας...</span>
@@ -467,7 +500,6 @@
       }
 /* === KOMMATI 9 TELOS === */
 
-
 /* === KOMMATI 10 ARXH === */
       function applyTheme() {
         var now = new Date();
@@ -602,143 +634,6 @@
         }
       }
 /* === KOMMATI 10 TELOS === */
-
-
-/* === KOMMATI 10 ARXH === */
-      function applyTheme() {
-        var now = new Date();
-        var isNight = false;
-        if (state.themeMode === "NIGHT") {
-          isNight = true;
-        } else if (state.themeMode === "DAY") {
-          isNight = false;
-        } else {
-          var sunriseH = calcSunEvent(now, state.lastLat, state.lastLng, true);
-          var sunsetH = calcSunEvent(now, state.lastLat, state.lastLng, false);
-          var curH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
-          isNight = (curH < sunriseH || curH >= sunsetH);
-        }
-
-        document.body.classList.toggle("night-mode", isNight);
-        var metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute("content", isNight ? "#060911" : "#0b0f19");
-
-        var btn = document.getElementById("btnThemeToggle");
-        if (btn) {
-          if (state.themeMode === "AUTO") btn.textContent = isNight ? "🌓 AUTO (🌙)" : "🌓 AUTO (☀️)";
-          else if (state.themeMode === "NIGHT") btn.textContent = "🌙 NIGHT";
-          else btn.textContent = "☀️ DAY";
-        }
-      }
-
-      var audioCtx = null;
-      var activeUtterance = null;
-
-      function unlockAudioEngine() {
-        try {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) {
-            if (!audioCtx) audioCtx = new AC();
-            if (audioCtx.state === "suspended") audioCtx.resume();
-          }
-          if ("speechSynthesis" in window) {
-            window.speechSynthesis.getVoices();
-          }
-        } catch (e) {}
-      }
-
-      function playAlertBeep() {
-        try {
-          unlockAudioEngine();
-          if (!audioCtx) return;
-          var now = audioCtx.currentTime;
-          for (var i = 0; i < 2; i++) {
-            var osc = audioCtx.createOscillator();
-            var gain = audioCtx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(880, now + i * 0.18);
-            gain.gain.setValueAtTime(0.35, now + i * 0.18);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.13);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now + i * 0.18);
-            osc.stop(now + i * 0.18 + 0.14);
-          }
-        } catch (e) {}
-      }
-
-      function speak(text, withBeep) {
-        if (withBeep) playAlertBeep();
-        try {
-          if ("speechSynthesis" in window) {
-            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-              window.speechSynthesis.cancel();
-            }
-            setTimeout(function() {
-              try {
-                var u = new SpeechSynthesisUtterance(text);
-                u.lang = "el-GR";
-                u.rate = 1.0;
-                u.volume = 1.0;
-                var voices = window.speechSynthesis.getVoices();
-                for (var i = 0; i < voices.length; i++) {
-                  if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("el") === 0) {
-                    u.voice = voices[i];
-                    break;
-                  }
-                }
-                activeUtterance = u;
-                window.speechSynthesis.resume();
-                window.speechSynthesis.speak(u);
-              } catch (err) {}
-            }, 60);
-          }
-        } catch (e) {}
-      }
-
-      function fmtHMS(totalSec) {
-        var s = Math.max(0, Math.floor(totalSec));
-        var h = Math.floor(s / 3600);
-        var m = Math.floor((s % 3600) / 60);
-        var sec = s % 60;
-        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
-      }
-
-      function fmtHM(ts) {
-        if (!ts) return "--:--";
-        var d = new Date(ts);
-        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-      }
-
-      function matchDateWidthToDay() {
-        var dayEl = document.getElementById("liveDay");
-        var dateEl = document.getElementById("liveDate");
-        if (!dayEl || !dateEl) return;
-        dateEl.style.transform = "none";
-        var dayW = dayEl.getBoundingClientRect().width;
-        var dateW = dateEl.getBoundingClientRect().width;
-        if (dayW > 0 && dateW > 0) {
-          var scaleX = dayW / dateW;
-          dateEl.style.transform = "scaleX(" + scaleX.toFixed(3) + ")";
-        }
-      }
-
-      function updateOffsetButtonUI() {
-        var btn = document.getElementById("btnGpsOffset");
-        if (!btn) return;
-        if (state.useObdMode) {
-          btn.textContent = "ΤΑΧΟΓΡΑΦΟΣ ⇄";
-          btn.style.borderColor = obdConnected ? "#22c55e" : "#3b82f6";
-          btn.style.color = obdConnected ? "#4ade80" : "#60a5fa";
-        } else {
-          var lbl = state.gpsOffset > 0 ? "+" + state.gpsOffset : String(state.gpsOffset);
-          btn.textContent = "GPS (" + lbl + ") ⇄";
-          btn.style.borderColor = "#f59e0b";
-          btn.style.color = "#fbbf24";
-        }
-      }
-/* === KOMMATI 10 TELOS === */
-
 
 /* === KOMMATI 11 ARXH === */
       function catchUpTime() {
@@ -932,17 +827,37 @@
       }
 
       var dafCoolantTemp = null;
-      var dafOilTemp = null;
       var dafBatteryVolt = null;
       var dafBoostBar = null;
       var warnedTemp98 = false;
       var warnedTemp102 = false;
 
+      var scanPidMeta = [
+        { pid: "010C", lbl: "RPM",   val: "--", live: false },
+        { pid: "0104", lbl: "LOAD",  val: "--", live: false },
+        { pid: "0111", lbl: "THROT", val: "--", live: false },
+        { pid: "010F", lbl: "IAT",   val: "--", live: false },
+        { pid: "0110", lbl: "MAF",   val: "--", live: false },
+        { pid: "012F", lbl: "FUEL%", val: "--", live: false },
+        { pid: "015E", lbl: "L/h",   val: "--", live: false },
+        { pid: "0133", lbl: "BARO",  val: "--", live: false },
+        { pid: "0146", lbl: "AMB",   val: "--", live: false },
+        { pid: "0123", lbl: "RAIL",  val: "--", live: false }
+      ];
+
+      function updatePidSidebarUI() {
+        var box = document.getElementById("pidSidebar");
+        if (!box) return;
+        box.innerHTML = scanPidMeta.map(function(item) {
+          return "<div class='pid-row" + (item.live ? " pid-live" : "") + "'><span>" + item.lbl + "</span><span>" + item.val + "</span></div>";
+        }).join("");
+      }
+
       function updateDafStripUI() {
         var tempEl = document.getElementById("dafTemp");
-        var coolEl = document.getElementById("dafCoolant");
-        var oilEl = document.getElementById("dafOil");
-        if (!tempEl || !coolEl || !oilEl) return;
+        var voltEl = document.getElementById("dafCoolant");
+        var boostEl = document.getElementById("dafOil");
+        if (!tempEl || !voltEl || !boostEl) return;
 
         tempEl.className = "daf-item";
         if (dafCoolantTemp === null) {
@@ -968,12 +883,17 @@
           }
         }
 
-        coolEl.className = "daf-item";
-        coolEl.textContent = dafOilTemp !== null ? ("🛢️ " + dafOilTemp + "°C") : "🛢️ --°C";
+        voltEl.className = "daf-item";
+        if (dafBatteryVolt === null) {
+          voltEl.textContent = "🔋 --.-V";
+        } else {
+          voltEl.textContent = "🔋 " + dafBatteryVolt.toFixed(1) + "V";
+          if (dafBatteryVolt < 24.8) voltEl.classList.add("daf-warn");
+        }
 
-        var voltTxt = dafBatteryVolt !== null ? (dafBatteryVolt.toFixed(1) + "V") : "--V";
-        var boostTxt = dafBoostBar !== null ? (dafBoostBar.toFixed(1) + "b") : "--b";
-        oilEl.textContent = "🔋" + voltTxt + " 💨" + boostTxt;
+        boostEl.className = "daf-item";
+        boostEl.textContent = dafBoostBar !== null ? ("💨 " + dafBoostBar.toFixed(1) + "b") : "💨 --.-b";
+        updatePidSidebarUI();
       }
 /* === KOMMATI 12 TELOS === */
 
@@ -983,10 +903,11 @@
       var obdWs = null;
       var obdPollTimer = null;
       var obdPollStep = 0;
+      var obdScanIdx = 0;
       var obdBusy = false;
       var obdConnecting = false;
       var obdRxBuffer = "";
-      var pidFailCounts = { "015C": 0, "0142": 0, "010B": 0 };
+      var pidFails = {};
 
       var OBD_CANDIDATES = [
         {
@@ -1031,6 +952,18 @@
         await sleep(150);
       }
 
+      function setScanPidVal(pidCode, textVal) {
+        pidFails[pidCode] = -999;
+        for (var j = 0; j < scanPidMeta.length; j++) {
+          if (scanPidMeta[j].pid === pidCode) {
+            scanPidMeta[j].val = textVal;
+            scanPidMeta[j].live = true;
+            break;
+          }
+        }
+        updatePidSidebarUI();
+      }
+
       function processObdChunk(chunkStr) {
         obdRxBuffer += chunkStr;
 
@@ -1045,9 +978,7 @@
             var idxSpeed = clean.indexOf("410D");
             if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
               var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
-              if (!isNaN(kmhVal) && kmhVal < 250) {
-                updateSpeedUI(kmhVal, false, true);
-              }
+              if (!isNaN(kmhVal) && kmhVal < 250) updateSpeedUI(kmhVal, false, true);
             }
 
             var idxTemp = clean.indexOf("4105");
@@ -1059,22 +990,11 @@
               }
             }
 
-            var idxOilT = clean.indexOf("415C");
-            if (idxOilT !== -1 && clean.length >= idxOilT + 6) {
-              var oilRaw = parseInt(clean.substring(idxOilT + 4, idxOilT + 6), 16);
-              if (!isNaN(oilRaw) && oilRaw < 250) {
-                pidFailCounts["015C"] = -999;
-                dafOilTemp = oilRaw - 40;
-                updateDafStripUI();
-              }
-            }
-
             var idxVolt = clean.indexOf("4142");
             if (idxVolt !== -1 && clean.length >= idxVolt + 8) {
               var vA = parseInt(clean.substring(idxVolt + 4, idxVolt + 6), 16);
               var vB = parseInt(clean.substring(idxVolt + 6, idxVolt + 8), 16);
               if (!isNaN(vA) && !isNaN(vB)) {
-                pidFailCounts["0142"] = -999;
                 dafBatteryVolt = ((vA * 256) + vB) / 1000;
                 updateDafStripUI();
               }
@@ -1084,10 +1004,73 @@
             if (idxMap !== -1 && clean.length >= idxMap + 6) {
               var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
               if (!isNaN(mapRaw) && mapRaw < 255) {
-                pidFailCounts["010B"] = -999;
                 dafBoostBar = Math.max(0, (mapRaw - 100) / 100);
                 updateDafStripUI();
               }
+            }
+
+            var idxRpm = clean.indexOf("410C");
+            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
+              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
+              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
+              if (!isNaN(rA) && !isNaN(rB)) setScanPidVal("010C", Math.round(((rA * 256) + rB) / 4));
+            }
+
+            var idxLoad = clean.indexOf("4104");
+            if (idxLoad !== -1 && clean.length >= idxLoad + 6) {
+              var lA = parseInt(clean.substring(idxLoad + 4, idxLoad + 6), 16);
+              if (!isNaN(lA)) setScanPidVal("0104", Math.round(lA * 100 / 255) + "%");
+            }
+
+            var idxThr = clean.indexOf("4111");
+            if (idxThr !== -1 && clean.length >= idxThr + 6) {
+              var tA = parseInt(clean.substring(idxThr + 4, idxThr + 6), 16);
+              if (!isNaN(tA)) setScanPidVal("0111", Math.round(tA * 100 / 255) + "%");
+            }
+
+            var idxIat = clean.indexOf("410F");
+            if (idxIat !== -1 && clean.length >= idxIat + 6) {
+              var iA = parseInt(clean.substring(idxIat + 4, idxIat + 6), 16);
+              if (!isNaN(iA) && iA < 250) setScanPidVal("010F", (iA - 40) + "°");
+            }
+
+            var idxMaf = clean.indexOf("4110");
+            if (idxMaf !== -1 && clean.length >= idxMaf + 8) {
+              var mA = parseInt(clean.substring(idxMaf + 4, idxMaf + 6), 16);
+              var mB = parseInt(clean.substring(idxMaf + 6, idxMaf + 8), 16);
+              if (!isNaN(mA) && !isNaN(mB)) setScanPidVal("0110", (((mA * 256) + mB) / 100).toFixed(0) + "g");
+            }
+
+            var idxFuel = clean.indexOf("412F");
+            if (idxFuel !== -1 && clean.length >= idxFuel + 6) {
+              var fA = parseInt(clean.substring(idxFuel + 4, idxFuel + 6), 16);
+              if (!isNaN(fA)) setScanPidVal("012F", Math.round(fA * 100 / 255) + "%");
+            }
+
+            var idxFrate = clean.indexOf("415E");
+            if (idxFrate !== -1 && clean.length >= idxFrate + 8) {
+              var frA = parseInt(clean.substring(idxFrate + 4, idxFrate + 6), 16);
+              var frB = parseInt(clean.substring(idxFrate + 6, idxFrate + 8), 16);
+              if (!isNaN(frA) && !isNaN(frB)) setScanPidVal("015E", (((frA * 256) + frB) / 20).toFixed(1));
+            }
+
+            var idxBaro = clean.indexOf("4133");
+            if (idxBaro !== -1 && clean.length >= idxBaro + 6) {
+              var bA = parseInt(clean.substring(idxBaro + 4, idxBaro + 6), 16);
+              if (!isNaN(bA) && bA < 255) setScanPidVal("0133", bA + "k");
+            }
+
+            var idxAmb = clean.indexOf("4146");
+            if (idxAmb !== -1 && clean.length >= idxAmb + 6) {
+              var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
+              if (!isNaN(aA) && aA < 250) setScanPidVal("0146", (aA - 40) + "°");
+            }
+
+            var idxRail = clean.indexOf("4123");
+            if (idxRail !== -1 && clean.length >= idxRail + 8) {
+              var rlA = parseInt(clean.substring(idxRail + 4, idxRail + 6), 16);
+              var rlB = parseInt(clean.substring(idxRail + 6, idxRail + 8), 16);
+              if (!isNaN(rlA) && !isNaN(rlB)) setScanPidVal("0123", Math.round(((rlA * 256) + rlB) / 10) + "b");
             }
           }
         }
@@ -1114,7 +1097,7 @@
         var statusEl = document.getElementById("gpsStatus");
         obdConnected = true;
         obdBusy = false;
-        pidFailCounts = { "015C": 0, "0142": 0, "010B": 0 };
+        pidFails = {};
         btn.textContent = "✅ TAXO";
         btn.classList.add("connected");
         updateOffsetButtonUI();
@@ -1122,25 +1105,32 @@
         speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
 
         obdPollStep = 0;
+        obdScanIdx = 0;
         obdPollTimer = setInterval(function() {
           if (!obdConnected || obdBusy) return;
           var pidCmd = "010D\r";
-          if (obdPollStep === 3) {
+          if (obdPollStep === 2) {
             pidCmd = "0105\r";
-          } else if (obdPollStep === 6 && pidFailCounts["015C"] < 3) {
-            pidFailCounts["015C"]++;
-            pidCmd = "015C\r";
-          } else if (obdPollStep === 7 && pidFailCounts["0142"] < 3) {
-            pidFailCounts["0142"]++;
+          } else if (obdPollStep === 4) {
             pidCmd = "0142\r";
-          } else if (obdPollStep === 8 && pidFailCounts["010B"] < 3) {
-            pidFailCounts["010B"]++;
+          } else if (obdPollStep === 6) {
             pidCmd = "010B\r";
+          } else if (obdPollStep === 7) {
+            for (var k = 0; k < scanPidMeta.length; k++) {
+              var idx = (obdScanIdx + k) % scanPidMeta.length;
+              var candidate = scanPidMeta[idx].pid;
+              if ((pidFails[candidate] || 0) < 3) {
+                pidFails[candidate] = (pidFails[candidate] || 0) + 1;
+                pidCmd = candidate + "\r";
+                obdScanIdx = (idx + 1) % scanPidMeta.length;
+                break;
+              }
+            }
           }
-          obdPollStep = (obdPollStep + 1) % 9;
+          obdPollStep = (obdPollStep + 1) % 8;
           obdBusy = true;
           writeObdAny(pidCmd).catch(function() { obdBusy = false; });
-        }, 380);
+        }, 360);
       }
 
       function onObdDisconnected(silent) {
