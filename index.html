@@ -50,8 +50,15 @@
       width: 100%;
       text-align: center;
     }
+    .top-btn-row { display: flex; gap: 4px; align-items: center; }
+    .auto-tacho-btn {
+      background: #1e293b; border: 1px solid #475569; color: #94a3b8;
+      border-radius: 6px; padding: 2px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .auto-tacho-btn.active {
+      background: #14532d; border-color: #22c55e; color: #4ade80;
+    }
 /* === KOMMATI 1 TELOS === -->
-
 
 /* === KOMMATI 2 ARXH === */
     .clock-box { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; gap: 2px; }
@@ -295,7 +302,8 @@
 </head>
 <!-- === KOMMATI 6 TELOS === -->
 
-/* === KOMMATI 7 ARXH === -->
+
+<!-- === KOMMATI 7 ARXH === -->
 <body>
 
   <div class="header">
@@ -306,7 +314,10 @@
     </div>
     <div class="clock-box">
       <div class="live-time" id="liveTime">--:--:--</div>
-      <button class="theme-btn" id="btnThemeToggle">🌓 AUTO</button>
+      <div class="top-btn-row">
+        <button class="auto-tacho-btn active" id="btnAutoTacho">AUTO</button>
+        <button class="theme-btn" id="btnThemeToggle">🌓 AUTO</button>
+      </div>
     </div>
   </div>
 
@@ -431,10 +442,10 @@
         mode: "REST", shiftActive: false, shiftStartTs: null, lastTickTs: Date.now(),
         contDriveSec: 0, dailyDriveSec: 0, dailyLimitHours: 9, shiftLimitHours: 13,
         breakCountdownSec: 0, breakTargetMin: 0, had15Break: false,
-        todayBreakSec: 0, todayMagnetSec: 0, magnetSessionSec: 0, restStartTs: null,
-        weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3, soundEnabled: true,
-        gpsOffset: -1, useObdMode: true, themeMode: "AUTO", lastLat: 38.9, lastLng: 22.43,
-        lastOilLevel: null,
+        todayBreakSec: 0, todayMagnetSec: 0, magnetSessionSec: 0, autoBedBreakSec: 0,
+        restStartTs: null, weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3,
+        soundEnabled: true, gpsOffset: -1, useObdMode: true, autoTacho: true,
+        themeMode: "AUTO", lastLat: 38.9, lastLng: 22.43, lastOilLevel: null,
         history: [], warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
 
@@ -457,6 +468,8 @@
       var state = loadSafeState();
       if (typeof state.gpsOffset !== "number") state.gpsOffset = -1;
       if (typeof state.useObdMode !== "boolean") state.useObdMode = true;
+      if (typeof state.autoTacho !== "boolean") state.autoTacho = true;
+      if (typeof state.autoBedBreakSec !== "number") state.autoBedBreakSec = 0;
       if (!state.themeMode) state.themeMode = "AUTO";
       if (typeof state.lastLat !== "number") state.lastLat = 38.9;
       if (typeof state.lastLng !== "number") state.lastLng = 22.43;
@@ -636,6 +649,9 @@
 /* === KOMMATI 10 TELOS === */
 
 /* === KOMMATI 11 ARXH === */
+      var liveObdSpeed = null;
+      var liveObdRpm = null;
+
       function catchUpTime() {
         var now = Date.now();
         var delta = Math.floor((now - (state.lastTickTs || now)) / 1000);
@@ -660,6 +676,50 @@
             state.warnedCont15 = false;
           } else if (state.magnetSessionSec >= 15 * 60 && !state.had15Break) {
             state.had15Break = true;
+          }
+        } else if (state.mode === "REST" && state.shiftActive) {
+          state.todayBreakSec += delta;
+          state.autoBedBreakSec = (state.autoBedBreakSec || 0) + delta;
+          if (state.autoBedBreakSec >= 45 * 60 || (state.had15Break && state.autoBedBreakSec >= 30 * 60)) {
+            state.contDriveSec = 0;
+            state.had15Break = false;
+            state.warnedCont15 = false;
+          } else if (state.autoBedBreakSec >= 15 * 60 && !state.had15Break) {
+            state.had15Break = true;
+          }
+        }
+      }
+
+      function runAutoTachoLogic() {
+        if (!state.autoTacho || !obdConnected) return;
+        if (liveObdSpeed === null || liveObdRpm === null) return;
+
+        if (liveObdSpeed >= 2) {
+          if (state.mode !== "DRIVE") {
+            startShiftIfNeeded();
+            state.mode = "DRIVE";
+            state.breakCountdownSec = 0;
+            state.autoBedBreakSec = 0;
+            speak("Αυτόματη οδήγηση", false);
+            saveState();
+          }
+        } else {
+          if (liveObdRpm > 300) {
+            if (state.shiftActive && state.mode !== "MAGNET") {
+              state.mode = "MAGNET";
+              state.breakCountdownSec = 0;
+              state.magnetSessionSec = 0;
+              speak("Στάση, σφυράκια", false);
+              saveState();
+            }
+          } else if (liveObdRpm === 0) {
+            if (state.shiftActive && state.mode !== "REST") {
+              state.mode = "REST";
+              state.breakCountdownSec = 0;
+              state.autoBedBreakSec = 0;
+              speak("Κινητήρας έσβησε, κρεβάτι", false);
+              saveState();
+            }
           }
         }
       }
@@ -688,7 +748,7 @@
           state.shiftActive = true; state.shiftStartTs = now;
           state.shiftLimitHours = 13; state.dailyLimitHours = 9;
           state.contDriveSec = 0; state.dailyDriveSec = 0;
-          state.todayBreakSec = 0; state.todayMagnetSec = 0; state.magnetSessionSec = 0;
+          state.todayBreakSec = 0; state.todayMagnetSec = 0; state.magnetSessionSec = 0; state.autoBedBreakSec = 0;
           state.had15Break = false; state.warnedCont15 = false;
           state.warnedDaily15 = false; state.warnedShift15 = false;
         }
@@ -745,7 +805,7 @@
 
         state.mode = "REST"; state.shiftActive = false; state.shiftStartTs = null;
         state.contDriveSec = 0; state.dailyDriveSec = 0;
-        state.todayBreakSec = 0; state.todayMagnetSec = 0; state.magnetSessionSec = 0;
+        state.todayBreakSec = 0; state.todayMagnetSec = 0; state.magnetSessionSec = 0; state.autoBedBreakSec = 0;
         state.breakCountdownSec = 0; state.breakTargetMin = 0;
         state.had15Break = false; state.dailyLimitHours = 9; state.shiftLimitHours = 13;
         state.restStartTs = now; state.warnedCont15 = false;
@@ -897,7 +957,8 @@
       }
 /* === KOMMATI 12 TELOS === */
 
-/* === KOMMATI 13A ARXH === */
+
+/* === KOMMATI 13A-1 ARXH === */
       var obdDevice = null;
       var obdWriteChar = null;
       var obdWs = null;
@@ -963,7 +1024,10 @@
         }
         updatePidSidebarUI();
       }
+/* === KOMMATI 13A-1 TELOS === */
 
+
+/* === KOMMATI 13A-2 ARXH === */
       function processObdChunk(chunkStr) {
         obdRxBuffer += chunkStr;
 
@@ -978,7 +1042,23 @@
             var idxSpeed = clean.indexOf("410D");
             if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
               var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
-              if (!isNaN(kmhVal) && kmhVal < 250) updateSpeedUI(kmhVal, false, true);
+              if (!isNaN(kmhVal) && kmhVal < 250) {
+                liveObdSpeed = kmhVal;
+                updateSpeedUI(kmhVal, false, true);
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxRpm = clean.indexOf("410C");
+            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
+              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
+              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
+              if (!isNaN(rA) && !isNaN(rB)) {
+                var rpmVal = Math.round(((rA * 256) + rB) / 4);
+                liveObdRpm = rpmVal;
+                setScanPidVal("010C", rpmVal);
+                runAutoTachoLogic();
+              }
             }
 
             var idxTemp = clean.indexOf("4105");
@@ -1007,13 +1087,6 @@
                 dafBoostBar = Math.max(0, (mapRaw - 100) / 100);
                 updateDafStripUI();
               }
-            }
-
-            var idxRpm = clean.indexOf("410C");
-            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
-              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
-              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
-              if (!isNaN(rA) && !isNaN(rB)) setScanPidVal("010C", Math.round(((rA * 256) + rB) / 4));
             }
 
             var idxLoad = clean.indexOf("4104");
@@ -1109,7 +1182,9 @@
         obdPollTimer = setInterval(function() {
           if (!obdConnected || obdBusy) return;
           var pidCmd = "010D\r";
-          if (obdPollStep === 2) {
+          if (obdPollStep === 1 || obdPollStep === 5) {
+            pidCmd = "010C\r";
+          } else if (obdPollStep === 2) {
             pidCmd = "0105\r";
           } else if (obdPollStep === 4) {
             pidCmd = "0142\r";
@@ -1119,6 +1194,7 @@
             for (var k = 0; k < scanPidMeta.length; k++) {
               var idx = (obdScanIdx + k) % scanPidMeta.length;
               var candidate = scanPidMeta[idx].pid;
+              if (candidate === "010C") continue;
               if ((pidFails[candidate] || 0) < 3) {
                 pidFails[candidate] = (pidFails[candidate] || 0) + 1;
                 pidCmd = candidate + "\r";
@@ -1137,6 +1213,8 @@
         obdConnected = false;
         obdBusy = false;
         obdWriteChar = null;
+        liveObdSpeed = null;
+        liveObdRpm = null;
         if (obdWs) { try { obdWs.close(); } catch (e) {} obdWs = null; }
         if (obdPollTimer) { clearInterval(obdPollTimer); obdPollTimer = null; }
         var btn = document.getElementById("btnObdConnect");
@@ -1146,7 +1224,7 @@
         document.getElementById("gpsStatus").textContent = state.useObdMode ? "Αναμονή Γέφυρας..." : "GPS Ενεργό";
         if (!silent) speak("Αποσύνδεση ταχογράφου", false);
       }
-/* === KOMMATI 13A TELOS === */
+/* === KOMMATI 13A-2 TELOS === */
 
 /* === KOMMATI 13B ARXH === */
       function tryLocalBridge() {
@@ -1360,13 +1438,26 @@
         matchDateWidthToDay();
         updateOffsetButtonUI();
 
+        var autoBtn = document.getElementById("btnAutoTacho");
+        if (autoBtn) {
+          autoBtn.textContent = state.autoTacho ? "AUTO" : "MANUAL";
+          autoBtn.classList.toggle("active", !!state.autoTacho);
+        }
+
         var banner = document.getElementById("statusBanner");
         var stTitle = document.getElementById("statusTitle");
         var stSub = document.getElementById("statusSub");
         banner.className = "status-banner";
 
         if (state.mode === "REST") {
-          banner.classList.add("st-rest"); stTitle.textContent = "ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ"; stSub.textContent = "Έτοιμος για εκκίνηση βάρδιας";
+          banner.classList.add("st-rest");
+          if (state.shiftActive) {
+            stTitle.textContent = "ΚΡΕΒΑΤΙ / ΔΙΑΛΕΙΜΜΑ";
+            stSub.textContent = "Κινητήρας σβηστός (" + fmtHMS(state.autoBedBreakSec || 0) + ") • 9ωρο παγωμένο";
+          } else {
+            stTitle.textContent = "ΗΜΕΡΗΣΙΑ ΑΝΑΠΑΥΣΗ";
+            stSub.textContent = state.autoTacho ? "AUTO ενεργό • Αναμονή εκκίνησης" : "Έτοιμος για εκκίνηση βάρδιας";
+          }
         } else if (state.mode === "DRIVE") {
           banner.classList.add("st-drive"); stTitle.textContent = "ΟΔΗΓΗΣΗ ΣΕ ΕΞΕΛΙΞΗ";
           stSub.textContent = state.had15Break ? "Έχει γίνει 15 λεπτά διάλειμμα (απομένει 30)" : "Κανονική καταγραφή χρόνου οδήγησης";
@@ -1374,8 +1465,8 @@
           banner.classList.add("st-break"); stTitle.textContent = "ΔΙΑΛΕΙΜΜΑ " + state.breakTargetMin + " ΛΕΠΤΩΝ";
           stSub.textContent = "Υπόλοιπο διαλείμματος: " + fmtHMS(state.breakCountdownSec);
         } else if (state.mode === "MAGNET") {
-          banner.classList.add("st-magnet"); stTitle.textContent = "ΑΛΛΗ ΕΡΓΑΣΙΑ / ΚΡΕΒΑΤΙ";
-          stSub.textContent = "Μαγνήτης κουμπωμένος (" + fmtHMS(state.magnetSessionSec || 0) + ") • 9ωρο παγωμένο";
+          banner.classList.add("st-magnet"); stTitle.textContent = "ΑΛΛΗ ΕΡΓΑΣΙΑ / ΣΦΥΡΑΚΙΑ";
+          stSub.textContent = "Σφυράκια ενεργά (" + fmtHMS(state.magnetSessionSec || 0) + ") • 9ωρο παγωμένο";
         }
 
         var isNight = document.body.classList.contains("night-mode");
@@ -1461,7 +1552,6 @@
       }
 /* === KOMMATI 14 TELOS === */
 
-
 /* === KOMMATI 15 ARXH === */
       var saveCounter = 0;
       setInterval(function() {
@@ -1524,6 +1614,18 @@
           card.classList.toggle("three-digits", currentVal >= 100);
         } else {
           card.classList.remove("fullscreen-speed", "three-digits");
+        }
+      });
+
+      document.getElementById("btnAutoTacho").addEventListener("click", function() {
+        state.autoTacho = !state.autoTacho;
+        saveState();
+        render();
+        if (state.autoTacho) {
+          speak("Αυτόματος ταχογράφος ενεργός", false);
+          runAutoTachoLogic();
+        } else {
+          speak("Χειροκίνητος ταχογράφος", false);
         }
       });
 
@@ -1604,7 +1706,6 @@
       document.getElementById("btnTestSiren").addEventListener("click", function() {
         unlockAudioEngine();
         clearTestTimers();
-        var prevOil = state.lastOilLevel;
         updateSpeedUI(0, true, true);
         updateSpeedUI(78, true, true);
         testTimers.push(setTimeout(function() {
@@ -1619,15 +1720,13 @@
                   updateSpeedUI(0, true, true);
                   testTimers.push(setTimeout(function() {
                     dafCoolantTemp = 99;
-                    dafCoolantLevel = 100;
-                    dafOilPressure = 4.2;
-                    state.lastOilLevel = 85;
+                    dafBatteryVolt = 28.4;
+                    dafBoostBar = 1.4;
                     updateDafStripUI();
                     testTimers.push(setTimeout(function() {
                       dafCoolantTemp = null;
-                      dafCoolantLevel = null;
-                      dafOilPressure = null;
-                      state.lastOilLevel = prevOil;
+                      dafBatteryVolt = null;
+                      dafBoostBar = null;
                       warnedTemp98 = false;
                       updateDafStripUI();
                     }, 3000));
@@ -1668,5 +1767,4 @@
 </body>
 </html>
 /* === KOMMATI 15 TELOS === */
-
 
