@@ -105,7 +105,7 @@
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
     /* === KOMMATI 2 TELOS === */
 
-    /* === KOMMATI 3 ARXH === */
+        /* === KOMMATI 3 ARXH === */
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -127,6 +127,12 @@
     .obd-btn.connected {
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
+    .scan-daf-btn {
+      display: none;
+      background: #1e3a8a; border: 1px solid #60a5fa; color: #e0f2fe;
+      border-radius: 8px; padding: 8px 10px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .speed-card.fullscreen-speed .scan-daf-btn { display: inline-block; }
     .tacho-mode-badge {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 3px 12px; border-radius: 999px; font-size: 15px; font-weight: 900;
@@ -383,6 +389,7 @@
       </div>
       <div class="speed-bottom">
         <span class="gps-status" id="gpsStatus">Αναμονή Γέφυρας...</span>
+        <button class="scan-daf-btn" id="btnScanDaf">🔍 SCAN</button>
         <button class="obd-btn" id="btnObdConnect">🔌 OBD</button>
         <button class="test-btn" id="btnTestSiren">🔔</button>
       </div>
@@ -915,11 +922,13 @@
         { pid: "0133", lbl: "BARO",  val: "--", live: false },
         { pid: "0146", lbl: "AMB",   val: "--", live: false }
       ];
+      var udsScanRows = null;
 
       function updatePidSidebarUI() {
         var box = document.getElementById("pidSidebar");
         if (!box) return;
-        box.innerHTML = scanPidMeta.map(function(item) {
+        var listToShow = udsScanRows || scanPidMeta;
+        box.innerHTML = listToShow.map(function(item) {
           return "<div class='pid-row" + (item.live ? " pid-live" : "") + "'><span>" + item.lbl + "</span><span>" + item.val + "</span></div>";
         }).join("");
       }
@@ -967,6 +976,7 @@
         updatePidSidebarUI();
       }
       /* === KOMMATI 12 TELOS === */
+
 
       /* === KOMMATI 13A-1 ARXH === */
       var obdDevice = null;
@@ -1037,6 +1047,9 @@
       /* === KOMMATI 13A-1 TELOS === */
 
       /* === KOMMATI 13A-2 ARXH === */
+      var isDeepScanning = false;
+      var deepScanCapture = "";
+
       function processObdChunk(chunkStr) {
         obdRxBuffer += chunkStr;
 
@@ -1047,6 +1060,10 @@
 
           for (var i = 0; i < blocks.length; i++) {
             var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
+            if (isDeepScanning) {
+              deepScanCapture += clean + " ";
+              continue;
+            }
 
             var idxSpeed = clean.indexOf("410D");
             if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
@@ -1125,6 +1142,73 @@
         }
       }
 
+      async function runDafDeepScan() {
+        if (!obdConnected || isDeepScanning) return;
+        isDeepScanning = true;
+        var scanBtn = document.getElementById("btnScanDaf");
+        if (scanBtn) scanBtn.textContent = "⏳ ...";
+
+        var probes = [
+          { cmd: "22F45C", lbl: "OILT",  ok: "62F45C" },
+          { cmd: "221004", lbl: "OILP1", ok: "621004" },
+          { cmd: "220112", lbl: "OILP2", ok: "620112" },
+          { cmd: "220110", lbl: "OILLV", ok: "620110" },
+          { cmd: "220201", lbl: "COOLV", ok: "620201" },
+          { cmd: "22F42F", lbl: "FUEL",  ok: "62F42F" },
+          { cmd: "221001", lbl: "U1001", ok: "621001" },
+          { cmd: "221002", lbl: "U1002", ok: "621002" }
+        ];
+
+        udsScanRows = probes.map(function(p) { return { lbl: p.lbl, val: "...", live: false }; });
+        udsScanRows.push({ lbl: "ICAN3", val: "...", live: false });
+        updatePidSidebarUI();
+
+        await sleep(300);
+
+        for (var p = 0; p < probes.length; p++) {
+          deepScanCapture = "";
+          await writeObdAny(probes[p].cmd + "\r");
+          await sleep(450);
+          var hitIdx = deepScanCapture.indexOf(probes[p].ok);
+          if (hitIdx !== -1) {
+            var hexData = deepScanCapture.substring(hitIdx + 6, hitIdx + 12);
+            udsScanRows[p].val = hexData || "OK";
+            udsScanRows[p].live = true;
+          } else {
+            udsScanRows[p].val = "--";
+          }
+          updatePidSidebarUI();
+        }
+
+        deepScanCapture = "";
+        await writeObdAny("STP 53\r");
+        await sleep(300);
+        await writeObdAny("ATMA\r");
+        await sleep(1200);
+        await writeObdAny("\r");
+        await sleep(300);
+        var cleanIcan = deepScanCapture.replace(/STOPPED|OK|SEARCHING|\?/g, "").trim();
+        if (cleanIcan.length >= 6) {
+          udsScanRows[probes.length].val = cleanIcan.substring(0, 6);
+          udsScanRows[probes.length].live = true;
+        } else {
+          udsScanRows[probes.length].val = "--";
+        }
+        updatePidSidebarUI();
+
+        await configureIso15765();
+        isDeepScanning = false;
+
+        for (var sec = 12; sec >= 1; sec--) {
+          if (scanBtn) scanBtn.textContent = "📸 " + sec + "s";
+          await sleep(1000);
+        }
+
+        udsScanRows = null;
+        if (scanBtn) scanBtn.textContent = "🔍 SCAN";
+        updatePidSidebarUI();
+      }
+
       function handleObdNotify(event) {
         var dec = new TextDecoder();
         processObdChunk(dec.decode(event.target.value));
@@ -1156,7 +1240,7 @@
         obdPollStep = 0;
         obdScanIdx = 0;
         obdPollTimer = setInterval(function() {
-          if (!obdConnected || obdBusy) return;
+          if (!obdConnected || obdBusy || isDeepScanning) return;
           var pidCmd = "010D\r";
           if (obdPollStep === 1 || obdPollStep === 5) {
             pidCmd = "010C\r";
@@ -1181,6 +1265,8 @@
       function onObdDisconnected(silent) {
         obdConnected = false;
         obdBusy = false;
+        isDeepScanning = false;
+        udsScanRows = null;
         obdWriteChar = null;
         liveObdSpeed = null;
         liveObdRpm = null;
@@ -1539,6 +1625,7 @@
       }
       /* === KOMMATI 14 TELOS === */
 
+
       /* === KOMMATI 15 ARXH === */
       var saveCounter = 0;
       setInterval(function() {
@@ -1657,6 +1744,7 @@
         }
       });
 
+      document.getElementById("btnScanDaf").addEventListener("click", runDafDeepScan);
       document.getElementById("btnObdConnect").addEventListener("click", toggleObdConnection);
       document.getElementById("btnDrive").addEventListener("click", function() { setMode("DRIVE", 0); });
       document.getElementById("btnEnd").addEventListener("click", endShift);
