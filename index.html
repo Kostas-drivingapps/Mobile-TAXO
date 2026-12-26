@@ -109,6 +109,7 @@
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      position: relative;
     }
     .speed-top, .speed-bottom { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .offset-btn {
@@ -126,8 +127,26 @@
     .obd-btn.connected {
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
+    .tacho-mode-badge {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 3px 12px; border-radius: 999px; font-size: 15px; font-weight: 900;
+      background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .tacho-mode-badge svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .tacho-mode-badge.tm-drive { background: #14532d; border-color: #22c55e; color: #4ade80; }
+    .tacho-mode-badge.tm-hammer { background: #4c1d95; border-color: #a855f7; color: #e9d5ff; }
+    .tacho-mode-badge.tm-bed { background: #1e293b; border-color: #38bdf8; color: #38bdf8; }
+    .speed-card.fullscreen-speed .tacho-mode-badge {
+      font-size: 26px;
+      padding: 6px 22px;
+      margin-top: 8px;
+      border-width: 2px;
+      gap: 10px;
+    }
+    .speed-card.fullscreen-speed .tacho-mode-badge svg { width: 32px; height: 32px; }
     .speed-num {
-      font-size: 86px; line-height: 0.92; font-weight: 900; font-variant-numeric: tabular-nums;
+      font-size: 76px; line-height: 0.92; font-weight: 900; font-variant-numeric: tabular-nums;
       color: #22c55e; margin: auto 0; cursor: pointer; width: 100%; text-align: center;
     }
     .daf-strip {
@@ -149,7 +168,6 @@
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
 /* === KOMMATI 3 TELOS === */
-
 
 /* === KOMMATI 4 ARXH === */
     /* Fullscreen Speedometer Mode (Toggle on Tap) */
@@ -251,7 +269,6 @@
     .stat-val { font-weight: 800; font-variant-numeric: tabular-nums; }
     .hist-item { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
 /* === KOMMATI 5 TELOS === */
-
 
 /* === KOMMATI 6 ARXH === */
     /* SOFT NIGHT MODE (Sunset to Sunrise) */
@@ -427,8 +444,9 @@
 <!-- === KOMMATI 8 TELOS === -->
 
 
-/* === KOMMATI 9 ARXH === */
+
   <script>
+    /* === KOMMATI 9 ARXH === */
     (function() {
       var STORAGE_KEY = "mobile_taxo_state_v9";
       var BACKUP_KEY = "mobile_taxo_state_v9_safe";
@@ -1420,8 +1438,11 @@
       } catch (e) {}
 /* === KOMMATI 13B TELOS === */
 
-
 /* === KOMMATI 14 ARXH === */
+      var SVG_WHEEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.3"/><line x1="2.8" y1="11" x2="9.7" y2="11.7"/><line x1="21.2" y1="11" x2="14.3" y2="11.7"/><line x1="12" y1="14.3" x2="12" y2="21.5"/></svg>';
+      var SVG_HAMMER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5l3 3M9.5 11.5l5-5 3 3-5 5z"/><line x1="4" y1="20" x2="11" y2="13"/><path d="M4.5 7.5l3-3 3 3-3 3z"/><line x1="14" y1="14" x2="20" y2="20"/></svg>';
+      var SVG_BED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-9M3 14h18v4M21 18v-5a2 2 0 0 0-2-2h-7v3"/><circle cx="7.5" cy="10.5" r="1.8"/></svg>';
+
       function render() {
         applyTheme();
         updateDafStripUI();
@@ -1442,6 +1463,21 @@
         if (autoBtn) {
           autoBtn.textContent = state.autoTacho ? "AUTO" : "MANUAL";
           autoBtn.classList.toggle("active", !!state.autoTacho);
+        }
+
+        var tmBadge = document.getElementById("tachoModeBadge");
+        if (tmBadge) {
+          tmBadge.className = "tacho-mode-badge";
+          if (state.mode === "DRIVE") {
+            tmBadge.classList.add("tm-drive");
+            tmBadge.innerHTML = SVG_WHEEL + (isSpeedFullscreen ? "<span>ΟΔΗΓΗΣΗ</span>" : "");
+          } else if (state.mode === "MAGNET") {
+            tmBadge.classList.add("tm-hammer");
+            tmBadge.innerHTML = SVG_HAMMER + (isSpeedFullscreen ? "<span>ΣΦΥΡΑΚΙΑ</span>" : "");
+          } else {
+            tmBadge.classList.add("tm-bed");
+            tmBadge.innerHTML = SVG_BED + (isSpeedFullscreen ? "<span>ΚΡΕΒΑΤΙ</span>" : "");
+          }
         }
 
         var banner = document.getElementById("statusBanner");
@@ -1763,8 +1799,9 @@
         navigator.serviceWorker.register("/sw.js").catch(function() {});
       }
     })();
+    /* === KOMMATI 15 TELOS === */
   </script>
 </body>
 </html>
-/* === KOMMATI 15 TELOS === */
+
 
