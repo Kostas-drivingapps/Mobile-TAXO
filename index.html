@@ -9,6 +9,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <style>
+    /* === KOMMATI 1 STYLE ARXH === */
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -58,9 +59,9 @@
     .auto-tacho-btn.active {
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
-/* === KOMMATI 1 TELOS === -->
+    /* === KOMMATI 1 TELOS === */
 
-/* === KOMMATI 2 ARXH === */
+    /* === KOMMATI 2 ARXH === */
     .clock-box { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; gap: 2px; }
     .live-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
     .theme-btn {
@@ -103,9 +104,9 @@
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
-/* === KOMMATI 2 TELOS === */
+    /* === KOMMATI 2 TELOS === */
 
-/* === KOMMATI 3 ARXH === */
+    /* === KOMMATI 3 ARXH === */
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -167,9 +168,9 @@
       background: #1e293b; border: 1px solid #475569; color: #fbbf24;
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-/* === KOMMATI 3 TELOS === */
+    /* === KOMMATI 3 TELOS === */
 
-/* === KOMMATI 4 ARXH === */
+    /* === KOMMATI 4 ARXH === */
     /* Fullscreen Speedometer Mode (Toggle on Tap) */
     .speed-card.fullscreen-speed {
       position: fixed;
@@ -201,7 +202,7 @@
       gap: 4px;
       position: absolute;
       left: 10px;
-      top: 62px;
+      top: 108px;
       bottom: 105px;
       width: 96px;
       overflow-y: auto;
@@ -248,9 +249,9 @@
     }
     .warn-orange { animation: orangeBlink 0.65s infinite; }
     .warn-red { animation: redBlink 0.45s infinite; }
-/* === KOMMATI 4 TELOS === */
+    /* === KOMMATI 4 TELOS === */
 
-/* === KOMMATI 5 ARXH === */
+    /* === KOMMATI 5 ARXH === */
     .shift-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #94a3b8; }
     .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
@@ -268,9 +269,9 @@
     .stat-row:last-child { border-bottom: none; }
     .stat-val { font-weight: 800; font-variant-numeric: tabular-nums; }
     .hist-item { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
-/* === KOMMATI 5 TELOS === */
+    /* === KOMMATI 5 TELOS === */
 
-/* === KOMMATI 6 ARXH === */
+    /* === KOMMATI 6 ARXH === */
     /* SOFT NIGHT MODE (Sunset to Sunrise) */
     body.night-mode { background-color: #060911; color: #cbd5e1; }
     body.night-mode .brand-green { color: #3d8b5e; }
@@ -315,10 +316,9 @@
     }
     body.night-mode .warn-orange { animation: orangeBlinkNight 0.65s infinite; }
     body.night-mode .warn-red { animation: redBlinkNight 0.45s infinite; }
+    /* === KOMMATI 6 TELOS === */
   </style>
 </head>
-<!-- === KOMMATI 6 TELOS === -->
-
 
 <!-- === KOMMATI 7 ARXH === -->
 <body>
@@ -374,6 +374,7 @@
         <button class="offset-btn" id="btnGpsOffset">ΤΑΧΟΓΡΑΦΟΣ ⇄</button>
         <button class="siren-toggle" id="btnSirenToggle">🔊 ON</button>
       </div>
+      <div class="tacho-mode-badge tm-bed" id="tachoModeBadge"></div>
       <div class="pid-sidebar" id="pidSidebar"></div>
       <div class="speed-num" id="speedVal">0</div>
       <div class="daf-strip" id="dafStrip">
@@ -442,8 +443,6 @@
     <div id="historyList" style="color: #94a3b8; font-size: 13px;">Δεν υπάρχουν καταχωρημένες βάρδιες ακόμα.</div>
   </div>
 <!-- === KOMMATI 8 TELOS === -->
-
-
 
   <script>
     /* === KOMMATI 9 ARXH === */
@@ -529,9 +528,9 @@
         var tzOffset = -date.getTimezoneOffset() / 60;
         return (UT + tzOffset + 24) % 24;
       }
-/* === KOMMATI 9 TELOS === */
+      /* === KOMMATI 9 TELOS === */
 
-/* === KOMMATI 10 ARXH === */
+      /* === KOMMATI 10 ARXH === */
       function applyTheme() {
         var now = new Date();
         var isNight = false;
@@ -664,9 +663,9 @@
           btn.style.color = "#fbbf24";
         }
       }
-/* === KOMMATI 10 TELOS === */
+      /* === KOMMATI 10 TELOS === */
 
-/* === KOMMATI 11 ARXH === */
+      /* === KOMMATI 11 ARXH === */
       var liveObdSpeed = null;
       var liveObdRpm = null;
 
@@ -831,9 +830,9 @@
         speak("Τέλος βάρδιας. Καλή ανάπαυση.", false);
         saveState(); render();
       }
-/* === KOMMATI 11 TELOS === */
+      /* === KOMMATI 11 TELOS === */
 
-/* === KOMMATI 12 ARXH === */
+      /* === KOMMATI 12 ARXH === */
       var announcedOver80 = false;
       var voiceInterval = null;
       var over84Since = null;
@@ -913,14 +912,9 @@
       var scanPidMeta = [
         { pid: "010C", lbl: "RPM",   val: "--", live: false },
         { pid: "0104", lbl: "LOAD",  val: "--", live: false },
-        { pid: "0111", lbl: "THROT", val: "--", live: false },
         { pid: "010F", lbl: "IAT",   val: "--", live: false },
-        { pid: "0110", lbl: "MAF",   val: "--", live: false },
-        { pid: "012F", lbl: "FUEL%", val: "--", live: false },
-        { pid: "015E", lbl: "L/h",   val: "--", live: false },
         { pid: "0133", lbl: "BARO",  val: "--", live: false },
-        { pid: "0146", lbl: "AMB",   val: "--", live: false },
-        { pid: "0123", lbl: "RAIL",  val: "--", live: false }
+        { pid: "0146", lbl: "AMB",   val: "--", live: false }
       ];
 
       function updatePidSidebarUI() {
@@ -973,10 +967,9 @@
         boostEl.textContent = dafBoostBar !== null ? ("💨 " + dafBoostBar.toFixed(1) + "b") : "💨 --.-b";
         updatePidSidebarUI();
       }
-/* === KOMMATI 12 TELOS === */
+      /* === KOMMATI 12 TELOS === */
 
-
-/* === KOMMATI 13A-1 ARXH === */
+      /* === KOMMATI 13A-1 ARXH === */
       var obdDevice = null;
       var obdWriteChar = null;
       var obdWs = null;
@@ -1042,10 +1035,9 @@
         }
         updatePidSidebarUI();
       }
-/* === KOMMATI 13A-1 TELOS === */
+      /* === KOMMATI 13A-1 TELOS === */
 
-
-/* === KOMMATI 13A-2 ARXH === */
+      /* === KOMMATI 13A-2 ARXH === */
       function processObdChunk(chunkStr) {
         obdRxBuffer += chunkStr;
 
@@ -1113,36 +1105,10 @@
               if (!isNaN(lA)) setScanPidVal("0104", Math.round(lA * 100 / 255) + "%");
             }
 
-            var idxThr = clean.indexOf("4111");
-            if (idxThr !== -1 && clean.length >= idxThr + 6) {
-              var tA = parseInt(clean.substring(idxThr + 4, idxThr + 6), 16);
-              if (!isNaN(tA)) setScanPidVal("0111", Math.round(tA * 100 / 255) + "%");
-            }
-
             var idxIat = clean.indexOf("410F");
             if (idxIat !== -1 && clean.length >= idxIat + 6) {
               var iA = parseInt(clean.substring(idxIat + 4, idxIat + 6), 16);
               if (!isNaN(iA) && iA < 250) setScanPidVal("010F", (iA - 40) + "°");
-            }
-
-            var idxMaf = clean.indexOf("4110");
-            if (idxMaf !== -1 && clean.length >= idxMaf + 8) {
-              var mA = parseInt(clean.substring(idxMaf + 4, idxMaf + 6), 16);
-              var mB = parseInt(clean.substring(idxMaf + 6, idxMaf + 8), 16);
-              if (!isNaN(mA) && !isNaN(mB)) setScanPidVal("0110", (((mA * 256) + mB) / 100).toFixed(0) + "g");
-            }
-
-            var idxFuel = clean.indexOf("412F");
-            if (idxFuel !== -1 && clean.length >= idxFuel + 6) {
-              var fA = parseInt(clean.substring(idxFuel + 4, idxFuel + 6), 16);
-              if (!isNaN(fA)) setScanPidVal("012F", Math.round(fA * 100 / 255) + "%");
-            }
-
-            var idxFrate = clean.indexOf("415E");
-            if (idxFrate !== -1 && clean.length >= idxFrate + 8) {
-              var frA = parseInt(clean.substring(idxFrate + 4, idxFrate + 6), 16);
-              var frB = parseInt(clean.substring(idxFrate + 6, idxFrate + 8), 16);
-              if (!isNaN(frA) && !isNaN(frB)) setScanPidVal("015E", (((frA * 256) + frB) / 20).toFixed(1));
             }
 
             var idxBaro = clean.indexOf("4133");
@@ -1155,13 +1121,6 @@
             if (idxAmb !== -1 && clean.length >= idxAmb + 6) {
               var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
               if (!isNaN(aA) && aA < 250) setScanPidVal("0146", (aA - 40) + "°");
-            }
-
-            var idxRail = clean.indexOf("4123");
-            if (idxRail !== -1 && clean.length >= idxRail + 8) {
-              var rlA = parseInt(clean.substring(idxRail + 4, idxRail + 6), 16);
-              var rlB = parseInt(clean.substring(idxRail + 6, idxRail + 8), 16);
-              if (!isNaN(rlA) && !isNaN(rlB)) setScanPidVal("0123", Math.round(((rlA * 256) + rlB) / 10) + "b");
             }
           }
         }
@@ -1209,17 +1168,10 @@
           } else if (obdPollStep === 6) {
             pidCmd = "010B\r";
           } else if (obdPollStep === 7) {
-            for (var k = 0; k < scanPidMeta.length; k++) {
-              var idx = (obdScanIdx + k) % scanPidMeta.length;
-              var candidate = scanPidMeta[idx].pid;
-              if (candidate === "010C") continue;
-              if ((pidFails[candidate] || 0) < 3) {
-                pidFails[candidate] = (pidFails[candidate] || 0) + 1;
-                pidCmd = candidate + "\r";
-                obdScanIdx = (idx + 1) % scanPidMeta.length;
-                break;
-              }
-            }
+            var extraPids = ["0104", "010F", "0133", "0146"];
+            var candidate = extraPids[obdScanIdx % extraPids.length];
+            obdScanIdx++;
+            pidCmd = candidate + "\r";
           }
           obdPollStep = (obdPollStep + 1) % 8;
           obdBusy = true;
@@ -1242,9 +1194,9 @@
         document.getElementById("gpsStatus").textContent = state.useObdMode ? "Αναμονή Γέφυρας..." : "GPS Ενεργό";
         if (!silent) speak("Αποσύνδεση ταχογράφου", false);
       }
-/* === KOMMATI 13A-2 TELOS === */
+      /* === KOMMATI 13A-2 TELOS === */
 
-/* === KOMMATI 13B ARXH === */
+      /* === KOMMATI 13B ARXH === */
       function tryLocalBridge() {
         return new Promise(function(resolve) {
           try {
@@ -1436,9 +1388,9 @@
           );
         }
       } catch (e) {}
-/* === KOMMATI 13B TELOS === */
+      /* === KOMMATI 13B TELOS === */
 
-/* === KOMMATI 14 ARXH === */
+      /* === KOMMATI 14 ARXH === */
       var SVG_WHEEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.3"/><line x1="2.8" y1="11" x2="9.7" y2="11.7"/><line x1="21.2" y1="11" x2="14.3" y2="11.7"/><line x1="12" y1="14.3" x2="12" y2="21.5"/></svg>';
       var SVG_HAMMER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5l3 3M9.5 11.5l5-5 3 3-5 5z"/><line x1="4" y1="20" x2="11" y2="13"/><path d="M4.5 7.5l3-3 3 3-3 3z"/><line x1="14" y1="14" x2="20" y2="20"/></svg>';
       var SVG_BED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-9M3 14h18v4M21 18v-5a2 2 0 0 0-2-2h-7v3"/><circle cx="7.5" cy="10.5" r="1.8"/></svg>';
@@ -1586,9 +1538,9 @@
           }).join("");
         }
       }
-/* === KOMMATI 14 TELOS === */
+      /* === KOMMATI 14 TELOS === */
 
-/* === KOMMATI 15 ARXH === */
+      /* === KOMMATI 15 ARXH === */
       var saveCounter = 0;
       setInterval(function() {
         catchUpTime();
@@ -1651,6 +1603,7 @@
         } else {
           card.classList.remove("fullscreen-speed", "three-digits");
         }
+        render();
       });
 
       document.getElementById("btnAutoTacho").addEventListener("click", function() {
@@ -1803,5 +1756,3 @@
   </script>
 </body>
 </html>
-
-
