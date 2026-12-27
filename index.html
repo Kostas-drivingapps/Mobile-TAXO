@@ -105,7 +105,7 @@
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
     /* === KOMMATI 2 TELOS === */
 
-    /* === KOMMATI 3 ARXH === */
+     /* === KOMMATI 3 ARXH === */
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -127,12 +127,6 @@
     .obd-btn.connected {
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
-    .scan-daf-btn {
-      display: none;
-      background: #1e3a8a; border: 1px solid #60a5fa; color: #e0f2fe;
-      border-radius: 8px; padding: 8px 10px; font-size: 14px; font-weight: 800; cursor: pointer;
-    }
-    .speed-card.fullscreen-speed .scan-daf-btn { display: inline-block; }
     .tacho-mode-badge {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 3px 12px; border-radius: 999px; font-size: 15px; font-weight: 900;
@@ -169,10 +163,6 @@
     .daf-warn { color: #f97316 !important; }
     .daf-crit { color: #ef4444 !important; }
     .gps-status { font-size: 10px; color: #94a3b8; }
-    .test-btn {
-      background: #1e293b; border: 1px solid #475569; color: #fbbf24;
-      border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
     /* === KOMMATI 3 TELOS === */
 
     /* === KOMMATI 4 ARXH === */
@@ -259,10 +249,10 @@
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
     .rest-lbl { font-size: 10px; color: #94a3b8; font-weight: 700; }
     .rest-time { font-size: 14px; font-weight: 800; color: #f8fafc; margin-top: 2px; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
     .tab-btn {
       background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
-      border-radius: 10px; padding: 10px 4px; font-size: 14px; font-weight: 700; cursor: pointer;
+      border-radius: 10px; padding: 9px 2px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
     .tab-panel { display: none; }
@@ -271,6 +261,22 @@
     .stat-row:last-child { border-bottom: none; }
     .stat-val { font-weight: 800; font-variant-numeric: tabular-nums; }
     .hist-item { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
+    .dtc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .dtc-btn-read {
+      background: #2563eb; color: #fff; border: none; border-radius: 10px;
+      padding: 11px 8px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .dtc-btn-clear {
+      background: #991b1b; color: #fecaca; border: 1px solid #ef4444; border-radius: 10px;
+      padding: 11px 8px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .dtc-card {
+      background: #0f172a; border: 1px solid #dc2626; border-left: 5px solid #ef4444;
+      border-radius: 10px; padding: 10px; margin-bottom: 8px;
+    }
+    .dtc-code { font-size: 16px; font-weight: 900; color: #f87171; margin-bottom: 4px; }
+    .dtc-title { font-size: 14px; font-weight: 800; color: #f8fafc; margin-bottom: 4px; }
+    .dtc-cause { font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }
     /* === KOMMATI 5 TELOS === */
 
     /* === KOMMATI 6 ARXH === */
@@ -377,7 +383,6 @@
         <button class="siren-toggle" id="btnSirenToggle">🔊 ON</button>
       </div>
       <div class="tacho-mode-badge tm-bed" id="tachoModeBadge"></div>
-      <div class="pid-sidebar" id="pidSidebar"></div>
       <div class="speed-num" id="speedVal">0</div>
       <div class="daf-strip" id="dafTopStrip">
         <span class="daf-item" id="dafRpm">🔄 --- RPM</span>
@@ -391,9 +396,7 @@
       </div>
       <div class="speed-bottom">
         <span class="gps-status" id="gpsStatus">Αναμονή Γέφυρας...</span>
-        <button class="scan-daf-btn" id="btnScanDaf">🔍 SCAN</button>
         <button class="obd-btn" id="btnObdConnect">🔌 OBD</button>
-        <button class="test-btn" id="btnTestSiren">🔔</button>
       </div>
     </div>
   </div>
@@ -427,8 +430,9 @@
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="today">📊 Σήμερα</button>
-    <button class="tab-btn" data-tab="week">📅 Εβδομάδα</button>
-    <button class="tab-btn" data-tab="history">📜 Ιστορικό</button>
+    <button class="tab-btn" data-tab="week">📅 Εβδομ.</button>
+    <button class="tab-btn" data-tab="history">📜 Ιστορ.</button>
+    <button class="tab-btn" data-tab="faults">🛠️ Βλάβες</button>
   </div>
 
   <div class="card tab-panel active" id="tab-today">
@@ -449,6 +453,15 @@
 
   <div class="card tab-panel" id="tab-history">
     <div id="historyList" style="color: #94a3b8; font-size: 13px;">Δεν υπάρχουν καταχωρημένες βάρδιες ακόμα.</div>
+  </div>
+
+  <div class="card tab-panel" id="tab-faults">
+    <div class="dtc-actions">
+      <button class="dtc-btn-read" id="btnReadDtc">🔍 Έλεγχος Βλαβών</button>
+      <button class="dtc-btn-clear" id="btnClearDtc">🗑️ Σβήσιμο Βλαβών</button>
+    </div>
+    <div id="dtcStatusMsg" style="color: #94a3b8; font-size: 13px;">Πατήστε «Έλεγχος Βλαβών» με ανοιχτό διακόπτη ή κινητήρα.</div>
+    <div id="dtcList" style="margin-top: 8px;"></div>
   </div>
 <!-- === KOMMATI 8 TELOS === -->
 
@@ -932,7 +945,86 @@
         box.innerHTML = udsScanRows.map(function(item) {
           return "<div class='pid-row" + (item.live ? " pid-live" : "") + "'><span>" + item.lbl + "</span><span>" + item.val + "</span></div>";
         }).join("");
+      /* === KOMMATI 12 ARXH === */
+      var announcedOver80 = false;
+      var voiceInterval = null;
+      var over84Since = null;
+      var speedHistory = [];
+      var lastValidKmh = null;
+      var lastValidTs = 0;
+      var obdConnected = false;
+      var isSpeedFullscreen = false;
+
+      function startVoiceAlert() {
+        if (voiceInterval) return;
+        if (state.soundEnabled) speak("Υπέρβαση ορίου ταχύτητας", true);
+        voiceInterval = setInterval(function() {
+          if (state.soundEnabled) speak("Υπέρβαση ορίου ταχύτητας", true);
+        }, 3500);
       }
+
+      function stopVoiceAlert() {
+        if (voiceInterval) {
+          clearInterval(voiceInterval);
+          voiceInterval = null;
+        }
+      }
+
+      function updateSpeedUI(rawKmh, bypassDelay, isTachoSource) {
+        var kmh = isTachoSource
+          ? Math.max(0, Math.round(rawKmh))
+          : (rawKmh > 0 ? Math.max(0, Math.round(rawKmh) + state.gpsOffset) : 0);
+
+        var el = document.getElementById("speedVal");
+        var card = document.getElementById("speedCard");
+        el.textContent = kmh;
+        card.classList.remove("warn-orange", "warn-red");
+
+        if (isSpeedFullscreen) {
+          card.classList.add("fullscreen-speed");
+          card.classList.toggle("three-digits", kmh >= 100);
+        } else {
+          card.classList.remove("fullscreen-speed", "three-digits");
+        }
+
+        if (kmh <= 80) {
+          el.style.color = "";
+          card.style.borderColor = "";
+          announcedOver80 = false;
+          over84Since = null;
+          stopVoiceAlert();
+        } else if (kmh >= 81 && kmh <= 84) {
+          el.style.color = "#f97316";
+          card.classList.add("warn-orange");
+          over84Since = null;
+          stopVoiceAlert();
+          if (kmh >= 82 && !announcedOver80) {
+            announcedOver80 = true;
+            if (state.soundEnabled) speak("Ταχύτητα " + kmh + " χιλιόμετρα", true);
+          }
+        } else {
+          el.style.color = "#ef4444";
+          card.classList.add("warn-red");
+          announcedOver80 = true;
+          var now = Date.now();
+          if (bypassDelay) {
+            startVoiceAlert();
+          } else {
+            if (!over84Since) over84Since = now;
+            if (now - over84Since >= 2500) startVoiceAlert();
+          }
+        }
+      }
+
+      var dafCoolantTemp = null;
+      var dafBatteryVolt = null;
+      var dafBoostBar = null;
+      var dafLoadPct = null;
+      var dafAmbientTemp = null;
+      var warnedTemp98 = false;
+      var warnedTemp102 = false;
+      var warnedIce = false;
+      var warnedLowBat = false;
 
       function updateDafStripUI() {
         var rpmEl = document.getElementById("dafRpm");
@@ -945,13 +1037,22 @@
 
         if (rpmEl) rpmEl.textContent = liveObdRpm !== null ? ("🔄 " + liveObdRpm + " RPM") : "🔄 --- RPM";
         if (loadEl) loadEl.textContent = dafLoadPct !== null ? ("⚙️ " + dafLoadPct + "%") : "⚙️ --%";
+
         if (ambEl) {
           ambEl.className = "daf-item";
           if (dafAmbientTemp === null) {
             ambEl.textContent = "🌤️ --°C";
           } else {
             ambEl.textContent = (dafAmbientTemp <= 3 ? "❄️ " : "🌤️ ") + dafAmbientTemp + "°C";
-            if (dafAmbientTemp <= 2) ambEl.classList.add("daf-warn");
+            if (dafAmbientTemp <= 2) {
+              ambEl.classList.add("daf-warn");
+              if (!warnedIce) {
+                warnedIce = true;
+                if (state.soundEnabled) speak("Προσοχή, χαμηλή εξωτερική θερμοκρασία, " + dafAmbientTemp + " βαθμοί, πιθανός παγετός", true);
+              }
+            } else if (dafAmbientTemp >= 4) {
+              warnedIce = false;
+            }
           }
         }
 
@@ -984,12 +1085,21 @@
           voltEl.textContent = "🔋 --.-V";
         } else {
           voltEl.textContent = "🔋 " + dafBatteryVolt.toFixed(1) + "V";
-          if (dafBatteryVolt < 24.8) voltEl.classList.add("daf-warn");
+          if (liveObdRpm !== null && liveObdRpm > 400 && dafBatteryVolt < 25.5) {
+            voltEl.classList.add("daf-crit");
+            if (!warnedLowBat) {
+              warnedLowBat = true;
+              if (state.soundEnabled) speak("Προσοχή, χαμηλή τάση φόρτισης μπαταρίας, " + dafBatteryVolt.toFixed(1) + " βολτ", true);
+            }
+          } else if (dafBatteryVolt < 24.8) {
+            voltEl.classList.add("daf-warn");
+          } else if (dafBatteryVolt >= 26.2) {
+            warnedLowBat = false;
+          }
         }
 
         boostEl.className = "daf-item";
         boostEl.textContent = dafBoostBar !== null ? ("💨 " + dafBoostBar.toFixed(1) + "b") : "💨 --.-b";
-        updatePidSidebarUI();
       }
       /* === KOMMATI 12 TELOS === */
 
@@ -1222,6 +1332,246 @@
 
       async function configureIso15765() {
         await writeObdAny("\r");
+
+      /* === KOMMATI 13A-2A ARXH === */
+      var isDtcBusy = false;
+      var dtcRawCapture = "";
+
+      var DTC_DICTIONARY = {
+        "P0087": { t: "Χαμηλή πίεση καυσίμου στη μπεκιέρα (Common Rail)", c: "Βουλωμένο φίλτρο πετρελαίου, αέρας στο κύκλωμα, βαλβίδα ρύθμισης πίεσης (IMV) ή αντλία υψηλής." },
+        "P0088": { t: "Υψηλή πίεση καυσίμου στη μπεκιέρα (Common Rail)", c: "Κολλημένη βαλβίδα ρύθμισης πίεσης (PCV/IMV) ή βλάβη αισθητήρα πίεσης μπεκιέρας." },
+        "P0100": { t: "Βλάβη κυκλώματος αισθητήρα ροής αέρα (MAF)", c: "Βρώμικος αισθητήρας MAF, κομμένο καλώδιο ή χαλαρή φίσα στο φιλτροκούτι." },
+        "P0105": { t: "Βλάβη αισθητήρα πίεσης εισαγωγής (MAP / Boost)", c: "Βουλωμένος αισθητήρας MAP από κάπνα/λάδι ή διαρροή στην πολλαπλή εισαγωγής." },
+        "P0110": { t: "Βλάβη αισθητήρα θερμοκρασίας αέρα εισαγωγής (IAT)", c: "Χαλαρή φίσα ή ελαττωματικός αισθητήρας θερμοκρασίας μετά το intercooler." },
+        "P0115": { t: "Βλάβη αισθητήρα θερμοκρασίας ψυκτικού (ECT)", c: "Ελαττωματικός αισθητήρας θερμοκρασίας νερού, χαμηλή στάθμη ψυκτικού ή φθαρμένη καλωδίωση." },
+        "P0120": { t: "Βλάβη αισθητήρα θέσης πεντάλ γκαζιού", c: "Φθορά στο ποτενσιόμετρο του πεντάλ γκαζιού ή υγρασία στη φίσα." },
+        "P0190": { t: "Βλάβη αισθητήρα πίεσης μπεκιέρας (FRP)", c: "Κακή επαφή στη φίσα της μπεκιέρας ή ελαττωματικός αισθητήρας πίεσης." },
+        "P0201": { t: "Βλάβη κυκλώματος μπεκ Κυλίνδρου 1", c: "Κακή επαφή στη φίσα του μπεκ, φθαρμένη πλεξούδα ή ελαττωματικό μπεκ 1." },
+        "P0202": { t: "Βλάβη κυκλώματος μπεκ Κυλίνδρου 2", c: "Κακή επαφή στη φίσα του μπεκ, φθαρμένη πλεξούδα ή ελαττωματικό μπεκ 2." },
+        "P0203": { t: "Βλάβη κυκλώματος μπεκ Κυλίνδρου 3", c: "Κακή επαφή στη φίσα του μπεκ, φθαρμένη πλεξούδα ή ελαττωματικό μπεκ 3." },
+        "P0204": { t: "Βλάβη κυκλώματος μπεκ Κυλίνδρου 4", c: "Κακή επαφή στη φίσα του μπεκ, φθαρμένη πλεξούδα ή ελαττωματικό μπεκ 4." },
+        "P0205": { t: "Βλάβη κυκλώματος μπεκ Κυλίνδρου 5", c: "Κακή επαφή στη φίσα του μπεκ, φθαρμένη πλεξούδα ή ελαττωματικό μπεκ 5." },
+        "P0206": { t: "Βλάβη κυκλώματος μπεκ Κυλίνδρου 6", c: "Κακή επαφή στη φίσα του μπεκ, φθαρμένη πλεξούδα ή ελαττωματικό μπεκ 6." },
+        "P0217": { t: "Υπερθέρμανση κινητήρα", c: "Κολλημένος θερμοστάτης, βουλωμένο ψυγείο, χαμηλό ψυκτικό ή βλάβη υδρανείας ανεμιστήρα." },
+        "P0234": { t: "Υπερπίεση υπερσυμπιεστή (Turbo Overboost)", c: "Κολλημένα πτερύγια VGT / βαλβίδα wastegate του Turbo ή βουλωμένος αισθητήρας MAP." },
+        "P0299": { t: "Χαμηλή πίεση υπερπλήρωσης (Turbo Underboost)", c: "Σκισμένο κολάρο intercooler, διαρροή αέρα εισαγωγής ή φθαρμένο Turbo / ενεργοποιητής." },
+        "P0335": { t: "Βλάβη αισθητήρα στροφάλου (CKP)", c: "Ελαττωματικός αισθητήρας στροφάλου, ρινίσματα ή φθαρμένο καλώδιο στο βολάν." },
+        "P0340": { t: "Βλάβη αισθητήρα εκκεντροφόρου (CMP)", c: "Ελαττωματικός αισθητήρας εκκεντροφόρου ή κακή επαφή στη φίσα." },
+        "P0401": { t: "Ανεπαρκής ροή ανακύκλωσης καυσαερίων (EGR)", c: "Βουλωμένη βαλβίδα EGR ή ψυγείο EGR από κάπνα/αιθάλη." },
+        "P0402": { t: "Υπερβολική ροή ανακύκλωσης καυσαερίων (EGR)", c: "Βαλβίδα EGR που έμεινε κολλημένη ανοιχτή." },
+        "P0562": { t: "Χαμηλή τάση συστήματος (Μπαταρίες / Δυναμό)", c: "Αδύναμες μπαταρίες, κομμένος/χαλαρός ιμάντας δυναμό ή βλάβη αυτόματου δυναμό." },
+        "P0563": { t: "Υψηλή τάση συστήματος (Υπερφόρτιση)", c: "Βλάβη ρυθμιστή τάσης (αυτόματου) του δυναμό." },
+        "P0600": { t: "Σφάλμα επικοινωνίας σειριακής σύνδεσης (CAN)", c: "Στιγμιαία πτώση τάσης ή κακή επαφή σε φύσα CAN bus." },
+        "P203F": { t: "Χαμηλή στάθμη υγρού AdBlue / DEF", c: "Άδειο ρεζερβουάρ AdBlue ή κολλημένο φλοτέρ στάθμης." },
+        "P204F": { t: "Μειωμένη απόδοση συστήματος AdBlue / SCR", c: "Κρυσταλλοποίηση AdBlue στο μπεκ δοσομέτρησης, κακή ποιότητα ουρίας ή αισθητήρας NOx." },
+        "P207F": { t: "Κακή ποιότητα / απόδοση υγρού AdBlue", c: "Νοθευμένο ή ληγμένο AdBlue ή βλάβη αισθητήρα NOx." },
+        "P20EE": { t: "Χαμηλή απόδοση καταλύτη SCR (NOx)", c: "Βουλωμένο μπεκ AdBlue, αισθητήρας NOx εξόδου ή χαμηλή θερμοκρασία καυσαερίων." },
+        "P2200": { t: "Βλάβη αισθητήρα οξειδίων αζώτου (NOx)", c: "Ελαττωματικός αισθητήρας NOx στην εξάτμιση ή υγρασία στη μονάδα του." },
+        "P2463": { t: "Βουλωμένο φίλτρο σωματιδίων (DPF)", c: "Συσσώρευση αιθάλης στο DPF — απαιτείται αναγέννηση ή έλεγχος διαφορικής πίεσης." }
+      };
+      /* === KOMMATI 13A-2A TELOS === */
+
+      /* === KOMMATI 13A-2B ARXH === */
+      function describeDtcCode(code) {
+        if (DTC_DICTIONARY[code]) {
+          return DTC_DICTIONARY[code];
+        }
+        var prefix = code.substring(0, 2);
+        if (prefix === "P0" || prefix === "P2") {
+          var grp = code.charAt(2);
+          if (grp === "1" || grp === "2") return { t: "Βλάβη κυκλώματος αέρα / καυσίμου κινητήρα", c: "Ελέγξτε αισθητήρες εισαγωγής, κολάρα turbo, φίλτρα πετρελαίου και φίσες μπεκιέρας." };
+          if (grp === "3") return { t: "Βλάβη ανάφλεξης / χρονισμού κινητήρα", c: "Ελέγξτε αισθητήρες στροφάλου/εκκεντροφόρου και πλεξούδα κινητήρα." };
+          if (grp === "4") return { t: "Βλάβη συστήματος εκπομπών (EGR / DPF / SCR)", c: "Ελέγξτε βαλβίδα EGR, σύστημα AdBlue, αισθητήρες NOx ή φίλτρο DPF." };
+          if (grp === "5") return { t: "Βλάβη ρελαντί, ταχύτητας ή τάσης τροφοδοσίας", c: "Ελέγξτε τάση μπαταριών/δυναμό, αισθητήρα ταχύτητας ή διακόπτες πεντάλ." };
+          if (grp === "6") return { t: "Σφάλμα εγκεφάλου κινητήρα / εσωτερικού κυκλώματος", c: "Ελέγξτε τροφοδοσία εγκεφάλου, γειώσεις και ασφάλειες." };
+        } else if (prefix === "P1") {
+          return { t: "Εργοστασιακός κωδικός κατασκευαστή (DAF / PACCAR)", c: "Ειδικός κωδικός PACCAR — ελέγξτε στον πίνακα οργάνων του DAF το αντίστοιχο μήνυμα." };
+        } else if (prefix === "U0" || prefix === "U1") {
+          return { t: "Σφάλμα επικοινωνίας δικτύου CAN Bus", c: "Στιγμιαία διακοπή επικοινωνίας μεταξύ εγκεφάλων (EMS / VIC / EBS) ή χαμηλή τάση." };
+        }
+        return { t: "Καταγεγραμμένος κωδικός βλάβης OBD", c: "Ελέγξτε τις καλωδιώσεις και τις φίσες του αντίστοιχου συστήματος." };
+      }
+
+      function decodeDtcResponse(rawText) {
+        var found = [];
+        var lines = rawText.split(/[\r\n]+/);
+        var chars = ["0","1","2","3","4","5","6","7","8","9","A","B","C","D","E","F"];
+        var types = ["P", "C", "B", "U"];
+
+        for (var i = 0; i < lines.length; i++) {
+          var clean = lines[i].replace(/[^0-9A-Fa-f]/g, "").toUpperCase();
+          var pos = clean.indexOf("43");
+          if (pos === -1) pos = clean.indexOf("47");
+          if (pos !== -1) {
+            var payload = clean.substring(pos + 2);
+            for (var k = 0; k + 3 < payload.length; k += 4) {
+              var word = payload.substring(k, k + 4);
+              if (word === "0000") continue;
+              var firstNib = parseInt(word.charAt(0), 16);
+              if (isNaN(firstNib)) continue;
+              var letter = types[(firstNib >> 2) & 3];
+              var second = chars[firstNib & 3];
+              var code = letter + second + word.substring(1, 4);
+              if (found.indexOf(code) === -1) found.push(code);
+            }
+          }
+        }
+        return found;
+      }
+
+      async function readEngineDtcs() {
+        var msgEl = document.getElementById("dtcStatusMsg");
+        var listEl = document.getElementById("dtcList");
+        if (!obdConnected) {
+          msgEl.textContent = "⚠️ Συνδέστε πρώτα το OBD (✅ TAXO) για έλεγχο βλαβών.";
+          return;
+        }
+        if (isDtcBusy) return;
+        isDtcBusy = true;
+        msgEl.textContent = "⏳ Ανάγνωση εγκεφάλου κινητήρα...";
+        listEl.innerHTML = "";
+
+        dtcRawCapture = "";
+        await writeObdAny("03\r");
+        await sleep(800);
+        await writeObdAny("07\r");
+        await sleep(800);
+
+        var codes = decodeDtcResponse(dtcRawCapture);
+        isDtcBusy = false;
+
+        if (codes.length === 0) {
+          msgEl.innerHTML = "<span style='color:#4ade80;font-weight:800;'>✅ Καμία ενεργή βλάβη στον εγκέφαλο κινητήρα!</span>";
+          speak("Καμία ενεργή βλάβη", false);
+        } else {
+          msgEl.innerHTML = "<span style='color:#f87171;font-weight:800;'>⚠️ Βρέθηκαν " + codes.length + " βλάβες:</span>";
+          listEl.innerHTML = codes.map(function(c) {
+            var info = describeDtcCode(c);
+            return "<div class='dtc-card'><div class='dtc-code'>⚠️ " + c + "</div>" +
+              "<div class='dtc-title'>" + info.t + "</div>" +
+              "<div class='dtc-cause'><strong>Πιθανή αιτία:</strong> " + info.c + "</div></div>";
+          }).join("");
+          speak("Εντοπίστηκαν " + codes.length + " βλάβες κινητήρα", true);
+        }
+      }
+
+      async function clearEngineDtcs() {
+        var msgEl = document.getElementById("dtcStatusMsg");
+        var listEl = document.getElementById("dtcList");
+        if (!obdConnected) {
+          msgEl.textContent = "⚠️ Συνδέστε πρώτα το OBD (✅ TAXO) για σβήσιμο βλαβών.";
+          return;
+        }
+        if (!confirm("Σβήσιμο βλαβών κινητήρα (Check Engine); Βεβαιωθείτε ότι ο κινητήρας είναι σβηστός με ανοιχτό διακόπτη (ή στο ρελαντί).")) return;
+        if (isDtcBusy) return;
+        isDtcBusy = true;
+        msgEl.textContent = "⏳ Αποστολή εντολής σβησίματος...";
+
+        dtcRawCapture = "";
+        await writeObdAny("04\r");
+        await sleep(1000);
+        isDtcBusy = false;
+
+        listEl.innerHTML = "";
+        msgEl.innerHTML = "<span style='color:#4ade80;font-weight:800;'>✅ Εντολή σβησίματος ολοκληρώθηκε! Πατήστε «Έλεγχος Βλαβών» για επιβεβαίωση.</span>";
+        speak("Οι βλάβες διαγράφηκαν", false);
+      }
+      /* === KOMMATI 13A-2B TELOS === */
+
+     /* === KOMMATI 13A-2C ARXH === */
+      function processObdChunk(chunkStr) {
+        if (isDtcBusy) {
+          dtcRawCapture += chunkStr;
+          return;
+        }
+
+        obdRxBuffer += chunkStr;
+
+        if (obdRxBuffer.indexOf(">") !== -1) {
+          obdBusy = false;
+          var blocks = obdRxBuffer.split(">");
+          obdRxBuffer = blocks.pop() || "";
+
+          for (var i = 0; i < blocks.length; i++) {
+            var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
+
+            var idxSpeed = clean.indexOf("410D");
+            if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
+              var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
+              if (!isNaN(kmhVal) && kmhVal < 250) {
+                liveObdSpeed = kmhVal;
+                updateSpeedUI(kmhVal, false, true);
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxRpm = clean.indexOf("410C");
+            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
+              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
+              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
+              if (!isNaN(rA) && !isNaN(rB)) {
+                liveObdRpm = Math.round(((rA * 256) + rB) / 4);
+                updateDafStripUI();
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxTemp = clean.indexOf("4105");
+            if (idxTemp !== -1 && clean.length >= idxTemp + 6) {
+              var tmpRaw = parseInt(clean.substring(idxTemp + 4, idxTemp + 6), 16);
+              if (!isNaN(tmpRaw) && tmpRaw < 250) {
+                dafCoolantTemp = tmpRaw - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxVolt = clean.indexOf("4142");
+            if (idxVolt !== -1 && clean.length >= idxVolt + 8) {
+              var vA = parseInt(clean.substring(idxVolt + 4, idxVolt + 6), 16);
+              var vB = parseInt(clean.substring(idxVolt + 6, idxVolt + 8), 16);
+              if (!isNaN(vA) && !isNaN(vB)) {
+                dafBatteryVolt = ((vA * 256) + vB) / 1000;
+                updateDafStripUI();
+              }
+            }
+
+            var idxMap = clean.indexOf("410B");
+            if (idxMap !== -1 && clean.length >= idxMap + 6) {
+              var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
+              if (!isNaN(mapRaw) && mapRaw < 255) {
+                dafBoostBar = Math.max(0, (mapRaw - 100) / 100);
+                updateDafStripUI();
+              }
+            }
+
+            var idxLoad = clean.indexOf("4104");
+            if (idxLoad !== -1 && clean.length >= idxLoad + 6) {
+              var lA = parseInt(clean.substring(idxLoad + 4, idxLoad + 6), 16);
+              if (!isNaN(lA)) {
+                dafLoadPct = Math.round(lA * 100 / 255);
+                updateDafStripUI();
+              }
+            }
+
+            var idxAmb = clean.indexOf("4146");
+            if (idxAmb !== -1 && clean.length >= idxAmb + 6) {
+              var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
+              if (!isNaN(aA) && aA < 250) {
+                dafAmbientTemp = aA - 40;
+                updateDafStripUI();
+              }
+            }
+          }
+        }
+      }
+
+      function handleObdNotify(event) {
+        var dec = new TextDecoder();
+        processObdChunk(dec.decode(event.target.value));
+      }
+
+      async function configureIso15765() {
+        await writeObdAny("\r");
         await sleep(150);
         await sendObdCmd("ATZ");
         await sleep(600);
@@ -1246,7 +1596,7 @@
         obdPollStep = 0;
         obdScanIdx = 0;
         obdPollTimer = setInterval(function() {
-          if (!obdConnected || obdBusy || isDeepScanning) return;
+          if (!obdConnected || obdBusy || isDtcBusy) return;
           var pidCmd = "010D\r";
           if (obdPollStep === 1 || obdPollStep === 4) {
             pidCmd = "010C\r";
@@ -1271,8 +1621,7 @@
       function onObdDisconnected(silent) {
         obdConnected = false;
         obdBusy = false;
-        isDeepScanning = false;
-        udsScanRows = null;
+        isDtcBusy = false;
         obdWriteChar = null;
         liveObdSpeed = null;
         liveObdRpm = null;
@@ -1285,7 +1634,7 @@
         document.getElementById("gpsStatus").textContent = state.useObdMode ? "Αναμονή Γέφυρας..." : "GPS Ενεργό";
         if (!silent) speak("Αποσύνδεση ταχογράφου", false);
       }
-      /* === KOMMATI 13A-2 TELOS === */
+      /* === KOMMATI 13A-2C TELOS === */
 
       /* === KOMMATI 13B ARXH === */
       function tryLocalBridge() {
@@ -1778,45 +2127,155 @@
         state.soundEnabled = !state.soundEnabled;
         if (!state.soundEnabled) stopVoiceAlert();
         saveState(); render();
+
+      /* === KOMMATI 15 ARXH === */
+      var saveCounter = 0;
+      setInterval(function() {
+        catchUpTime();
+
+        if (state.mode === "DRIVE") {
+          var remCont = (4.5 * 3600) - state.contDriveSec;
+          if (remCont <= 900 && remCont > 0 && !state.warnedCont15) {
+            state.warnedCont15 = true;
+            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για διάλειμμα", true);
+          }
+          var remDaily = (state.dailyLimitHours * 3600) - state.dailyDriveSec;
+          if (remDaily <= 900 && remDaily > 0 && !state.warnedDaily15) {
+            state.warnedDaily15 = true;
+            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για τέλος ημερήσιας οδήγησης", true);
+          }
+        }
+        if (state.shiftActive && state.shiftStartTs) {
+          var elapsedShift = Math.floor((Date.now() - state.shiftStartTs) / 1000);
+          var remShift = (state.shiftLimitHours * 3600) - elapsedShift;
+          if (remShift <= 900 && remShift > 0 && !state.warnedShift15) {
+            state.warnedShift15 = true;
+            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για λήξη βάρδιας", true);
+          }
+        }
+
+        saveCounter++;
+        if (saveCounter % 3 === 0 && state.useObdMode && !obdConnected) {
+          autoConnectBridge();
+        }
+        if (saveCounter >= 5) {
+          saveCounter = 0;
+          saveState();
+        }
+        render();
+      }, 1000);
+
+      document.addEventListener("visibilitychange", function() {
+        if (document.hidden) {
+          catchUpTime();
+          saveState();
+        } else if (state.useObdMode && !obdConnected) {
+          autoConnectBridge();
+        }
       });
 
-      var testTimers = [];
-      function clearTestTimers() {
-        while (testTimers.length > 0) clearTimeout(testTimers.pop());
-      }
-      document.getElementById("btnTestSiren").addEventListener("click", function() {
-        unlockAudioEngine();
-        clearTestTimers();
-        updateSpeedUI(0, true, true);
-        updateSpeedUI(78, true, true);
-        testTimers.push(setTimeout(function() {
-          updateSpeedUI(0, true, true);
-          testTimers.push(setTimeout(function() {
-            updateSpeedUI(83, true, true);
-            testTimers.push(setTimeout(function() {
-              updateSpeedUI(0, true, true);
-              testTimers.push(setTimeout(function() {
-                updateSpeedUI(88, true, true);
-                testTimers.push(setTimeout(function() {
-                  updateSpeedUI(0, true, true);
-                  testTimers.push(setTimeout(function() {
-                    dafCoolantTemp = 99;
-                    dafBatteryVolt = 28.4;
-                    dafBoostBar = 1.4;
-                    updateDafStripUI();
-                    testTimers.push(setTimeout(function() {
-                      dafCoolantTemp = null;
-                      dafBatteryVolt = null;
-                      dafBoostBar = null;
-                      warnedTemp98 = false;
-                      updateDafStripUI();
-                    }, 3000));
-                  }, 1000));
-                }, 2600));
-              }, 1000));
-            }, 2500));
-          }, 1000));
-        }, 3000));
+      window.addEventListener("pagehide", function() {
+        catchUpTime();
+        saveState();
+      });
+
+      document.body.addEventListener("pointerdown", unlockAudioEngine, { passive: true });
+
+      document.getElementById("speedVal").addEventListener("click", function() {
+        isSpeedFullscreen = !isSpeedFullscreen;
+        var currentVal = parseInt(this.textContent, 10) || 0;
+        var card = document.getElementById("speedCard");
+        if (isSpeedFullscreen) {
+          card.classList.add("fullscreen-speed");
+          card.classList.toggle("three-digits", currentVal >= 100);
+        } else {
+          card.classList.remove("fullscreen-speed", "three-digits");
+        }
+        render();
+      });
+
+      document.getElementById("btnAutoTacho").addEventListener("click", function() {
+        state.autoTacho = !state.autoTacho;
+        saveState();
+        render();
+        if (state.autoTacho) {
+          speak("Αυτόματος ταχογράφος ενεργός", false);
+          runAutoTachoLogic();
+        } else {
+          speak("Χειροκίνητος ταχογράφος", false);
+        }
+      });
+
+      document.getElementById("btnThemeToggle").addEventListener("click", function() {
+        var order = ["AUTO", "NIGHT", "DAY"];
+        var next = order[(order.indexOf(state.themeMode) + 1) % order.length];
+        state.themeMode = next;
+        saveState();
+        render();
+      });
+
+      document.getElementById("btnGpsOffset").addEventListener("click", function() {
+        if (state.useObdMode) {
+          state.useObdMode = false;
+          if (obdConnected) {
+            if (obdDevice) { try { obdDevice.gatt.disconnect(); } catch (e) {} }
+            onObdDisconnected(true);
+          }
+          saveState();
+          updateOffsetButtonUI();
+          document.getElementById("gpsStatus").textContent = "GPS Ενεργό";
+          speak("Επιλογή GPS", false);
+        } else {
+          var steps = [0, -1, -2, -3, -4, +1, +2];
+          var idx = steps.indexOf(state.gpsOffset);
+          if (idx === steps.length - 1) {
+            state.useObdMode = true;
+            saveState();
+            updateOffsetButtonUI();
+            document.getElementById("gpsStatus").textContent = "Αναμονή Γέφυρας...";
+            speak("Επιλογή ταχογράφου", false);
+            autoConnectBridge();
+          } else {
+            state.gpsOffset = steps[(idx + 1) % steps.length];
+            saveState();
+            updateOffsetButtonUI();
+            if (lastValidKmh !== null && lastValidKmh >= 2) {
+              updateSpeedUI(lastValidKmh, false, false);
+            }
+          }
+        }
+      });
+
+      document.getElementById("btnReadDtc").addEventListener("click", readEngineDtcs);
+      document.getElementById("btnClearDtc").addEventListener("click", clearEngineDtcs);
+      document.getElementById("btnObdConnect").addEventListener("click", toggleObdConnection);
+      document.getElementById("btnDrive").addEventListener("click", function() { setMode("DRIVE", 0); });
+      document.getElementById("btnEnd").addEventListener("click", endShift);
+      document.getElementById("btnMagnet").addEventListener("click", toggleMagnetMode);
+      document.getElementById("btnB15").addEventListener("click", function() { setMode("BREAK", 15); });
+      document.getElementById("btnB30").addEventListener("click", function() { setMode("BREAK", 30); });
+      document.getElementById("btnB45").addEventListener("click", function() { setMode("BREAK", 45); });
+
+      document.getElementById("btnToggle10").addEventListener("click", function() {
+        if (state.dailyLimitHours === 9) {
+          if (state.rem10Hours <= 0) { alert("Έχουν εξαντληθεί τα 2 δεκάωρα αυτής της εβδομάδας."); return; }
+          state.dailyLimitHours = 10;
+        } else { state.dailyLimitHours = 9; }
+        saveState(); render();
+      });
+
+      document.getElementById("btnToggle15").addEventListener("click", function() {
+        if (state.shiftLimitHours === 13) {
+          if (state.rem15Shifts <= 0) { alert("Έχουν εξαντληθεί τα 3 δεκαπεντάωρα. Επιτρέπεται μόνο 13ωρο."); return; }
+          state.shiftLimitHours = 15;
+        } else { state.shiftLimitHours = 13; }
+        saveState(); render();
+      });
+
+      document.getElementById("btnSirenToggle").addEventListener("click", function() {
+        state.soundEnabled = !state.soundEnabled;
+        if (!state.soundEnabled) stopVoiceAlert();
+        saveState(); render();
       });
 
       document.getElementById("btnResetWeek").addEventListener("click", function() {
