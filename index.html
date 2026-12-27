@@ -165,6 +165,7 @@
     .gps-status { font-size: 10px; color: #94a3b8; }
     /* === PART 03 TELOS === */
 
+
     /* === PART 04 ARXH === */
     .speed-card.fullscreen-speed {
       position: fixed;
@@ -209,8 +210,76 @@
       0%, 100% { border-color: #ef4444; background: #450a0a; }
       50% { border-color: #fca5a5; background: #131b2e; }
     }
+    @keyframes purpleBlink {
+      0%, 100% { border-color: #a855f7; background: #2e1065; }
+      50% { border-color: #e9d5ff; background: #0b0f19; }
+    }
     .warn-orange { animation: orangeBlink 0.65s infinite; }
     .warn-red { animation: redBlink 0.45s infinite; }
+
+    .out-overlay {
+      display: none;
+      position: fixed;
+      top: 6px;
+      left: 6px;
+      width: calc(100vw - 12px);
+      height: calc(100dvh - 12px);
+      z-index: 10000;
+      border-radius: 28px;
+      border: 7px solid #a855f7;
+      padding: 24px 18px 20px 18px;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      animation: purpleBlink 0.8s infinite;
+    }
+    .out-overlay.active { display: flex; }
+    .out-top-tag {
+      font-size: 15px;
+      font-weight: 800;
+      color: #e9d5ff;
+      background: rgba(88, 28, 135, 0.65);
+      border: 1px solid #a855f7;
+      padding: 6px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+    .out-big-title {
+      font-size: min(24vw, 96px);
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(168, 85, 247, 0.9);
+      letter-spacing: 2px;
+    }
+    .out-timer {
+      font-size: 32px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #d8b4fe;
+      margin-top: 8px;
+    }
+    .out-warn-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: #fde68a;
+    }
+    .out-exit-btn {
+      background: #1e293b;
+      border: 1px solid #64748b;
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     /* === PART 04 TELOS === */
 
     /* === PART 05 ARXH === */
@@ -296,8 +365,21 @@
   </style>
 </head>
 
+
 <!-- === PART 07 ARXH === -->
 <body>
+
+  <div class="out-overlay" id="outOverlay">
+    <div class="out-top-tag">🔨 OUT • ΕΝΤΟΣ ΕΡΓΟΣΤΑΣΙΟΥ</div>
+    <div>
+      <div class="out-big-title">OUT ON</div>
+      <div class="out-timer" id="outSessionTimer">00:00:00</div>
+    </div>
+    <div class="out-warn-box">
+      ⚠️ ΜΗΝ ΞΕΧΑΣΕΙΣ ΤΗΝ ΑΠΕΝΕΡΓΟΠΟΙΗΣΗ ΤΟΥ OUT ΑΜΕΣΩΣ ΠΡΙΝ ΤΗΝ ΑΠΟΧΩΡΗΣΗ ΑΠΟ ΤΟΝ ΧΩΡΟ ΤΟΥ ΕΡΓΟΣΤΑΣΙΟΥ
+    </div>
+    <button class="out-exit-btn" id="btnDisableOut">✖ ΑΠΕΝΕΡΓΟΠΟΙΗΣΗ OUT</button>
+  </div>
 
   <div class="header">
     <div class="brand"><span class="brand-green">Mobile</span> <span class="brand-red">TAXO</span></div>
@@ -322,7 +404,7 @@
   <div class="btn-grid">
     <button class="btn btn-drive" id="btnDrive">🚛 ΟΔΗΓΗΣΗ</button>
     <button class="btn btn-end" id="btnEnd">🏁 ΤΕΛΟΣ ΒΑΡΔ.</button>
-    <button class="btn btn-magnet" id="btnMagnet">🧲 ΑΛΛΗ ΕΡΓΑΣΙΑ</button>
+    <button class="btn btn-magnet" id="btnMagnet">🔨 ΑΛΛΗ ΕΡΓΑΣΙΑ</button>
     <button class="btn btn-break" id="btnB15">☕ ΔΙΑΛ. 15'</button>
     <button class="btn btn-break" id="btnB30">🥪 ΔΙΑΛ. 30'</button>
     <button class="btn btn-break" id="btnB45">🍽️ ΔΙΑΛ. 45'</button>
@@ -654,9 +736,11 @@
       }
     /* === PART 10 TELOS === */
 
+
     /* === PART 11 ARXH === */
       var liveObdSpeed = null;
       var liveObdRpm = null;
+      var warnedOutSpeed = false;
 
       function catchUpTime() {
         var now = Date.now();
@@ -700,6 +784,16 @@
         if (!state.autoTacho || !obdConnected) return;
         if (liveObdSpeed === null || liveObdRpm === null) return;
 
+        if (state.manualOutActive) {
+          if (liveObdSpeed >= 35 && !warnedOutSpeed) {
+            warnedOutSpeed = true;
+            if (state.soundEnabled) speak("Προσοχή! Έχετε ενεργό το OUT. Απενεργοποιήστε το αν βγήκατε στον δρόμο.", true);
+          } else if (liveObdSpeed < 20) {
+            warnedOutSpeed = false;
+          }
+          return;
+        }
+
         if (liveObdSpeed >= 2) {
           if (state.mode !== "DRIVE") {
             startShiftIfNeeded();
@@ -741,6 +835,7 @@
       }
     /* === PART 11 TELOS === */
 
+    
     /* === PART 12 ARXH === */
       function startShiftIfNeeded() {
         if (!state.shiftActive) {
@@ -762,25 +857,36 @@
         }
       }
 
-      function toggleMagnetMode() {
+      function activateManualOutMode() {
         catchUpTime();
         startShiftIfNeeded();
-        if (state.mode === "MAGNET") {
-          state.mode = "DRIVE";
-          state.breakCountdownSec = 0;
-          speak("Μαγνήτης ξεκούμπωσε", false);
+        state.manualOutActive = true;
+        state.mode = "MAGNET";
+        state.breakCountdownSec = 0;
+        state.magnetSessionSec = 0;
+        warnedOutSpeed = false;
+        speak("Λειτουργία OUT ενεργή. Μην ξεχάσετε την απενεργοποίηση πριν βγείτε στον δρόμο.", false);
+        saveState(); render();
+      }
+
+      function disableManualOutMode() {
+        if (!confirm("Απενεργοποίηση OUT και επιστροφή σε κανονική λειτουργία;")) return;
+        catchUpTime();
+        state.manualOutActive = false;
+        warnedOutSpeed = false;
+        if (state.autoTacho && obdConnected) {
+          runAutoTachoLogic();
         } else {
-          state.mode = "MAGNET";
-          state.breakCountdownSec = 0;
-          state.magnetSessionSec = 0;
-          speak("Μαγνήτης κούμπωσε", false);
+          state.mode = "DRIVE";
         }
+        speak("Το OUT απενεργοποιήθηκε", false);
         saveState(); render();
       }
 
       function setMode(newMode, breakMin) {
         catchUpTime();
         startShiftIfNeeded();
+        state.manualOutActive = false;
         state.mode = newMode;
         if (newMode === "BREAK") {
           state.breakTargetMin = breakMin;
@@ -812,6 +918,7 @@
         if (state.history.length > 30) state.history.pop();
 
         state.mode = "REST"; state.shiftActive = false; state.shiftStartTs = null;
+        state.manualOutActive = false;
         state.contDriveSec = 0; state.dailyDriveSec = 0;
         state.todayBreakSec = 0; state.todayMagnetSec = 0; state.magnetSessionSec = 0; state.autoBedBreakSec = 0;
         state.breakCountdownSec = 0; state.breakTargetMin = 0;
@@ -1579,7 +1686,15 @@
         }
     /* === PART 19B TELOS === */
 
+    
     /* === PART 19C ARXH === */
+        var outOv = document.getElementById("outOverlay");
+        if (outOv) {
+          outOv.classList.toggle("active", !!state.manualOutActive);
+          var outTm = document.getElementById("outSessionTimer");
+          if (outTm) outTm.textContent = fmtHMS(state.magnetSessionSec || 0);
+        }
+
         var banner = document.getElementById("statusBanner");
         var stTitle = document.getElementById("statusTitle");
         var stSub = document.getElementById("statusSub");
@@ -1688,6 +1803,7 @@
       }
     /* === PART 19C TELOS === */
 
+    
     /* === PART 20 ARXH === */
       var saveCounter = 0;
       setInterval(function() {
@@ -1811,7 +1927,8 @@
       document.getElementById("btnObdConnect").addEventListener("click", toggleObdConnection);
       document.getElementById("btnDrive").addEventListener("click", function() { setMode("DRIVE", 0); });
       document.getElementById("btnEnd").addEventListener("click", endShift);
-      document.getElementById("btnMagnet").addEventListener("click", toggleMagnetMode);
+      document.getElementById("btnMagnet").addEventListener("click", activateManualOutMode);
+      document.getElementById("btnDisableOut").addEventListener("click", disableManualOutMode);
       document.getElementById("btnB15").addEventListener("click", function() { setMode("BREAK", 15); });
       document.getElementById("btnB30").addEventListener("click", function() { setMode("BREAK", 30); });
       document.getElementById("btnB45").addEventListener("click", function() { setMode("BREAK", 45); });
