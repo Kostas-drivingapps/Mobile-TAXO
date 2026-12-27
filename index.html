@@ -1238,6 +1238,211 @@
         speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
 
         obdPollStep = 0;
+      /* === KOMMATI 13A-2 ARXH === */
+      var isDeepScanning = false;
+      var deepScanCapture = "";
+
+      function processObdChunk(chunkStr) {
+        if (isDeepScanning) {
+          deepScanCapture += chunkStr;
+          return;
+        }
+
+        obdRxBuffer += chunkStr;
+
+        if (obdRxBuffer.indexOf(">") !== -1) {
+          obdBusy = false;
+          var blocks = obdRxBuffer.split(">");
+          obdRxBuffer = blocks.pop() || "";
+
+          for (var i = 0; i < blocks.length; i++) {
+            var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
+
+            var idxSpeed = clean.indexOf("410D");
+            if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
+              var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
+              if (!isNaN(kmhVal) && kmhVal < 250) {
+                liveObdSpeed = kmhVal;
+                updateSpeedUI(kmhVal, false, true);
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxRpm = clean.indexOf("410C");
+            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
+              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
+              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
+              if (!isNaN(rA) && !isNaN(rB)) {
+                var rpmVal = Math.round(((rA * 256) + rB) / 4);
+                liveObdRpm = rpmVal;
+                setScanPidVal("010C", rpmVal);
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxTemp = clean.indexOf("4105");
+            if (idxTemp !== -1 && clean.length >= idxTemp + 6) {
+              var tmpRaw = parseInt(clean.substring(idxTemp + 4, idxTemp + 6), 16);
+              if (!isNaN(tmpRaw) && tmpRaw < 250) {
+                dafCoolantTemp = tmpRaw - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxVolt = clean.indexOf("4142");
+            if (idxVolt !== -1 && clean.length >= idxVolt + 8) {
+              var vA = parseInt(clean.substring(idxVolt + 4, idxVolt + 6), 16);
+              var vB = parseInt(clean.substring(idxVolt + 6, idxVolt + 8), 16);
+              if (!isNaN(vA) && !isNaN(vB)) {
+                dafBatteryVolt = ((vA * 256) + vB) / 1000;
+                updateDafStripUI();
+              }
+            }
+
+            var idxMap = clean.indexOf("410B");
+            if (idxMap !== -1 && clean.length >= idxMap + 6) {
+              var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
+              if (!isNaN(mapRaw) && mapRaw < 255) {
+                dafBoostBar = Math.max(0, (mapRaw - 100) / 100);
+                updateDafStripUI();
+              }
+            }
+
+            var idxLoad = clean.indexOf("4104");
+            if (idxLoad !== -1 && clean.length >= idxLoad + 6) {
+              var lA = parseInt(clean.substring(idxLoad + 4, idxLoad + 6), 16);
+              if (!isNaN(lA)) setScanPidVal("0104", Math.round(lA * 100 / 255) + "%");
+            }
+
+            var idxIat = clean.indexOf("410F");
+            if (idxIat !== -1 && clean.length >= idxIat + 6) {
+              var iA = parseInt(clean.substring(idxIat + 4, idxIat + 6), 16);
+              if (!isNaN(iA) && iA < 250) setScanPidVal("010F", (iA - 40) + "°");
+            }
+
+            var idxBaro = clean.indexOf("4133");
+            if (idxBaro !== -1 && clean.length >= idxBaro + 6) {
+              var bA = parseInt(clean.substring(idxBaro + 4, idxBaro + 6), 16);
+              if (!isNaN(bA) && bA < 255) setScanPidVal("0133", bA + "k");
+            }
+
+            var idxAmb = clean.indexOf("4146");
+            if (idxAmb !== -1 && clean.length >= idxAmb + 6) {
+              var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
+              if (!isNaN(aA) && aA < 250) setScanPidVal("0146", (aA - 40) + "°");
+            }
+          }
+        }
+      }
+
+      async function sniffCanBus(stpCmd, durationMs) {
+        deepScanCapture = "";
+        await writeObdAny("\r");
+        await sleep(120);
+        await writeObdAny("ATE0\r");
+        await sleep(120);
+        await writeObdAny("ATH1\r");
+        await sleep(120);
+        await writeObdAny("ATS0\r");
+        await sleep(120);
+        await writeObdAny(stpCmd + "\r");
+        await sleep(200);
+        deepScanCapture = "";
+        await writeObdAny("ATMA\r");
+        await sleep(durationMs);
+        await writeObdAny("\r");
+        await sleep(200);
+        return deepScanCapture;
+      }
+
+      async function runDafDeepScan() {
+        if (!obdConnected || isDeepScanning) return;
+        isDeepScanning = true;
+        var scanBtn = document.getElementById("btnScanDaf");
+        if (scanBtn) scanBtn.textContent = "⏳ ...";
+
+        var channels = [
+          { cmd: "STP 53", lbl: "P3-11A" },
+          { cmd: "STP 54", lbl: "P3-11B" },
+          { cmd: "STP 43", lbl: "P12-13" }
+        ];
+
+        udsScanRows = channels.map(function(c) { return { lbl: c.lbl, val: "...", live: false }; });
+        updatePidSidebarUI();
+        await sleep(250);
+
+        var foundHeaders = [];
+
+        for (var c = 0; c < channels.length; c++) {
+          var rawDump = await sniffCanBus(channels[c].cmd, 1600);
+          var lines = rawDump.split(/[\r\n]+/);
+          var validFrames = 0;
+          for (var l = 0; l < lines.length; l++) {
+            var ln = lines[l].replace(/[^0-9A-Fa-f]/g, "").toUpperCase();
+            if (ln.length >= 10 && ln.indexOf("7F") === -1) {
+              validFrames++;
+              var hdr = ln.substring(0, 8);
+              if (foundHeaders.indexOf(hdr) === -1 && foundHeaders.length < 7) {
+                foundHeaders.push(hdr);
+              }
+            }
+          }
+          if (validFrames > 0) {
+            udsScanRows[c].val = validFrames + " pk";
+            udsScanRows[c].live = true;
+          } else {
+            udsScanRows[c].val = "--";
+          }
+          updatePidSidebarUI();
+        }
+
+        for (var h = 0; h < foundHeaders.length; h++) {
+          udsScanRows.push({ lbl: "ID" + (h + 1), val: foundHeaders[h], live: true });
+        }
+        updatePidSidebarUI();
+
+        await configureIso15765();
+        isDeepScanning = false;
+
+        for (var sec = 15; sec >= 1; sec--) {
+          if (scanBtn) scanBtn.textContent = "📸 " + sec + "s";
+          await sleep(1000);
+        }
+
+        udsScanRows = null;
+        if (scanBtn) scanBtn.textContent = "🔍 SCAN";
+        updatePidSidebarUI();
+      }
+
+      function handleObdNotify(event) {
+        var dec = new TextDecoder();
+        processObdChunk(dec.decode(event.target.value));
+      }
+
+      async function configureIso15765() {
+        await writeObdAny("\r");
+        await sleep(150);
+        await sendObdCmd("ATZ");
+        await sleep(600);
+        await sendObdCmd("ATE0");
+        await sendObdCmd("ATH0");
+        await sendObdCmd("ATS0");
+        await sendObdCmd("ATSP 9");
+      }
+
+      function startObd2Polling(labelText) {
+        var btn = document.getElementById("btnObdConnect");
+        var statusEl = document.getElementById("gpsStatus");
+        obdConnected = true;
+        obdBusy = false;
+        pidFails = {};
+        btn.textContent = "✅ TAXO";
+        btn.classList.add("connected");
+        updateOffsetButtonUI();
+        statusEl.textContent = labelText;
+        speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
+
+        obdPollStep = 0;
         obdScanIdx = 0;
         obdPollTimer = setInterval(function() {
           if (!obdConnected || obdBusy || isDeepScanning) return;
