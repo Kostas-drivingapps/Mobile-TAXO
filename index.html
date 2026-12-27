@@ -8,7 +8,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <style>
-    /* === KOMMATI 1 ARXH === */
+    /* === PART 01 ARXH === */
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -58,9 +58,9 @@
     .auto-tacho-btn.active {
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
-    /* === KOMMATI 1 TELOS === */
+    /* === PART 01 TELOS === */
 
-    /* === KOMMATI 2 ARXH === */
+    /* === PART 02 ARXH === */
     .clock-box { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; gap: 2px; }
     .live-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
     .theme-btn {
@@ -103,9 +103,9 @@
       border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
-    /* === KOMMATI 2 TELOS === */
+    /* === PART 02 TELOS === */
 
-     /* === KOMMATI 3 ARXH === */
+    /* === PART 03 ARXH === */
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -163,10 +163,9 @@
     .daf-warn { color: #f97316 !important; }
     .daf-crit { color: #ef4444 !important; }
     .gps-status { font-size: 10px; color: #94a3b8; }
-    /* === KOMMATI 3 TELOS === */
+    /* === PART 03 TELOS === */
 
-    /* === KOMMATI 4 ARXH === */
-    /* Fullscreen Speedometer Mode (Toggle on Tap) */
+    /* === PART 04 ARXH === */
     .speed-card.fullscreen-speed {
       position: fixed;
       top: 6px;
@@ -189,34 +188,6 @@
       margin: auto 0;
     }
     .speed-card.fullscreen-speed.three-digits .speed-num { font-size: min(52vw, 38dvh); }
-    .pid-sidebar { display: none; }
-    .speed-card.fullscreen-speed .pid-sidebar.scan-visible {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      position: absolute;
-      left: 12px;
-      top: 108px;
-      width: 135px;
-      background: rgba(15, 23, 42, 0.96);
-      border: 2px solid #3b82f6;
-      border-radius: 12px;
-      padding: 8px;
-      z-index: 5;
-    }
-    .pid-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: #94a3b8;
-      border-bottom: 1px solid #1e293b;
-      padding-bottom: 3px;
-    }
-    .pid-row:last-child { border-bottom: none; }
-    .pid-row.pid-live { color: #4ade80; }
     .speed-card.fullscreen-speed .daf-strip {
       width: calc(100% - 16px);
       padding: 8px 12px;
@@ -227,8 +198,7 @@
     }
     .speed-card.fullscreen-speed .offset-btn,
     .speed-card.fullscreen-speed .siren-toggle,
-    .speed-card.fullscreen-speed .obd-btn,
-    .speed-card.fullscreen-speed .test-btn { font-size: 15px; padding: 8px 12px; }
+    .speed-card.fullscreen-speed .obd-btn { font-size: 15px; padding: 8px 12px; }
     .speed-card.fullscreen-speed .gps-status { font-size: 14px; }
 
     @keyframes orangeBlink {
@@ -241,9 +211,9 @@
     }
     .warn-orange { animation: orangeBlink 0.65s infinite; }
     .warn-red { animation: redBlink 0.45s infinite; }
-    /* === KOMMATI 4 TELOS === */
+    /* === PART 04 TELOS === */
 
-    /* === KOMMATI 5 ARXH === */
+    /* === PART 05 ARXH === */
     .shift-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #94a3b8; }
     .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
@@ -277,10 +247,9 @@
     .dtc-code { font-size: 16px; font-weight: 900; color: #f87171; margin-bottom: 4px; }
     .dtc-title { font-size: 14px; font-weight: 800; color: #f8fafc; margin-bottom: 4px; }
     .dtc-cause { font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }
-    /* === KOMMATI 5 TELOS === */
+    /* === PART 05 TELOS === */
 
-    /* === KOMMATI 6 ARXH === */
-    /* SOFT NIGHT MODE (Sunset to Sunrise) */
+    /* === PART 06 ARXH === */
     body.night-mode { background-color: #060911; color: #cbd5e1; }
     body.night-mode .brand-green { color: #3d8b5e; }
     body.night-mode .brand-red { color: #9e4747; }
@@ -311,7 +280,6 @@
     body.night-mode .siren-toggle { background: #11192b; border-color: #273449; color: #94a3b8; }
     body.night-mode .obd-btn { background: #090e1a; border-color: #264366; color: #5b8fb9; }
     body.night-mode .obd-btn.connected { background: #0d2b1d; border-color: #245c3e; color: #4d9e70; }
-    body.night-mode .test-btn { background: #11192b; border-color: #273449; color: #b08833; }
     body.night-mode .tab-btn { background: #111827; color: #94a3b8; border-color: #1f2937; }
     body.night-mode .tab-btn.active { background: #1b3b6b; color: #cbd5e1; border-color: #2b5494; }
     @keyframes orangeBlinkNight {
@@ -324,11 +292,11 @@
     }
     body.night-mode .warn-orange { animation: orangeBlinkNight 0.65s infinite; }
     body.night-mode .warn-red { animation: redBlinkNight 0.45s infinite; }
-    /* === KOMMATI 6 TELOS === */
+    /* === PART 06 TELOS === */
   </style>
 </head>
 
-<!-- === KOMMATI 7 ARXH === -->
+<!-- === PART 07 ARXH === -->
 <body>
 
   <div class="header">
@@ -400,9 +368,9 @@
       </div>
     </div>
   </div>
-<!-- === KOMMATI 7 TELOS === -->
+<!-- === PART 07 TELOS === -->
 
-<!-- === KOMMATI 8 ARXH === -->
+<!-- === PART 08 ARXH === -->
   <div class="card" style="margin-bottom: 10px;">
     <div class="card-top">
       <span class="card-label" id="shiftLabel">ΠΛΑΤΟΣ ΒΑΡΔΙΑΣ (13 ΩΡΕΣ)</span>
@@ -463,10 +431,10 @@
     <div id="dtcStatusMsg" style="color: #94a3b8; font-size: 13px;">Πατήστε «Έλεγχος Βλαβών» με ανοιχτό διακόπτη ή κινητήρα.</div>
     <div id="dtcList" style="margin-top: 8px;"></div>
   </div>
-<!-- === KOMMATI 8 TELOS === -->
+<!-- === PART 08 TELOS === -->
 
   <script>
-    /* === KOMMATI 9 ARXH === */
+    /* === PART 09 ARXH === */
     (function() {
       var STORAGE_KEY = "mobile_taxo_state_v9";
       var BACKUP_KEY = "mobile_taxo_state_v9_safe";
@@ -549,9 +517,9 @@
         var tzOffset = -date.getTimezoneOffset() / 60;
         return (UT + tzOffset + 24) % 24;
       }
-      /* === KOMMATI 9 TELOS === */
+    /* === PART 09 TELOS === */
 
-      /* === KOMMATI 10 ARXH === */
+    /* === PART 10 ARXH === */
       function applyTheme() {
         var now = new Date();
         var isNight = false;
@@ -684,9 +652,9 @@
           btn.style.color = "#fbbf24";
         }
       }
-      /* === KOMMATI 10 TELOS === */
+    /* === PART 10 TELOS === */
 
-      /* === KOMMATI 11 ARXH === */
+    /* === PART 11 ARXH === */
       var liveObdSpeed = null;
       var liveObdRpm = null;
 
@@ -771,7 +739,9 @@
           state.contDriveSec = 0; state.had15Break = false; state.warnedCont15 = false;
         }
       }
+    /* === PART 11 TELOS === */
 
+    /* === PART 12 ARXH === */
       function startShiftIfNeeded() {
         if (!state.shiftActive) {
           var now = Date.now();
@@ -851,9 +821,9 @@
         speak("Τέλος βάρδιας. Καλή ανάπαυση.", false);
         saveState(); render();
       }
-      /* === KOMMATI 11 TELOS === */
+    /* === PART 12 TELOS === */
 
-      /* === KOMMATI 12 ARXH === */
+    /* === PART 13 ARXH === */
       var announcedOver80 = false;
       var voiceInterval = null;
       var over84Since = null;
@@ -923,99 +893,9 @@
           }
         }
       }
+    /* === PART 13 TELOS === */
 
-      var dafCoolantTemp = null;
-      var dafBatteryVolt = null;
-      var dafBoostBar = null;
-      var dafLoadPct = null;
-      var dafAmbientTemp = null;
-      var warnedTemp98 = false;
-      var warnedTemp102 = false;
-      var udsScanRows = null;
-
-      function updatePidSidebarUI() {
-        var box = document.getElementById("pidSidebar");
-        if (!box) return;
-        if (!udsScanRows) {
-          box.classList.remove("scan-visible");
-          box.innerHTML = "";
-          return;
-        }
-        box.classList.add("scan-visible");
-        box.innerHTML = udsScanRows.map(function(item) {
-          return "<div class='pid-row" + (item.live ? " pid-live" : "") + "'><span>" + item.lbl + "</span><span>" + item.val + "</span></div>";
-        }).join("");
-      /* === KOMMATI 12 ARXH === */
-      var announcedOver80 = false;
-      var voiceInterval = null;
-      var over84Since = null;
-      var speedHistory = [];
-      var lastValidKmh = null;
-      var lastValidTs = 0;
-      var obdConnected = false;
-      var isSpeedFullscreen = false;
-
-      function startVoiceAlert() {
-        if (voiceInterval) return;
-        if (state.soundEnabled) speak("Υπέρβαση ορίου ταχύτητας", true);
-        voiceInterval = setInterval(function() {
-          if (state.soundEnabled) speak("Υπέρβαση ορίου ταχύτητας", true);
-        }, 3500);
-      }
-
-      function stopVoiceAlert() {
-        if (voiceInterval) {
-          clearInterval(voiceInterval);
-          voiceInterval = null;
-        }
-      }
-
-      function updateSpeedUI(rawKmh, bypassDelay, isTachoSource) {
-        var kmh = isTachoSource
-          ? Math.max(0, Math.round(rawKmh))
-          : (rawKmh > 0 ? Math.max(0, Math.round(rawKmh) + state.gpsOffset) : 0);
-
-        var el = document.getElementById("speedVal");
-        var card = document.getElementById("speedCard");
-        el.textContent = kmh;
-        card.classList.remove("warn-orange", "warn-red");
-
-        if (isSpeedFullscreen) {
-          card.classList.add("fullscreen-speed");
-          card.classList.toggle("three-digits", kmh >= 100);
-        } else {
-          card.classList.remove("fullscreen-speed", "three-digits");
-        }
-
-        if (kmh <= 80) {
-          el.style.color = "";
-          card.style.borderColor = "";
-          announcedOver80 = false;
-          over84Since = null;
-          stopVoiceAlert();
-        } else if (kmh >= 81 && kmh <= 84) {
-          el.style.color = "#f97316";
-          card.classList.add("warn-orange");
-          over84Since = null;
-          stopVoiceAlert();
-          if (kmh >= 82 && !announcedOver80) {
-            announcedOver80 = true;
-            if (state.soundEnabled) speak("Ταχύτητα " + kmh + " χιλιόμετρα", true);
-          }
-        } else {
-          el.style.color = "#ef4444";
-          card.classList.add("warn-red");
-          announcedOver80 = true;
-          var now = Date.now();
-          if (bypassDelay) {
-            startVoiceAlert();
-          } else {
-            if (!over84Since) over84Since = now;
-            if (now - over84Since >= 2500) startVoiceAlert();
-          }
-        }
-      }
-
+    /* === PART 14 ARXH === */
       var dafCoolantTemp = null;
       var dafBatteryVolt = null;
       var dafBoostBar = null;
@@ -1101,9 +981,9 @@
         boostEl.className = "daf-item";
         boostEl.textContent = dafBoostBar !== null ? ("💨 " + dafBoostBar.toFixed(1) + "b") : "💨 --.-b";
       }
-      /* === KOMMATI 12 TELOS === */
+    /* === PART 14 TELOS === */
 
-      /* === KOMMATI 13A-1 ARXH === */
+    /* === PART 15 ARXH === */
       var obdDevice = null;
       var obdWriteChar = null;
       var obdWs = null;
@@ -1157,183 +1037,9 @@
         await writeObdAny(cmd + "\r");
         await sleep(150);
       }
+    /* === PART 15 TELOS === */
 
-      function setScanPidVal(pidCode, textVal) {
-        pidFails[pidCode] = -999;
-        for (var j = 0; j < scanPidMeta.length; j++) {
-          if (scanPidMeta[j].pid === pidCode) {
-            scanPidMeta[j].val = textVal;
-            scanPidMeta[j].live = true;
-            break;
-          }
-        }
-        updatePidSidebarUI();
-      }
-      /* === KOMMATI 13A-1 TELOS === */
-
-      /* === KOMMATI 13A-2 ARXH === */
-      var isDeepScanning = false;
-      var deepScanCapture = "";
-
-      function processObdChunk(chunkStr) {
-        if (isDeepScanning) {
-          deepScanCapture += chunkStr;
-          return;
-        }
-
-        obdRxBuffer += chunkStr;
-
-        if (obdRxBuffer.indexOf(">") !== -1) {
-          obdBusy = false;
-          var blocks = obdRxBuffer.split(">");
-          obdRxBuffer = blocks.pop() || "";
-
-          for (var i = 0; i < blocks.length; i++) {
-            var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
-
-            var idxSpeed = clean.indexOf("410D");
-            if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
-              var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
-              if (!isNaN(kmhVal) && kmhVal < 250) {
-                liveObdSpeed = kmhVal;
-                updateSpeedUI(kmhVal, false, true);
-                runAutoTachoLogic();
-              }
-            }
-
-            var idxRpm = clean.indexOf("410C");
-            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
-              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
-              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
-              if (!isNaN(rA) && !isNaN(rB)) {
-                liveObdRpm = Math.round(((rA * 256) + rB) / 4);
-                updateDafStripUI();
-                runAutoTachoLogic();
-              }
-            }
-
-            var idxTemp = clean.indexOf("4105");
-            if (idxTemp !== -1 && clean.length >= idxTemp + 6) {
-              var tmpRaw = parseInt(clean.substring(idxTemp + 4, idxTemp + 6), 16);
-              if (!isNaN(tmpRaw) && tmpRaw < 250) {
-                dafCoolantTemp = tmpRaw - 40;
-                updateDafStripUI();
-              }
-            }
-
-            var idxVolt = clean.indexOf("4142");
-            if (idxVolt !== -1 && clean.length >= idxVolt + 8) {
-              var vA = parseInt(clean.substring(idxVolt + 4, idxVolt + 6), 16);
-              var vB = parseInt(clean.substring(idxVolt + 6, idxVolt + 8), 16);
-              if (!isNaN(vA) && !isNaN(vB)) {
-                dafBatteryVolt = ((vA * 256) + vB) / 1000;
-                updateDafStripUI();
-              }
-            }
-
-            var idxMap = clean.indexOf("410B");
-            if (idxMap !== -1 && clean.length >= idxMap + 6) {
-              var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
-              if (!isNaN(mapRaw) && mapRaw < 255) {
-                dafBoostBar = Math.max(0, (mapRaw - 100) / 100);
-                updateDafStripUI();
-              }
-            }
-
-            var idxLoad = clean.indexOf("4104");
-            if (idxLoad !== -1 && clean.length >= idxLoad + 6) {
-              var lA = parseInt(clean.substring(idxLoad + 4, idxLoad + 6), 16);
-              if (!isNaN(lA)) {
-                dafLoadPct = Math.round(lA * 100 / 255);
-                updateDafStripUI();
-              }
-            }
-
-            var idxAmb = clean.indexOf("4146");
-            if (idxAmb !== -1 && clean.length >= idxAmb + 6) {
-              var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
-              if (!isNaN(aA) && aA < 250) {
-                dafAmbientTemp = aA - 40;
-                updateDafStripUI();
-              }
-            }
-          }
-        }
-      }
-
-      async function runDafDeepScan() {
-        if (!obdConnected || isDeepScanning) return;
-        isDeepScanning = true;
-        var scanBtn = document.getElementById("btnScanDaf");
-        if (scanBtn) scanBtn.textContent = "⏳ ...";
-
-        var moduleTests = [
-          { hdr: "18DA00F1", cmd: "1001",   lbl: "EMS-S", ok: "5001" },
-          { hdr: "18DA00F1", cmd: "22F45C", lbl: "OILT",  ok: "62F45C" },
-          { hdr: "18DA00F1", cmd: "221004", lbl: "OILP1", ok: "621004" },
-          { hdr: "18DA00F1", cmd: "220112", lbl: "OILP2", ok: "620112" },
-          { hdr: "18DA27F1", cmd: "1001",   lbl: "VIC-S", ok: "5001" },
-          { hdr: "18DA27F1", cmd: "220110", lbl: "OILLV", ok: "620110" },
-          { hdr: "18DA27F1", cmd: "22F42F", lbl: "FUEL",  ok: "62F42F" },
-          { hdr: "18DA0BF1", cmd: "1001",   lbl: "EBS-S", ok: "5001" }
-        ];
-
-        udsScanRows = moduleTests.map(function(t) { return { lbl: t.lbl, val: "...", live: false }; });
-        updatePidSidebarUI();
-        await sleep(250);
-
-        await writeObdAny("\r");
-        await sleep(120);
-        await writeObdAny("ATE0\r");
-        await sleep(120);
-        await writeObdAny("ATH0\r");
-        await sleep(120);
-
-        var lastHdr = "";
-        for (var m = 0; m < moduleTests.length; m++) {
-          var mt = moduleTests[m];
-          if (mt.hdr !== lastHdr) {
-            await writeObdAny("ATSH " + mt.hdr + "\r");
-            await sleep(150);
-            lastHdr = mt.hdr;
-          }
-          deepScanCapture = "";
-          await writeObdAny(mt.cmd + "\r");
-          await sleep(450);
-          var cleanResp = deepScanCapture.replace(/\s+/g, "").toUpperCase();
-          var hitIdx = cleanResp.indexOf(mt.ok);
-          if (hitIdx !== -1) {
-            var payload = cleanResp.substring(hitIdx + mt.ok.length, hitIdx + mt.ok.length + 6);
-            udsScanRows[m].val = payload || "OK";
-            udsScanRows[m].live = true;
-          } else {
-            udsScanRows[m].val = "--";
-          }
-          updatePidSidebarUI();
-        }
-
-        await configureIso15765();
-        isDeepScanning = false;
-
-        for (var sec = 15; sec >= 1; sec--) {
-          if (scanBtn) scanBtn.textContent = "📸 " + sec + "s";
-          await sleep(1000);
-        }
-
-        udsScanRows = null;
-        if (scanBtn) scanBtn.textContent = "🔍 SCAN";
-        updatePidSidebarUI();
-      }
-
-      function handleObdNotify(event) {
-        var dec = new TextDecoder();
-        processObdChunk(dec.decode(event.target.value));
-      }
-
-      async function configureIso15765() {
-        await writeObdAny("\r");
-
-      /* === KOMMATI 13A-2A ARXH === */
+    /* === PART 16 ARXH === */
       var isDtcBusy = false;
       var dtcRawCapture = "";
 
@@ -1369,9 +1075,7 @@
         "P2200": { t: "Βλάβη αισθητήρα οξειδίων αζώτου (NOx)", c: "Ελαττωματικός αισθητήρας NOx στην εξάτμιση ή υγρασία στη μονάδα του." },
         "P2463": { t: "Βουλωμένο φίλτρο σωματιδίων (DPF)", c: "Συσσώρευση αιθάλης στο DPF — απαιτείται αναγέννηση ή έλεγχος διαφορικής πίεσης." }
       };
-      /* === KOMMATI 13A-2A TELOS === */
 
-      /* === KOMMATI 13A-2B ARXH === */
       function describeDtcCode(code) {
         if (DTC_DICTIONARY[code]) {
           return DTC_DICTIONARY[code];
@@ -1391,7 +1095,9 @@
         }
         return { t: "Καταγεγραμμένος κωδικός βλάβης OBD", c: "Ελέγξτε τις καλωδιώσεις και τις φίσες του αντίστοιχου συστήματος." };
       }
+    /* === PART 16 TELOS === */
 
+    /* === PART 17 ARXH === */
       function decodeDtcResponse(rawText) {
         var found = [];
         var lines = rawText.split(/[\r\n]+/);
@@ -1476,9 +1182,9 @@
         msgEl.innerHTML = "<span style='color:#4ade80;font-weight:800;'>✅ Εντολή σβησίματος ολοκληρώθηκε! Πατήστε «Έλεγχος Βλαβών» για επιβεβαίωση.</span>";
         speak("Οι βλάβες διαγράφηκαν", false);
       }
-      /* === KOMMATI 13A-2B TELOS === */
+    /* === PART 17 TELOS === */
 
-     /* === KOMMATI 13A-2C ARXH === */
+    /* === PART 18 ARXH === */
       function processObdChunk(chunkStr) {
         if (isDtcBusy) {
           dtcRawCapture += chunkStr;
@@ -1634,9 +1340,9 @@
         document.getElementById("gpsStatus").textContent = state.useObdMode ? "Αναμονή Γέφυρας..." : "GPS Ενεργό";
         if (!silent) speak("Αποσύνδεση ταχογράφου", false);
       }
-      /* === KOMMATI 13A-2C TELOS === */
+    /* === PART 18 TELOS === */
 
-      /* === KOMMATI 13B ARXH === */
+    /* === PART 19A ARXH === */
       function tryLocalBridge() {
         return new Promise(function(resolve) {
           try {
@@ -1781,7 +1487,9 @@
           }
         }
       }
+    /* === PART 19A TELOS === */
 
+    /* === PART 19B ARXH === */
       try {
         if ("geolocation" in navigator) {
           navigator.geolocation.watchPosition(
@@ -1828,9 +1536,7 @@
           );
         }
       } catch (e) {}
-      /* === KOMMATI 13B TELOS === */
 
-      /* === KOMMATI 14 ARXH === */
       var SVG_WHEEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.3"/><line x1="2.8" y1="11" x2="9.7" y2="11.7"/><line x1="21.2" y1="11" x2="14.3" y2="11.7"/><line x1="12" y1="14.3" x2="12" y2="21.5"/></svg>';
       var SVG_HAMMER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5l3 3M9.5 11.5l5-5 3 3-5 5z"/><line x1="4" y1="20" x2="11" y2="13"/><path d="M4.5 7.5l3-3 3 3-3 3z"/><line x1="14" y1="14" x2="20" y2="20"/></svg>';
       var SVG_BED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-9M3 14h18v4M21 18v-5a2 2 0 0 0-2-2h-7v3"/><circle cx="7.5" cy="10.5" r="1.8"/></svg>';
@@ -1871,7 +1577,9 @@
             tmBadge.innerHTML = SVG_BED + (isSpeedFullscreen ? "<span>ΚΡΕΒΑΤΙ</span>" : "");
           }
         }
+    /* === PART 19B TELOS === */
 
+    /* === PART 19C ARXH === */
         var banner = document.getElementById("statusBanner");
         var stTitle = document.getElementById("statusTitle");
         var stSub = document.getElementById("statusSub");
@@ -1978,157 +1686,9 @@
           }).join("");
         }
       }
-      /* === KOMMATI 14 TELOS === */
+    /* === PART 19C TELOS === */
 
-      /* === KOMMATI 15 ARXH === */
-      var saveCounter = 0;
-      setInterval(function() {
-        catchUpTime();
-
-        if (state.mode === "DRIVE") {
-          var remCont = (4.5 * 3600) - state.contDriveSec;
-          if (remCont <= 900 && remCont > 0 && !state.warnedCont15) {
-            state.warnedCont15 = true;
-            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για διάλειμμα", true);
-          }
-          var remDaily = (state.dailyLimitHours * 3600) - state.dailyDriveSec;
-          if (remDaily <= 900 && remDaily > 0 && !state.warnedDaily15) {
-            state.warnedDaily15 = true;
-            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για τέλος ημερήσιας οδήγησης", true);
-          }
-        }
-        if (state.shiftActive && state.shiftStartTs) {
-          var elapsedShift = Math.floor((Date.now() - state.shiftStartTs) / 1000);
-          var remShift = (state.shiftLimitHours * 3600) - elapsedShift;
-          if (remShift <= 900 && remShift > 0 && !state.warnedShift15) {
-            state.warnedShift15 = true;
-            if (state.soundEnabled) speak("Προσοχή, 15 λεπτά για λήξη βάρδιας", true);
-          }
-        }
-
-        saveCounter++;
-        if (saveCounter % 3 === 0 && state.useObdMode && !obdConnected) {
-          autoConnectBridge();
-        }
-        if (saveCounter >= 5) {
-          saveCounter = 0;
-          saveState();
-        }
-        render();
-      }, 1000);
-
-      document.addEventListener("visibilitychange", function() {
-        if (document.hidden) {
-          catchUpTime();
-          saveState();
-        } else if (state.useObdMode && !obdConnected) {
-          autoConnectBridge();
-        }
-      });
-
-      window.addEventListener("pagehide", function() {
-        catchUpTime();
-        saveState();
-      });
-
-      document.body.addEventListener("pointerdown", unlockAudioEngine, { passive: true });
-
-      document.getElementById("speedVal").addEventListener("click", function() {
-        isSpeedFullscreen = !isSpeedFullscreen;
-        var currentVal = parseInt(this.textContent, 10) || 0;
-        var card = document.getElementById("speedCard");
-        if (isSpeedFullscreen) {
-          card.classList.add("fullscreen-speed");
-          card.classList.toggle("three-digits", currentVal >= 100);
-        } else {
-          card.classList.remove("fullscreen-speed", "three-digits");
-        }
-        render();
-      });
-
-      document.getElementById("btnAutoTacho").addEventListener("click", function() {
-        state.autoTacho = !state.autoTacho;
-        saveState();
-        render();
-        if (state.autoTacho) {
-          speak("Αυτόματος ταχογράφος ενεργός", false);
-          runAutoTachoLogic();
-        } else {
-          speak("Χειροκίνητος ταχογράφος", false);
-        }
-      });
-
-      document.getElementById("btnThemeToggle").addEventListener("click", function() {
-        var order = ["AUTO", "NIGHT", "DAY"];
-        var next = order[(order.indexOf(state.themeMode) + 1) % order.length];
-        state.themeMode = next;
-        saveState();
-        render();
-      });
-
-      document.getElementById("btnGpsOffset").addEventListener("click", function() {
-        if (state.useObdMode) {
-          state.useObdMode = false;
-          if (obdConnected) {
-            if (obdDevice) { try { obdDevice.gatt.disconnect(); } catch (e) {} }
-            onObdDisconnected(true);
-          }
-          saveState();
-          updateOffsetButtonUI();
-          document.getElementById("gpsStatus").textContent = "GPS Ενεργό";
-          speak("Επιλογή GPS", false);
-        } else {
-          var steps = [0, -1, -2, -3, -4, +1, +2];
-          var idx = steps.indexOf(state.gpsOffset);
-          if (idx === steps.length - 1) {
-            state.useObdMode = true;
-            saveState();
-            updateOffsetButtonUI();
-            document.getElementById("gpsStatus").textContent = "Αναμονή Γέφυρας...";
-            speak("Επιλογή ταχογράφου", false);
-            autoConnectBridge();
-          } else {
-            state.gpsOffset = steps[(idx + 1) % steps.length];
-            saveState();
-            updateOffsetButtonUI();
-            if (lastValidKmh !== null && lastValidKmh >= 2) {
-              updateSpeedUI(lastValidKmh, false, false);
-            }
-          }
-        }
-      });
-
-      document.getElementById("btnScanDaf").addEventListener("click", runDafDeepScan);
-      document.getElementById("btnObdConnect").addEventListener("click", toggleObdConnection);
-      document.getElementById("btnDrive").addEventListener("click", function() { setMode("DRIVE", 0); });
-      document.getElementById("btnEnd").addEventListener("click", endShift);
-      document.getElementById("btnMagnet").addEventListener("click", toggleMagnetMode);
-      document.getElementById("btnB15").addEventListener("click", function() { setMode("BREAK", 15); });
-      document.getElementById("btnB30").addEventListener("click", function() { setMode("BREAK", 30); });
-      document.getElementById("btnB45").addEventListener("click", function() { setMode("BREAK", 45); });
-
-      document.getElementById("btnToggle10").addEventListener("click", function() {
-        if (state.dailyLimitHours === 9) {
-          if (state.rem10Hours <= 0) { alert("Έχουν εξαντληθεί τα 2 δεκάωρα αυτής της εβδομάδας."); return; }
-          state.dailyLimitHours = 10;
-        } else { state.dailyLimitHours = 9; }
-        saveState(); render();
-      });
-
-      document.getElementById("btnToggle15").addEventListener("click", function() {
-        if (state.shiftLimitHours === 13) {
-          if (state.rem15Shifts <= 0) { alert("Έχουν εξαντληθεί τα 3 δεκαπεντάωρα. Επιτρέπεται μόνο 13ωρο."); return; }
-          state.shiftLimitHours = 15;
-        } else { state.shiftLimitHours = 13; }
-        saveState(); render();
-      });
-
-      document.getElementById("btnSirenToggle").addEventListener("click", function() {
-        state.soundEnabled = !state.soundEnabled;
-        if (!state.soundEnabled) stopVoiceAlert();
-        saveState(); render();
-
-      /* === KOMMATI 15 ARXH === */
+    /* === PART 20 ARXH === */
       var saveCounter = 0;
       setInterval(function() {
         catchUpTime();
@@ -2303,7 +1863,7 @@
         navigator.serviceWorker.register("/sw.js").catch(function() {});
       }
     })();
-    /* === KOMMATI 15 TELOS === */
+    /* === PART 20 TELOS === */
   </script>
 </body>
 </html>
