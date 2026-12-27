@@ -836,6 +836,7 @@
     /* === PART 11 TELOS === */
 
     
+    
     /* === PART 12 ARXH === */
       function startShiftIfNeeded() {
         if (!state.shiftActive) {
@@ -874,10 +875,14 @@
         catchUpTime();
         state.manualOutActive = false;
         warnedOutSpeed = false;
-        if (state.autoTacho && obdConnected) {
-          runAutoTachoLogic();
-        } else {
+        if (state.autoTacho && obdConnected && liveObdSpeed !== null && liveObdSpeed >= 2) {
           state.mode = "DRIVE";
+        } else if (obdConnected && liveObdRpm !== null && liveObdRpm > 300) {
+          state.mode = "MAGNET";
+          state.magnetSessionSec = 0;
+        } else {
+          state.mode = "REST";
+          state.autoBedBreakSec = 0;
         }
         speak("Το OUT απενεργοποιήθηκε", false);
         saveState(); render();
