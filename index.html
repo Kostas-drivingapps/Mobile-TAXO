@@ -159,7 +159,7 @@
       display: none;
       width: 100%; justify-content: space-around; align-items: center;
       background: #0f172a; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 8px 10px; margin-bottom: 10px; font-size: 15px; font-weight: 800;
+      padding: 7px 10px; margin-bottom: 6px; font-size: 15px; font-weight: 800;
       font-variant-numeric: tabular-nums; color: #cbd5e1; white-space: nowrap;
     }
     .speed-card.fullscreen-speed .daf-strip {
@@ -193,47 +193,44 @@
     .speed-card.fullscreen-speed .speed-top,
     .speed-card.fullscreen-speed .speed-bottom { padding: 0 8px; z-index: 2; }
     .speed-card.fullscreen-speed .speed-num {
-      font-size: min(62vw, 48dvh);
+      font-size: min(76vw, 46dvh);
       line-height: 0.85;
       letter-spacing: -0.04em;
       margin: auto 0;
-      padding-left: 88px;
     }
-    .speed-card.fullscreen-speed.three-digits .speed-num { font-size: min(44vw, 40dvh); padding-left: 88px; }
+    .speed-card.fullscreen-speed.three-digits .speed-num { font-size: min(52vw, 38dvh); }
     .pid-sidebar { display: none; }
-    .speed-card.fullscreen-speed .pid-sidebar {
+    .speed-card.fullscreen-speed .pid-sidebar.scan-visible {
       display: flex;
       flex-direction: column;
       gap: 4px;
       position: absolute;
-      left: 10px;
+      left: 12px;
       top: 108px;
-      bottom: 105px;
-      width: 96px;
-      overflow-y: auto;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 6px 5px;
-      z-index: 3;
+      width: 135px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 2px solid #3b82f6;
+      border-radius: 12px;
+      padding: 8px;
+      z-index: 5;
     }
     .pid-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: #64748b;
+      color: #94a3b8;
       border-bottom: 1px solid #1e293b;
-      padding-bottom: 2px;
+      padding-bottom: 3px;
     }
     .pid-row:last-child { border-bottom: none; }
     .pid-row.pid-live { color: #4ade80; }
     .speed-card.fullscreen-speed .daf-strip {
       width: calc(100% - 16px);
-      padding: 8px 14px;
-      margin-bottom: 10px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
       font-size: 16px;
       border-radius: 12px;
       z-index: 2;
@@ -382,6 +379,11 @@
       <div class="tacho-mode-badge tm-bed" id="tachoModeBadge"></div>
       <div class="pid-sidebar" id="pidSidebar"></div>
       <div class="speed-num" id="speedVal">0</div>
+      <div class="daf-strip" id="dafTopStrip">
+        <span class="daf-item" id="dafRpm">🔄 --- RPM</span>
+        <span class="daf-item" id="dafLoad">⚙️ --%</span>
+        <span class="daf-item" id="dafAmb">🌤️ --°C</span>
+      </div>
       <div class="daf-strip" id="dafStrip">
         <span class="daf-item" id="dafTemp">🌡️ --°C</span>
         <span class="daf-item" id="dafCoolant">🔋 --.-V</span>
@@ -912,32 +914,46 @@
       var dafCoolantTemp = null;
       var dafBatteryVolt = null;
       var dafBoostBar = null;
+      var dafLoadPct = null;
+      var dafAmbientTemp = null;
       var warnedTemp98 = false;
       var warnedTemp102 = false;
-
-      var scanPidMeta = [
-        { pid: "010C", lbl: "RPM",   val: "--", live: false },
-        { pid: "0104", lbl: "LOAD",  val: "--", live: false },
-        { pid: "010F", lbl: "IAT",   val: "--", live: false },
-        { pid: "0133", lbl: "BARO",  val: "--", live: false },
-        { pid: "0146", lbl: "AMB",   val: "--", live: false }
-      ];
       var udsScanRows = null;
 
       function updatePidSidebarUI() {
         var box = document.getElementById("pidSidebar");
         if (!box) return;
-        var listToShow = udsScanRows || scanPidMeta;
-        box.innerHTML = listToShow.map(function(item) {
+        if (!udsScanRows) {
+          box.classList.remove("scan-visible");
+          box.innerHTML = "";
+          return;
+        }
+        box.classList.add("scan-visible");
+        box.innerHTML = udsScanRows.map(function(item) {
           return "<div class='pid-row" + (item.live ? " pid-live" : "") + "'><span>" + item.lbl + "</span><span>" + item.val + "</span></div>";
         }).join("");
       }
 
       function updateDafStripUI() {
+        var rpmEl = document.getElementById("dafRpm");
+        var loadEl = document.getElementById("dafLoad");
+        var ambEl = document.getElementById("dafAmb");
         var tempEl = document.getElementById("dafTemp");
         var voltEl = document.getElementById("dafCoolant");
         var boostEl = document.getElementById("dafOil");
         if (!tempEl || !voltEl || !boostEl) return;
+
+        if (rpmEl) rpmEl.textContent = liveObdRpm !== null ? ("🔄 " + liveObdRpm + " RPM") : "🔄 --- RPM";
+        if (loadEl) loadEl.textContent = dafLoadPct !== null ? ("⚙️ " + dafLoadPct + "%") : "⚙️ --%";
+        if (ambEl) {
+          ambEl.className = "daf-item";
+          if (dafAmbientTemp === null) {
+            ambEl.textContent = "🌤️ --°C";
+          } else {
+            ambEl.textContent = (dafAmbientTemp <= 3 ? "❄️ " : "🌤️ ") + dafAmbientTemp + "°C";
+            if (dafAmbientTemp <= 2) ambEl.classList.add("daf-warn");
+          }
+        }
 
         tempEl.className = "daf-item";
         if (dafCoolantTemp === null) {
@@ -1080,9 +1096,8 @@
               var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
               var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
               if (!isNaN(rA) && !isNaN(rB)) {
-                var rpmVal = Math.round(((rA * 256) + rB) / 4);
-                liveObdRpm = rpmVal;
-                setScanPidVal("010C", rpmVal);
+                liveObdRpm = Math.round(((rA * 256) + rB) / 4);
+                updateDafStripUI();
                 runAutoTachoLogic();
               }
             }
@@ -1118,48 +1133,22 @@
             var idxLoad = clean.indexOf("4104");
             if (idxLoad !== -1 && clean.length >= idxLoad + 6) {
               var lA = parseInt(clean.substring(idxLoad + 4, idxLoad + 6), 16);
-              if (!isNaN(lA)) setScanPidVal("0104", Math.round(lA * 100 / 255) + "%");
-            }
-
-            var idxIat = clean.indexOf("410F");
-            if (idxIat !== -1 && clean.length >= idxIat + 6) {
-              var iA = parseInt(clean.substring(idxIat + 4, idxIat + 6), 16);
-              if (!isNaN(iA) && iA < 250) setScanPidVal("010F", (iA - 40) + "°");
-            }
-
-            var idxBaro = clean.indexOf("4133");
-            if (idxBaro !== -1 && clean.length >= idxBaro + 6) {
-              var bA = parseInt(clean.substring(idxBaro + 4, idxBaro + 6), 16);
-              if (!isNaN(bA) && bA < 255) setScanPidVal("0133", bA + "k");
+              if (!isNaN(lA)) {
+                dafLoadPct = Math.round(lA * 100 / 255);
+                updateDafStripUI();
+              }
             }
 
             var idxAmb = clean.indexOf("4146");
             if (idxAmb !== -1 && clean.length >= idxAmb + 6) {
               var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
-              if (!isNaN(aA) && aA < 250) setScanPidVal("0146", (aA - 40) + "°");
+              if (!isNaN(aA) && aA < 250) {
+                dafAmbientTemp = aA - 40;
+                updateDafStripUI();
+              }
             }
           }
         }
-      }
-
-      async function sniffCanBus(stpCmd, durationMs) {
-        deepScanCapture = "";
-        await writeObdAny("\r");
-        await sleep(120);
-        await writeObdAny("ATE0\r");
-        await sleep(120);
-        await writeObdAny("ATH1\r");
-        await sleep(120);
-        await writeObdAny("ATS0\r");
-        await sleep(120);
-        await writeObdAny(stpCmd + "\r");
-        await sleep(200);
-        deepScanCapture = "";
-        await writeObdAny("ATMA\r");
-        await sleep(durationMs);
-        await writeObdAny("\r");
-        await sleep(200);
-        return deepScanCapture;
       }
 
       async function runDafDeepScan() {
@@ -1168,45 +1157,50 @@
         var scanBtn = document.getElementById("btnScanDaf");
         if (scanBtn) scanBtn.textContent = "⏳ ...";
 
-        var channels = [
-          { cmd: "STP 53", lbl: "P3-11A" },
-          { cmd: "STP 54", lbl: "P3-11B" },
-          { cmd: "STP 43", lbl: "P12-13" }
+        var moduleTests = [
+          { hdr: "18DA00F1", cmd: "1001",   lbl: "EMS-S", ok: "5001" },
+          { hdr: "18DA00F1", cmd: "22F45C", lbl: "OILT",  ok: "62F45C" },
+          { hdr: "18DA00F1", cmd: "221004", lbl: "OILP1", ok: "621004" },
+          { hdr: "18DA00F1", cmd: "220112", lbl: "OILP2", ok: "620112" },
+          { hdr: "18DA27F1", cmd: "1001",   lbl: "VIC-S", ok: "5001" },
+          { hdr: "18DA27F1", cmd: "220110", lbl: "OILLV", ok: "620110" },
+          { hdr: "18DA27F1", cmd: "22F42F", lbl: "FUEL",  ok: "62F42F" },
+          { hdr: "18DA0BF1", cmd: "1001",   lbl: "EBS-S", ok: "5001" }
         ];
 
-        udsScanRows = channels.map(function(c) { return { lbl: c.lbl, val: "...", live: false }; });
+        udsScanRows = moduleTests.map(function(t) { return { lbl: t.lbl, val: "...", live: false }; });
         updatePidSidebarUI();
         await sleep(250);
 
-        var foundHeaders = [];
+        await writeObdAny("\r");
+        await sleep(120);
+        await writeObdAny("ATE0\r");
+        await sleep(120);
+        await writeObdAny("ATH0\r");
+        await sleep(120);
 
-        for (var c = 0; c < channels.length; c++) {
-          var rawDump = await sniffCanBus(channels[c].cmd, 1600);
-          var lines = rawDump.split(/[\r\n]+/);
-          var validFrames = 0;
-          for (var l = 0; l < lines.length; l++) {
-            var ln = lines[l].replace(/[^0-9A-Fa-f]/g, "").toUpperCase();
-            if (ln.length >= 10 && ln.indexOf("7F") === -1) {
-              validFrames++;
-              var hdr = ln.substring(0, 8);
-              if (foundHeaders.indexOf(hdr) === -1 && foundHeaders.length < 7) {
-                foundHeaders.push(hdr);
-              }
-            }
+        var lastHdr = "";
+        for (var m = 0; m < moduleTests.length; m++) {
+          var mt = moduleTests[m];
+          if (mt.hdr !== lastHdr) {
+            await writeObdAny("ATSH " + mt.hdr + "\r");
+            await sleep(150);
+            lastHdr = mt.hdr;
           }
-          if (validFrames > 0) {
-            udsScanRows[c].val = validFrames + " pk";
-            udsScanRows[c].live = true;
+          deepScanCapture = "";
+          await writeObdAny(mt.cmd + "\r");
+          await sleep(450);
+          var cleanResp = deepScanCapture.replace(/\s+/g, "").toUpperCase();
+          var hitIdx = cleanResp.indexOf(mt.ok);
+          if (hitIdx !== -1) {
+            var payload = cleanResp.substring(hitIdx + mt.ok.length, hitIdx + mt.ok.length + 6);
+            udsScanRows[m].val = payload || "OK";
+            udsScanRows[m].live = true;
           } else {
-            udsScanRows[c].val = "--";
+            udsScanRows[m].val = "--";
           }
           updatePidSidebarUI();
         }
-
-        for (var h = 0; h < foundHeaders.length; h++) {
-          udsScanRows.push({ lbl: "ID" + (h + 1), val: foundHeaders[h], live: true });
-        }
-        updatePidSidebarUI();
 
         await configureIso15765();
         isDeepScanning = false;
@@ -1254,24 +1248,24 @@
         obdPollTimer = setInterval(function() {
           if (!obdConnected || obdBusy || isDeepScanning) return;
           var pidCmd = "010D\r";
-          if (obdPollStep === 1 || obdPollStep === 5) {
+          if (obdPollStep === 1 || obdPollStep === 4) {
             pidCmd = "010C\r";
           } else if (obdPollStep === 2) {
             pidCmd = "0105\r";
-          } else if (obdPollStep === 4) {
+          } else if (obdPollStep === 3) {
             pidCmd = "0142\r";
-          } else if (obdPollStep === 6) {
+          } else if (obdPollStep === 5) {
             pidCmd = "010B\r";
-          } else if (obdPollStep === 7) {
-            var extraPids = ["0104", "010F", "0133", "0146"];
+          } else if (obdPollStep === 6) {
+            var extraPids = ["0104", "0146"];
             var candidate = extraPids[obdScanIdx % extraPids.length];
             obdScanIdx++;
             pidCmd = candidate + "\r";
           }
-          obdPollStep = (obdPollStep + 1) % 8;
+          obdPollStep = (obdPollStep + 1) % 7;
           obdBusy = true;
           writeObdAny(pidCmd).catch(function() { obdBusy = false; });
-        }, 360);
+        }, 350);
       }
 
       function onObdDisconnected(silent) {
