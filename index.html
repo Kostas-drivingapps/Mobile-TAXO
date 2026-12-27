@@ -8,7 +8,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <style>
-    /* === KOMMATI 1 STYLE ARXH === */
+    /* === KOMMATI 1 ARXH === */
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -105,7 +105,7 @@
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
     /* === KOMMATI 2 TELOS === */
 
-        /* === KOMMATI 3 ARXH === */
+    /* === KOMMATI 3 ARXH === */
     .speed-card {
       background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -977,7 +977,6 @@
       }
       /* === KOMMATI 12 TELOS === */
 
-
       /* === KOMMATI 13A-1 ARXH === */
       var obdDevice = null;
       var obdWriteChar = null;
@@ -1046,198 +1045,6 @@
       }
       /* === KOMMATI 13A-1 TELOS === */
 
-      /* === KOMMATI 13A-2 ARXH === */
-      var isDeepScanning = false;
-      var deepScanCapture = "";
-
-      function processObdChunk(chunkStr) {
-        obdRxBuffer += chunkStr;
-
-        if (obdRxBuffer.indexOf(">") !== -1) {
-          obdBusy = false;
-          var blocks = obdRxBuffer.split(">");
-          obdRxBuffer = blocks.pop() || "";
-
-          for (var i = 0; i < blocks.length; i++) {
-            var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
-            if (isDeepScanning) {
-              deepScanCapture += clean + " ";
-              continue;
-            }
-
-            var idxSpeed = clean.indexOf("410D");
-            if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
-              var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
-              if (!isNaN(kmhVal) && kmhVal < 250) {
-                liveObdSpeed = kmhVal;
-                updateSpeedUI(kmhVal, false, true);
-                runAutoTachoLogic();
-              }
-            }
-
-            var idxRpm = clean.indexOf("410C");
-            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
-              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
-              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
-              if (!isNaN(rA) && !isNaN(rB)) {
-                var rpmVal = Math.round(((rA * 256) + rB) / 4);
-                liveObdRpm = rpmVal;
-                setScanPidVal("010C", rpmVal);
-                runAutoTachoLogic();
-              }
-            }
-
-            var idxTemp = clean.indexOf("4105");
-            if (idxTemp !== -1 && clean.length >= idxTemp + 6) {
-              var tmpRaw = parseInt(clean.substring(idxTemp + 4, idxTemp + 6), 16);
-              if (!isNaN(tmpRaw) && tmpRaw < 250) {
-                dafCoolantTemp = tmpRaw - 40;
-                updateDafStripUI();
-              }
-            }
-
-            var idxVolt = clean.indexOf("4142");
-            if (idxVolt !== -1 && clean.length >= idxVolt + 8) {
-              var vA = parseInt(clean.substring(idxVolt + 4, idxVolt + 6), 16);
-              var vB = parseInt(clean.substring(idxVolt + 6, idxVolt + 8), 16);
-              if (!isNaN(vA) && !isNaN(vB)) {
-                dafBatteryVolt = ((vA * 256) + vB) / 1000;
-                updateDafStripUI();
-              }
-            }
-
-            var idxMap = clean.indexOf("410B");
-            if (idxMap !== -1 && clean.length >= idxMap + 6) {
-              var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
-              if (!isNaN(mapRaw) && mapRaw < 255) {
-                dafBoostBar = Math.max(0, (mapRaw - 100) / 100);
-                updateDafStripUI();
-              }
-            }
-
-            var idxLoad = clean.indexOf("4104");
-            if (idxLoad !== -1 && clean.length >= idxLoad + 6) {
-              var lA = parseInt(clean.substring(idxLoad + 4, idxLoad + 6), 16);
-              if (!isNaN(lA)) setScanPidVal("0104", Math.round(lA * 100 / 255) + "%");
-            }
-
-            var idxIat = clean.indexOf("410F");
-            if (idxIat !== -1 && clean.length >= idxIat + 6) {
-              var iA = parseInt(clean.substring(idxIat + 4, idxIat + 6), 16);
-              if (!isNaN(iA) && iA < 250) setScanPidVal("010F", (iA - 40) + "°");
-            }
-
-            var idxBaro = clean.indexOf("4133");
-            if (idxBaro !== -1 && clean.length >= idxBaro + 6) {
-              var bA = parseInt(clean.substring(idxBaro + 4, idxBaro + 6), 16);
-              if (!isNaN(bA) && bA < 255) setScanPidVal("0133", bA + "k");
-            }
-
-            var idxAmb = clean.indexOf("4146");
-            if (idxAmb !== -1 && clean.length >= idxAmb + 6) {
-              var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
-              if (!isNaN(aA) && aA < 250) setScanPidVal("0146", (aA - 40) + "°");
-            }
-          }
-        }
-      }
-
-      async function runDafDeepScan() {
-        if (!obdConnected || isDeepScanning) return;
-        isDeepScanning = true;
-        var scanBtn = document.getElementById("btnScanDaf");
-        if (scanBtn) scanBtn.textContent = "⏳ ...";
-
-        var probes = [
-          { cmd: "22F45C", lbl: "OILT",  ok: "62F45C" },
-          { cmd: "221004", lbl: "OILP1", ok: "621004" },
-          { cmd: "220112", lbl: "OILP2", ok: "620112" },
-          { cmd: "220110", lbl: "OILLV", ok: "620110" },
-          { cmd: "220201", lbl: "COOLV", ok: "620201" },
-          { cmd: "22F42F", lbl: "FUEL",  ok: "62F42F" },
-          { cmd: "221001", lbl: "U1001", ok: "621001" },
-          { cmd: "221002", lbl: "U1002", ok: "621002" }
-        ];
-
-        udsScanRows = probes.map(function(p) { return { lbl: p.lbl, val: "...", live: false }; });
-        udsScanRows.push({ lbl: "ICAN3", val: "...", live: false });
-        updatePidSidebarUI();
-
-        await sleep(300);
-
-        for (var p = 0; p < probes.length; p++) {
-          deepScanCapture = "";
-          await writeObdAny(probes[p].cmd + "\r");
-          await sleep(450);
-          var hitIdx = deepScanCapture.indexOf(probes[p].ok);
-          if (hitIdx !== -1) {
-            var hexData = deepScanCapture.substring(hitIdx + 6, hitIdx + 12);
-            udsScanRows[p].val = hexData || "OK";
-            udsScanRows[p].live = true;
-          } else {
-            udsScanRows[p].val = "--";
-          }
-          updatePidSidebarUI();
-        }
-
-        deepScanCapture = "";
-        await writeObdAny("STP 53\r");
-        await sleep(300);
-        await writeObdAny("ATMA\r");
-        await sleep(1200);
-        await writeObdAny("\r");
-        await sleep(300);
-        var cleanIcan = deepScanCapture.replace(/STOPPED|OK|SEARCHING|\?/g, "").trim();
-        if (cleanIcan.length >= 6) {
-          udsScanRows[probes.length].val = cleanIcan.substring(0, 6);
-          udsScanRows[probes.length].live = true;
-        } else {
-          udsScanRows[probes.length].val = "--";
-        }
-        updatePidSidebarUI();
-
-        await configureIso15765();
-        isDeepScanning = false;
-
-        for (var sec = 12; sec >= 1; sec--) {
-          if (scanBtn) scanBtn.textContent = "📸 " + sec + "s";
-          await sleep(1000);
-        }
-
-        udsScanRows = null;
-        if (scanBtn) scanBtn.textContent = "🔍 SCAN";
-        updatePidSidebarUI();
-      }
-
-      function handleObdNotify(event) {
-        var dec = new TextDecoder();
-        processObdChunk(dec.decode(event.target.value));
-      }
-
-      async function configureIso15765() {
-        await writeObdAny("\r");
-        await sleep(150);
-        await sendObdCmd("ATZ");
-        await sleep(600);
-        await sendObdCmd("ATE0");
-        await sendObdCmd("ATH0");
-        await sendObdCmd("ATS0");
-        await sendObdCmd("ATSP 9");
-      }
-
-      function startObd2Polling(labelText) {
-        var btn = document.getElementById("btnObdConnect");
-        var statusEl = document.getElementById("gpsStatus");
-        obdConnected = true;
-        obdBusy = false;
-        pidFails = {};
-        btn.textContent = "✅ TAXO";
-        btn.classList.add("connected");
-        updateOffsetButtonUI();
-        statusEl.textContent = labelText;
-        speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
-
-        obdPollStep = 0;
       /* === KOMMATI 13A-2 ARXH === */
       var isDeepScanning = false;
       var deepScanCapture = "";
@@ -1829,7 +1636,6 @@
         }
       }
       /* === KOMMATI 14 TELOS === */
-
 
       /* === KOMMATI 15 ARXH === */
       var saveCounter = 0;
