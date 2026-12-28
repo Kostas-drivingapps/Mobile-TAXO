@@ -736,9 +736,11 @@
       }
     /* === PART 10 TELOS === */
 
+    
     /* === PART 11 ARXH === */
       var liveObdSpeed = null;
       var liveObdRpm = null;
+      var lastRpmTs = 0;
       var warnedOutSpeed = false;
       var activeDriveMinuteKey = -1;
       var driveSecInCurrentMin = 0;
@@ -828,7 +830,7 @@
             saveState();
           }
         } else {
-          if (liveObdRpm === 0) {
+          if (liveObdRpm <= 300) {
             hasDrivenSinceStart = false;
             if (state.shiftActive && state.mode !== "REST") {
               applyTachoOneMinuteRounding();
@@ -838,7 +840,7 @@
               speak("Κινητήρας έσβησε, κρεβάτι", false);
               saveState();
             }
-          } else if (liveObdRpm > 300) {
+          } else {
             if (hasDrivenSinceStart) {
               if (state.shiftActive && state.mode !== "MAGNET") {
                 applyTachoOneMinuteRounding();
@@ -1356,6 +1358,7 @@
       }
     /* === PART 17 TELOS === */
 
+    
     /* === PART 18 ARXH === */
       var fastPollIdx = 0;
       var slowPollIdx = 0;
@@ -1378,6 +1381,16 @@
           if (statusEl) statusEl.textContent = pendingCanLabel;
           updateOffsetButtonUI();
           speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
+        }
+      }
+
+      function handleEngineOffDetected() {
+        if (liveObdRpm !== null && liveObdRpm > 0) {
+          liveObdRpm = 0;
+          liveObdSpeed = 0;
+          updateSpeedUI(0, false, true);
+          updateDafStripUI();
+          runAutoTachoLogic();
         }
       }
 
@@ -1416,6 +1429,7 @@
               var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
               if (!isNaN(rA) && !isNaN(rB)) {
                 gotValidData = true;
+                lastRpmTs = Date.now();
                 confirmVehicleAlive();
                 liveObdRpm = Math.round(((rA * 256) + rB) / 4);
                 updateDafStripUI();
@@ -1504,7 +1518,10 @@
               noDataStreak = 0;
             } else {
               noDataStreak++;
-              if (noDataStreak >= 12 && !isReconfiguring) {
+              if (noDataStreak >= 4) {
+                handleEngineOffDetected();
+              }
+              if (noDataStreak >= 14 && !isReconfiguring) {
                 noDataStreak = 0;
                 reinitCanProtocol();
               }
@@ -1558,6 +1575,7 @@
         hasPid0170 = false;
         hasPid0168 = false;
         noDataStreak = 0;
+        lastRpmTs = 0;
         pendingCanLabel = labelText;
         pidFails = {};
         btn.textContent = "⏳ BT...";
@@ -1571,7 +1589,11 @@
         var slowPids = ["0105\r", "0142\r", "0146\r", "0170\r", "0168\r"];
 
         obdPollTimer = setInterval(function() {
-          if (!obdConnected || obdBusy || isDtcBusy || isReconfiguring) return;
+          if (!obdConnected || isDtcBusy || isReconfiguring) return;
+          if (lastRpmTs > 0 && (Date.now() - lastRpmTs) > 2500) {
+            handleEngineOffDetected();
+          }
+          if (obdBusy) return;
           var pidCmd;
           pollCycleCount++;
           if (pollCycleCount % 6 === 0) {
@@ -1590,6 +1612,7 @@
 
       function onObdDisconnected(silent) {
         var wasVerified = vehicleVerified;
+        handleEngineOffDetected();
         obdConnected = false;
         obdBusy = false;
         vehicleVerified = false;
@@ -1598,6 +1621,7 @@
         obdWriteChar = null;
         liveObdSpeed = null;
         liveObdRpm = null;
+        lastRpmTs = 0;
         if (obdWs) { try { obdWs.close(); } catch (e) {} obdWs = null; }
         if (obdPollTimer) { clearInterval(obdPollTimer); obdPollTimer = null; }
         var btn = document.getElementById("btnObdConnect");
