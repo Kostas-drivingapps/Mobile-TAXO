@@ -400,9 +400,9 @@
   </div>
 
   <div class="btn-grid">
-    <button class="btn btn-drive" id="btnDrive">🚛 ΟΔΗΓΗΣΗ</button>
-    <button class="btn btn-end" id="btnEnd">🏁 ΤΕΛΟΣ ΒΑΡΔ.</button>
+    <button class="btn btn-drive" id="btnDrive">▶️ ΕΝΑΡΞΗ ΒΑΡΔ.</button>
     <button class="btn btn-magnet" id="btnMagnet">🔨 ΑΛΛΗ ΕΡΓΑΣΙΑ</button>
+    <button class="btn btn-end" id="btnEnd">🏁 ΤΕΛΟΣ ΒΑΡΔ.</button>
     <button class="btn btn-break" id="btnB15">☕ ΔΙΑΛ. 15'</button>
     <button class="btn btn-break" id="btnB30">🥪 ΔΙΑΛ. 30'</button>
     <button class="btn btn-break" id="btnB45">🍽️ ΔΙΑΛ. 45'</button>
@@ -742,6 +742,7 @@
       var warnedOutSpeed = false;
       var activeDriveMinuteKey = -1;
       var driveSecInCurrentMin = 0;
+      var hasDrivenSinceStart = false;
 
       function catchUpTime() {
         var now = Date.now();
@@ -817,6 +818,7 @@
         }
 
         if (liveObdSpeed >= 2) {
+          hasDrivenSinceStart = true;
           if (state.mode !== "DRIVE") {
             startShiftIfNeeded();
             state.mode = "DRIVE";
@@ -826,16 +828,8 @@
             saveState();
           }
         } else {
-          if (liveObdRpm > 300) {
-            if (state.shiftActive && state.mode !== "MAGNET") {
-              applyTachoOneMinuteRounding();
-              state.mode = "MAGNET";
-              state.breakCountdownSec = 0;
-              state.magnetSessionSec = 0;
-              speak("Στάση, σφυράκια", false);
-              saveState();
-            }
-          } else if (liveObdRpm === 0) {
+          if (liveObdRpm === 0) {
+            hasDrivenSinceStart = false;
             if (state.shiftActive && state.mode !== "REST") {
               applyTachoOneMinuteRounding();
               state.mode = "REST";
@@ -843,6 +837,23 @@
               state.autoBedBreakSec = 0;
               speak("Κινητήρας έσβησε, κρεβάτι", false);
               saveState();
+            }
+          } else if (liveObdRpm > 300) {
+            if (hasDrivenSinceStart) {
+              if (state.shiftActive && state.mode !== "MAGNET") {
+                applyTachoOneMinuteRounding();
+                state.mode = "MAGNET";
+                state.breakCountdownSec = 0;
+                state.magnetSessionSec = 0;
+                speak("Στάση, σφυράκια", false);
+                saveState();
+              }
+            } else {
+              if (state.shiftActive && state.mode !== "REST") {
+                state.mode = "REST";
+                state.breakCountdownSec = 0;
+                saveState();
+              }
             }
           }
         }
@@ -880,6 +891,31 @@
         }
       }
 
+      function manualStartShift() {
+        catchUpTime();
+        if (state.shiftActive) {
+          if (!confirm("Υπάρχει ήδη ενεργή βάρδια. Μηδενισμός μετρητών και νέα έναρξη βάρδιας;")) return;
+          state.shiftActive = false;
+        }
+        startShiftIfNeeded();
+        state.manualOutActive = false;
+        state.breakCountdownSec = 0;
+        if (state.autoTacho) {
+          if (obdConnected && liveObdSpeed !== null && liveObdSpeed >= 2) {
+            state.mode = "DRIVE";
+          } else if (obdConnected && liveObdRpm !== null && liveObdRpm > 300 && hasDrivenSinceStart) {
+            state.mode = "MAGNET";
+          } else {
+            state.mode = "REST";
+          }
+          speak("Έναρξη βάρδιας", false);
+        } else {
+          state.mode = "DRIVE";
+          speak("Έναρξη βάρδιας και οδήγησης", false);
+        }
+        saveState(); render();
+      }
+
       function activateManualOutMode() {
         catchUpTime();
         startShiftIfNeeded();
@@ -899,7 +935,7 @@
         warnedOutSpeed = false;
         if (state.autoTacho && obdConnected && liveObdSpeed !== null && liveObdSpeed >= 2) {
           state.mode = "DRIVE";
-        } else if (obdConnected && liveObdRpm !== null && liveObdRpm > 300) {
+        } else if (obdConnected && liveObdRpm !== null && liveObdRpm > 300 && hasDrivenSinceStart) {
           state.mode = "MAGNET";
           state.magnetSessionSec = 0;
         } else {
@@ -946,6 +982,7 @@
 
         state.mode = "REST"; state.shiftActive = false; state.shiftStartTs = null;
         state.manualOutActive = false;
+        hasDrivenSinceStart = false;
         state.contDriveSec = 0; state.dailyDriveSec = 0;
         state.todayBreakSec = 0; state.todayMagnetSec = 0; state.magnetSessionSec = 0; state.autoBedBreakSec = 0;
         state.breakCountdownSec = 0; state.breakTargetMin = 0;
@@ -1793,6 +1830,12 @@
           autoBtn.classList.toggle("active", !!state.autoTacho);
         }
 
+        var breakIds = ["btnB15", "btnB30", "btnB45"];
+        for (var b = 0; b < breakIds.length; b++) {
+          var bEl = document.getElementById(breakIds[b]);
+          if (bEl) bEl.style.display = state.autoTacho ? "none" : "flex";
+        }
+
         var tmBadge = document.getElementById("tachoModeBadge");
         if (tmBadge) {
           tmBadge.className = "tacho-mode-badge";
@@ -2046,7 +2089,7 @@
       document.getElementById("btnReadDtc").addEventListener("click", readEngineDtcs);
       document.getElementById("btnClearDtc").addEventListener("click", clearEngineDtcs);
       document.getElementById("btnObdConnect").addEventListener("click", toggleObdConnection);
-      document.getElementById("btnDrive").addEventListener("click", function() { setMode("DRIVE", 0); });
+      document.getElementById("btnDrive").addEventListener("click", manualStartShift);
       document.getElementById("btnEnd").addEventListener("click", endShift);
       document.getElementById("btnMagnet").addEventListener("click", activateManualOutMode);
       document.getElementById("btnDisableOut").addEventListener("click", disableManualOutMode);
