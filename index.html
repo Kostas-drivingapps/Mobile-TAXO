@@ -833,9 +833,7 @@
         }
       }
     /* === PART 11 TELOS === */
-
-    
-    
+  
     /* === PART 12 ARXH === */
       function startShiftIfNeeded() {
         if (!state.shiftActive) {
@@ -1007,6 +1005,8 @@
     /* === PART 13 TELOS === */
 
     /* === PART 14 ARXH === */
+    
+    /* === PART 14 ARXH === */
       var dafCoolantTemp = null;
       var dafBatteryVolt = null;
       var dafBoostBar = null;
@@ -1032,16 +1032,16 @@
         if (ambEl) {
           ambEl.className = "daf-item";
           if (dafAmbientTemp === null) {
-            ambEl.textContent = "🌤️ --°C";
+            ambEl.textContent = "🌤️ --.-°C";
           } else {
-            ambEl.textContent = (dafAmbientTemp <= 3 ? "❄️ " : "🌤️ ") + dafAmbientTemp + "°C";
-            if (dafAmbientTemp <= 2) {
+            ambEl.textContent = (dafAmbientTemp <= 3.0 ? "❄️ " : "🌤️ ") + dafAmbientTemp.toFixed(1) + "°C";
+            if (dafAmbientTemp <= 2.0) {
               ambEl.classList.add("daf-warn");
               if (!warnedIce) {
                 warnedIce = true;
-                if (state.soundEnabled) speak("Προσοχή, χαμηλή εξωτερική θερμοκρασία, " + dafAmbientTemp + " βαθμοί, πιθανός παγετός", true);
+                if (state.soundEnabled) speak("Προσοχή, χαμηλή εξωτερική θερμοκρασία, " + dafAmbientTemp.toFixed(1) + " βαθμοί, πιθανός παγετός", true);
               }
-            } else if (dafAmbientTemp >= 4) {
+            } else if (dafAmbientTemp >= 4.0) {
               warnedIce = false;
             }
           }
