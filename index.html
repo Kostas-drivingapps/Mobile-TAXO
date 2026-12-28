@@ -737,6 +737,66 @@
             osc.stop(now + i * 0.18 + 0.14);
           }
         } catch (e) {}
+      function applyTheme() {
+        var now = new Date();
+        var isNight = false;
+        if (state.themeMode === "NIGHT") {
+          isNight = true;
+        } else if (state.themeMode === "DAY") {
+          isNight = false;
+        } else {
+          var sunriseH = calcSunEvent(now, state.lastLat, state.lastLng, true);
+          var sunsetH = calcSunEvent(now, state.lastLat, state.lastLng, false);
+          var curH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+          isNight = (curH < sunriseH || curH >= sunsetH);
+        }
+
+        document.body.classList.toggle("night-mode", isNight);
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", isNight ? "#060911" : "#0b0f19");
+
+        var btn = document.getElementById("btnThemeToggle");
+        if (btn) {
+          if (state.themeMode === "AUTO") btn.textContent = isNight ? "🌓 AUTO (🌙)" : "🌓 AUTO (☀️)";
+          else if (state.themeMode === "NIGHT") btn.textContent = "🌙 NIGHT";
+          else btn.textContent = "☀️ DAY";
+        }
+      }
+
+      var audioCtx = null;
+      var activeUtterance = null;
+
+      function unlockAudioEngine() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+          }
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.getVoices();
+          }
+        } catch (e) {}
+      }
+
+      function playAlertBeep() {
+        try {
+          unlockAudioEngine();
+          if (!audioCtx) return;
+          var now = audioCtx.currentTime;
+          for (var i = 0; i < 2; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, now + i * 0.18);
+            gain.gain.setValueAtTime(0.35, now + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.13);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.18);
+            osc.stop(now + i * 0.18 + 0.14);
+          }
+        } catch (e) {}
       }
 
       function speak(text, withBeep) {
