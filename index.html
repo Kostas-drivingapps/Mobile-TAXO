@@ -675,6 +675,81 @@
               try {
                 var u = new SpeechSynthesisUtterance(text);
                 u.lang = "el-GR";
+
+    /* === PART 10 ARXH === */
+      function applyTheme() {
+        var now = new Date();
+        var isNight = false;
+        if (state.themeMode === "NIGHT") {
+          isNight = true;
+        } else if (state.themeMode === "DAY") {
+          isNight = false;
+        } else {
+          var sunriseH = calcSunEvent(now, state.lastLat, state.lastLng, true);
+          var sunsetH = calcSunEvent(now, state.lastLat, state.lastLng, false);
+          var curH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+          isNight = (curH < sunriseH || curH >= sunsetH);
+        }
+
+        document.body.classList.toggle("night-mode", isNight);
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", isNight ? "#060911" : "#0b0f19");
+
+        var btn = document.getElementById("btnThemeToggle");
+        if (btn) {
+          if (state.themeMode === "AUTO") btn.textContent = isNight ? "🌓 AUTO (🌙)" : "🌓 AUTO (☀️)";
+          else if (state.themeMode === "NIGHT") btn.textContent = "🌙 NIGHT";
+          else btn.textContent = "☀️ DAY";
+        }
+      }
+
+      var audioCtx = null;
+      var activeUtterance = null;
+
+      function unlockAudioEngine() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+          }
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.getVoices();
+          }
+        } catch (e) {}
+      }
+
+      function playAlertBeep() {
+        try {
+          unlockAudioEngine();
+          if (!audioCtx) return;
+          var now = audioCtx.currentTime;
+          for (var i = 0; i < 2; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, now + i * 0.18);
+            gain.gain.setValueAtTime(0.35, now + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.13);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.18);
+            osc.stop(now + i * 0.18 + 0.14);
+          }
+        } catch (e) {}
+      }
+
+      function speak(text, withBeep) {
+        if (withBeep) playAlertBeep();
+        try {
+          if ("speechSynthesis" in window) {
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+            }
+            setTimeout(function() {
+              try {
+                var u = new SpeechSynthesisUtterance(text);
+                u.lang = "el-GR";
                 u.rate = 1.0;
                 u.volume = 1.0;
                 var voices = window.speechSynthesis.getVoices();
@@ -725,8 +800,8 @@
         if (!btn) return;
         if (state.useObdMode) {
           btn.textContent = "ΤΑΧΟΓΡΑΦΟΣ ⇄";
-          btn.style.borderColor = obdConnected ? "#22c55e" : "#3b82f6";
-          btn.style.color = obdConnected ? "#4ade80" : "#60a5fa";
+          btn.style.borderColor = vehicleVerified ? "#22c55e" : "#3b82f6";
+          btn.style.color = vehicleVerified ? "#4ade80" : "#60a5fa";
         } else {
           var lbl = state.gpsOffset > 0 ? "+" + state.gpsOffset : String(state.gpsOffset);
           btn.textContent = "GPS (" + lbl + ") ⇄";
@@ -1432,13 +1507,216 @@
         obdConnected = true;
         obdBusy = false;
         hasPid0170 = false;
+
+    /* === PART 18 ARXH === */
+      var fastPollIdx = 0;
+      var slowPollIdx = 0;
+      var pollCycleCount = 0;
+      var hasPid0170 = false;
+      var hasPid0168 = false;
+      var vehicleVerified = false;
+      var pendingCanLabel = "DAF XF105 • CAN";
+      var noDataStreak = 0;
+      var isReconfiguring = false;
+
+      function confirmVehicleAlive() {
+        if (!vehicleVerified) {
+          vehicleVerified = true;
+          var btn = document.getElementById("btnObdConnect");
+          var statusEl = document.getElementById("gpsStatus");
+          if (btn) {
+            btn.textContent = "✅ TAXO";
+            btn.classList.add("connected");
+          }
+          if (statusEl) statusEl.textContent = pendingCanLabel;
+          updateOffsetButtonUI();
+          speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
+        }
+      }
+
+      function processObdChunk(chunkStr) {
+        if (isDtcBusy) {
+          dtcRawCapture += chunkStr;
+          return;
+        }
+
+        obdRxBuffer += chunkStr;
+
+        if (obdRxBuffer.indexOf(">") !== -1) {
+          obdBusy = false;
+          var blocks = obdRxBuffer.split(">");
+          obdRxBuffer = blocks.pop() || "";
+
+          for (var i = 0; i < blocks.length; i++) {
+            var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
+            var gotValidData = false;
+
+            var idxSpeed = clean.indexOf("410D");
+            if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
+              var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
+              if (!isNaN(kmhVal) && kmhVal < 250) {
+                gotValidData = true;
+                confirmVehicleAlive();
+                liveObdSpeed = kmhVal;
+                updateSpeedUI(kmhVal, false, true);
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxRpm = clean.indexOf("410C");
+            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
+              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
+              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
+              if (!isNaN(rA) && !isNaN(rB)) {
+                gotValidData = true;
+                confirmVehicleAlive();
+                liveObdRpm = Math.round(((rA * 256) + rB) / 4);
+                updateDafStripUI();
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxTemp = clean.indexOf("4105");
+            if (idxTemp !== -1 && clean.length >= idxTemp + 6) {
+              var tmpRaw = parseInt(clean.substring(idxTemp + 4, idxTemp + 6), 16);
+              if (!isNaN(tmpRaw) && tmpRaw < 250) {
+                gotValidData = true;
+                dafCoolantTemp = tmpRaw - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxVolt = clean.indexOf("4142");
+            if (idxVolt !== -1 && clean.length >= idxVolt + 8) {
+              var vA = parseInt(clean.substring(idxVolt + 4, idxVolt + 6), 16);
+              var vB = parseInt(clean.substring(idxVolt + 6, idxVolt + 8), 16);
+              if (!isNaN(vA) && !isNaN(vB)) {
+                gotValidData = true;
+                dafBatteryVolt = ((vA * 256) + vB) / 1000;
+                updateDafStripUI();
+              }
+            }
+
+            var idxBoost70 = clean.indexOf("4170");
+            if (idxBoost70 !== -1 && clean.length >= idxBoost70 + 10) {
+              var bB = parseInt(clean.substring(idxBoost70 + 6, idxBoost70 + 8), 16);
+              var bC = parseInt(clean.substring(idxBoost70 + 8, idxBoost70 + 10), 16);
+              if (!isNaN(bB) && !isNaN(bC) && !(bB === 255 && bC === 255)) {
+                gotValidData = true;
+                hasPid0170 = true;
+                var absKpa = ((bB * 256) + bC) * 0.03125;
+                dafBoostBar = Math.max(0, (absKpa - 100) / 100);
+                updateDafStripUI();
+              }
+            }
+
+            var idxMap = clean.indexOf("410B");
+            if (!hasPid0170 && idxMap !== -1 && clean.length >= idxMap + 6) {
+              var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
+              if (!isNaN(mapRaw) && mapRaw < 255) {
+                gotValidData = true;
+                var gaugeKpa = Math.max(0, mapRaw - 100);
+                dafBoostBar = (gaugeKpa * 5.0) / 100;
+                updateDafStripUI();
+              }
+            }
+
+            var idxLoad = clean.indexOf("4104");
+            if (idxLoad !== -1 && clean.length >= idxLoad + 6) {
+              var lA = parseInt(clean.substring(idxLoad + 4, idxLoad + 6), 16);
+              if (!isNaN(lA)) {
+                gotValidData = true;
+                dafLoadPct = Math.round(lA * 100 / 255);
+                updateDafStripUI();
+              }
+            }
+
+            var idxAmb68 = clean.indexOf("4168");
+            if (idxAmb68 !== -1 && clean.length >= idxAmb68 + 8) {
+              var tFlags = parseInt(clean.substring(idxAmb68 + 4, idxAmb68 + 6), 16);
+              var tVal = parseInt(clean.substring(idxAmb68 + 6, idxAmb68 + 8), 16);
+              if (!isNaN(tFlags) && (tFlags & 1) === 1 && !isNaN(tVal) && tVal < 250) {
+                gotValidData = true;
+                hasPid0168 = true;
+                dafAmbientTemp = tVal - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxAmb = clean.indexOf("4146");
+            if (!hasPid0168 && idxAmb !== -1 && clean.length >= idxAmb + 6) {
+              var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
+              if (!isNaN(aA) && aA < 250) {
+                gotValidData = true;
+                dafAmbientTemp = aA - 40;
+                updateDafStripUI();
+              }
+            }
+
+            if (gotValidData) {
+              noDataStreak = 0;
+            } else {
+              noDataStreak++;
+              if (noDataStreak >= 12 && !isReconfiguring) {
+                noDataStreak = 0;
+                reinitCanProtocol();
+              }
+            }
+          }
+        }
+      }
+
+      async function reinitCanProtocol() {
+        if (!obdConnected || isReconfiguring) return;
+        isReconfiguring = true;
+        try {
+          await writeObdAny("\r");
+          await sleep(120);
+          await sendObdCmd("ATE0");
+          await sendObdCmd("ATH0");
+          await sendObdCmd("ATS0");
+          await sendObdCmd("ATSP 9");
+        } catch (e) {}
+        obdBusy = false;
+        isReconfiguring = false;
+      }
+
+      function handleObdNotify(event) {
+        var dec = new TextDecoder();
+        processObdChunk(dec.decode(event.target.value));
+      }
+
+      async function configureIso15765() {
+        isReconfiguring = true;
+        try {
+          await writeObdAny("\r");
+          await sleep(150);
+          await sendObdCmd("ATZ");
+          await sleep(600);
+          await sendObdCmd("ATE0");
+          await sendObdCmd("ATH0");
+          await sendObdCmd("ATS0");
+          await sendObdCmd("ATSP 9");
+        } catch (e) {}
+        obdBusy = false;
+        isReconfiguring = false;
+      }
+
+      function startObd2Polling(labelText) {
+        var btn = document.getElementById("btnObdConnect");
+        var statusEl = document.getElementById("gpsStatus");
+        obdConnected = true;
+        obdBusy = false;
+        vehicleVerified = false;
+        hasPid0170 = false;
         hasPid0168 = false;
+        noDataStreak = 0;
+        pendingCanLabel = labelText;
         pidFails = {};
-        btn.textContent = "✅ TAXO";
-        btn.classList.add("connected");
+        btn.textContent = "⏳ BT...";
+        btn.classList.remove("connected");
         updateOffsetButtonUI();
-        statusEl.textContent = labelText;
-        speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
+        statusEl.textContent = "Αναμονή οχήματος (BT)...";
 
         fastPollIdx = 0;
         slowPollIdx = 0;
@@ -1446,7 +1724,7 @@
         var slowPids = ["0105\r", "0142\r", "0146\r", "0170\r", "0168\r"];
 
         obdPollTimer = setInterval(function() {
-          if (!obdConnected || obdBusy || isDtcBusy) return;
+          if (!obdConnected || obdBusy || isDtcBusy || isReconfiguring) return;
           var pidCmd;
           pollCycleCount++;
           if (pollCycleCount % 6 === 0) {
@@ -1464,9 +1742,12 @@
       }
 
       function onObdDisconnected(silent) {
+        var wasVerified = vehicleVerified;
         obdConnected = false;
         obdBusy = false;
+        vehicleVerified = false;
         isDtcBusy = false;
+        isReconfiguring = false;
         obdWriteChar = null;
         liveObdSpeed = null;
         liveObdRpm = null;
@@ -1477,7 +1758,7 @@
         btn.classList.remove("connected");
         updateOffsetButtonUI();
         document.getElementById("gpsStatus").textContent = state.useObdMode ? "Αναμονή Γέφυρας..." : "GPS Ενεργό";
-        if (!silent) speak("Αποσύνδεση ταχογράφου", false);
+        if (!silent && wasVerified) speak("Αποσύνδεση ταχογράφου", false);
       }
     /* === PART 18 TELOS === */
 
