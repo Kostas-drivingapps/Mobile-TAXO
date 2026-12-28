@@ -1372,15 +1372,128 @@
             }
 
             var idxAmb = clean.indexOf("4146");
+
+    /* === PART 18 ARXH === */
+      var noDataStreak = 0;
+      var isReconfiguring = false;
+
+      function processObdChunk(chunkStr) {
+        if (isDtcBusy) {
+          dtcRawCapture += chunkStr;
+          return;
+        }
+
+        obdRxBuffer += chunkStr;
+
+        if (obdRxBuffer.indexOf(">") !== -1) {
+          obdBusy = false;
+          var blocks = obdRxBuffer.split(">");
+          obdRxBuffer = blocks.pop() || "";
+
+          for (var i = 0; i < blocks.length; i++) {
+            var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
+            var gotValidData = false;
+
+            var idxSpeed = clean.indexOf("410D");
+            if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
+              var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
+              if (!isNaN(kmhVal) && kmhVal < 250) {
+                gotValidData = true;
+                liveObdSpeed = kmhVal;
+                updateSpeedUI(kmhVal, false, true);
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxRpm = clean.indexOf("410C");
+            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
+              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
+              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
+              if (!isNaN(rA) && !isNaN(rB)) {
+                gotValidData = true;
+                liveObdRpm = Math.round(((rA * 256) + rB) / 4);
+                updateDafStripUI();
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxTemp = clean.indexOf("4105");
+            if (idxTemp !== -1 && clean.length >= idxTemp + 6) {
+              var tmpRaw = parseInt(clean.substring(idxTemp + 4, idxTemp + 6), 16);
+              if (!isNaN(tmpRaw) && tmpRaw < 250) {
+                gotValidData = true;
+                dafCoolantTemp = tmpRaw - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxVolt = clean.indexOf("4142");
+            if (idxVolt !== -1 && clean.length >= idxVolt + 8) {
+              var vA = parseInt(clean.substring(idxVolt + 4, idxVolt + 6), 16);
+              var vB = parseInt(clean.substring(idxVolt + 6, idxVolt + 8), 16);
+              if (!isNaN(vA) && !isNaN(vB)) {
+                gotValidData = true;
+                dafBatteryVolt = ((vA * 256) + vB) / 1000;
+                updateDafStripUI();
+              }
+            }
+
+            var idxMap = clean.indexOf("410B");
+            if (idxMap !== -1 && clean.length >= idxMap + 6) {
+              var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
+              if (!isNaN(mapRaw) && mapRaw < 255) {
+                gotValidData = true;
+                dafBoostBar = Math.max(0, (mapRaw - 100) / 100);
+                updateDafStripUI();
+              }
+            }
+
+            var idxLoad = clean.indexOf("4104");
+            if (idxLoad !== -1 && clean.length >= idxLoad + 6) {
+              var lA = parseInt(clean.substring(idxLoad + 4, idxLoad + 6), 16);
+              if (!isNaN(lA)) {
+                gotValidData = true;
+                dafLoadPct = Math.round(lA * 100 / 255);
+                updateDafStripUI();
+              }
+            }
+
+            var idxAmb = clean.indexOf("4146");
             if (idxAmb !== -1 && clean.length >= idxAmb + 6) {
               var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
               if (!isNaN(aA) && aA < 250) {
+                gotValidData = true;
                 dafAmbientTemp = aA - 40;
                 updateDafStripUI();
               }
             }
+
+            if (gotValidData) {
+              noDataStreak = 0;
+            } else {
+              noDataStreak++;
+              if (noDataStreak >= 5 && !isReconfiguring) {
+                noDataStreak = 0;
+                reinitCanProtocol();
+              }
+            }
           }
         }
+      }
+
+      async function reinitCanProtocol() {
+        if (!obdConnected || isReconfiguring) return;
+        isReconfiguring = true;
+        try {
+          await writeObdAny("\r");
+          await sleep(120);
+          await sendObdCmd("ATE0");
+          await sendObdCmd("ATH0");
+          await sendObdCmd("ATS0");
+          await sendObdCmd("ATSP 9");
+        } catch (e) {}
+        obdBusy = false;
+        isReconfiguring = false;
       }
 
       function handleObdNotify(event) {
@@ -1389,14 +1502,19 @@
       }
 
       async function configureIso15765() {
-        await writeObdAny("\r");
-        await sleep(150);
-        await sendObdCmd("ATZ");
-        await sleep(600);
-        await sendObdCmd("ATE0");
-        await sendObdCmd("ATH0");
-        await sendObdCmd("ATS0");
-        await sendObdCmd("ATSP 9");
+        isReconfiguring = true;
+        try {
+          await writeObdAny("\r");
+          await sleep(150);
+          await sendObdCmd("ATZ");
+          await sleep(650);
+          await sendObdCmd("ATE0");
+          await sendObdCmd("ATH0");
+          await sendObdCmd("ATS0");
+          await sendObdCmd("ATSP 9");
+        } catch (e) {}
+        obdBusy = false;
+        isReconfiguring = false;
       }
 
       function startObd2Polling(labelText) {
@@ -1404,6 +1522,7 @@
         var statusEl = document.getElementById("gpsStatus");
         obdConnected = true;
         obdBusy = false;
+        noDataStreak = 0;
         pidFails = {};
         btn.textContent = "✅ TAXO";
         btn.classList.add("connected");
@@ -1414,7 +1533,7 @@
         obdPollStep = 0;
         obdScanIdx = 0;
         obdPollTimer = setInterval(function() {
-          if (!obdConnected || obdBusy || isDtcBusy) return;
+          if (!obdConnected || obdBusy || isDtcBusy || isReconfiguring) return;
           var pidCmd = "010D\r";
           if (obdPollStep === 1 || obdPollStep === 4) {
             pidCmd = "010C\r";
@@ -1440,6 +1559,7 @@
         obdConnected = false;
         obdBusy = false;
         isDtcBusy = false;
+        isReconfiguring = false;
         obdWriteChar = null;
         liveObdSpeed = null;
         liveObdRpm = null;
