@@ -1656,12 +1656,169 @@
 
         obdPollTimer = setInterval(function() {
           if (!obdConnected || obdBusy || isDtcBusy) return;
+
+    /* === PART 18 ARXH === */
+      var fastPollIdx = 0;
+      var slowPollIdx = 0;
+      var pollCycleCount = 0;
+      var hasPid0170 = false;
+      var hasPid0168 = false;
+
+      function processObdChunk(chunkStr) {
+        if (isDtcBusy) {
+          dtcRawCapture += chunkStr;
+          return;
+        }
+
+        obdRxBuffer += chunkStr;
+
+        if (obdRxBuffer.indexOf(">") !== -1) {
+          obdBusy = false;
+          var blocks = obdRxBuffer.split(">");
+          obdRxBuffer = blocks.pop() || "";
+
+          for (var i = 0; i < blocks.length; i++) {
+            var clean = blocks[i].replace(/\s+/g, "").toUpperCase();
+
+            var idxSpeed = clean.indexOf("410D");
+            if (idxSpeed !== -1 && clean.length >= idxSpeed + 6) {
+              var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
+              if (!isNaN(kmhVal) && kmhVal < 250) {
+                liveObdSpeed = kmhVal;
+                updateSpeedUI(kmhVal, false, true);
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxRpm = clean.indexOf("410C");
+            if (idxRpm !== -1 && clean.length >= idxRpm + 8) {
+              var rA = parseInt(clean.substring(idxRpm + 4, idxRpm + 6), 16);
+              var rB = parseInt(clean.substring(idxRpm + 6, idxRpm + 8), 16);
+              if (!isNaN(rA) && !isNaN(rB)) {
+                liveObdRpm = Math.round(((rA * 256) + rB) / 4);
+                updateDafStripUI();
+                runAutoTachoLogic();
+              }
+            }
+
+            var idxTemp = clean.indexOf("4105");
+            if (idxTemp !== -1 && clean.length >= idxTemp + 6) {
+              var tmpRaw = parseInt(clean.substring(idxTemp + 4, idxTemp + 6), 16);
+              if (!isNaN(tmpRaw) && tmpRaw < 250) {
+                dafCoolantTemp = tmpRaw - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxVolt = clean.indexOf("4142");
+            if (idxVolt !== -1 && clean.length >= idxVolt + 8) {
+              var vA = parseInt(clean.substring(idxVolt + 4, idxVolt + 6), 16);
+              var vB = parseInt(clean.substring(idxVolt + 6, idxVolt + 8), 16);
+              if (!isNaN(vA) && !isNaN(vB)) {
+                dafBatteryVolt = ((vA * 256) + vB) / 1000;
+                updateDafStripUI();
+              }
+            }
+
+            var idxBoost70 = clean.indexOf("4170");
+            if (idxBoost70 !== -1 && clean.length >= idxBoost70 + 10) {
+              var bB = parseInt(clean.substring(idxBoost70 + 6, idxBoost70 + 8), 16);
+              var bC = parseInt(clean.substring(idxBoost70 + 8, idxBoost70 + 10), 16);
+              if (!isNaN(bB) && !isNaN(bC) && !(bB === 255 && bC === 255)) {
+                hasPid0170 = true;
+                var absKpa = ((bB * 256) + bC) * 0.03125;
+                dafBoostBar = Math.max(0, (absKpa - 100) / 100);
+                updateDafStripUI();
+              }
+            }
+
+            var idxMap = clean.indexOf("410B");
+            if (!hasPid0170 && idxMap !== -1 && clean.length >= idxMap + 6) {
+              var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
+              if (!isNaN(mapRaw) && mapRaw < 255) {
+                var gaugeKpa = Math.max(0, mapRaw - 100);
+                dafBoostBar = (gaugeKpa * 5.0) / 100;
+                updateDafStripUI();
+              }
+            }
+
+            var idxLoad = clean.indexOf("4104");
+            if (idxLoad !== -1 && clean.length >= idxLoad + 6) {
+              var lA = parseInt(clean.substring(idxLoad + 4, idxLoad + 6), 16);
+              if (!isNaN(lA)) {
+                dafLoadPct = Math.round(lA * 100 / 255);
+                updateDafStripUI();
+              }
+            }
+
+            var idxAmb68 = clean.indexOf("4168");
+            if (idxAmb68 !== -1 && clean.length >= idxAmb68 + 8) {
+              var tFlags = parseInt(clean.substring(idxAmb68 + 4, idxAmb68 + 6), 16);
+              var tVal = parseInt(clean.substring(idxAmb68 + 6, idxAmb68 + 8), 16);
+              if (!isNaN(tFlags) && (tFlags & 1) === 1 && !isNaN(tVal) && tVal < 250) {
+                hasPid0168 = true;
+                dafAmbientTemp = tVal - 40;
+                updateDafStripUI();
+              }
+            }
+
+            var idxAmb = clean.indexOf("4146");
+            if (!hasPid0168 && idxAmb !== -1 && clean.length >= idxAmb + 6) {
+              var aA = parseInt(clean.substring(idxAmb + 4, idxAmb + 6), 16);
+              if (!isNaN(aA) && aA < 250) {
+                dafAmbientTemp = aA - 40;
+                updateDafStripUI();
+              }
+            }
+          }
+        }
+      }
+
+      function handleObdNotify(event) {
+        var dec = new TextDecoder();
+        processObdChunk(dec.decode(event.target.value));
+      }
+
+      async function configureIso15765() {
+        await writeObdAny("\r");
+        await sleep(150);
+        await sendObdCmd("ATZ");
+        await sleep(600);
+        await sendObdCmd("ATE0");
+        await sendObdCmd("ATH0");
+        await sendObdCmd("ATS0");
+        await sendObdCmd("ATSP 9");
+      }
+
+      function startObd2Polling(labelText) {
+        var btn = document.getElementById("btnObdConnect");
+        var statusEl = document.getElementById("gpsStatus");
+        obdConnected = true;
+        obdBusy = false;
+        hasPid0170 = false;
+        hasPid0168 = false;
+        pidFails = {};
+        btn.textContent = "✅ TAXO";
+        btn.classList.add("connected");
+        updateOffsetButtonUI();
+        statusEl.textContent = labelText;
+        speak("Ταχογράφος και κινητήρας συνδεδεμένα", false);
+
+        fastPollIdx = 0;
+        slowPollIdx = 0;
+        pollCycleCount = 0;
+        var slowPids = ["0105\r", "0142\r", "0146\r", "0170\r", "0168\r"];
+
+        obdPollTimer = setInterval(function() {
+          if (!obdConnected || obdBusy || isDtcBusy) return;
           var pidCmd;
           pollCycleCount++;
           if (pollCycleCount % 6 === 0) {
             pidCmd = slowPids[slowPollIdx % slowPids.length];
             slowPollIdx++;
           } else {
+            var boostCmd = hasPid0170 ? "0170\r" : "010B\r";
+            var fastPids = ["010D\r", "010C\r", boostCmd, "0104\r"];
             pidCmd = fastPids[fastPollIdx % fastPids.length];
             fastPollIdx++;
           }
