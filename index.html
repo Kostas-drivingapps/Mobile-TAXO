@@ -735,7 +735,6 @@
         }
       }
     /* === PART 10 TELOS === */
-
     
     /* === PART 11 ARXH === */
       var liveObdSpeed = null;
@@ -745,6 +744,7 @@
       var activeDriveMinuteKey = -1;
       var driveSecInCurrentMin = 0;
       var hasDrivenSinceStart = false;
+      var zeroSpeedSince = null;
 
       function catchUpTime() {
         var now = Date.now();
@@ -820,6 +820,7 @@
         }
 
         if (liveObdSpeed >= 2) {
+          zeroSpeedSince = null;
           hasDrivenSinceStart = true;
           if (state.mode !== "DRIVE") {
             startShiftIfNeeded();
@@ -831,6 +832,7 @@
           }
         } else {
           if (liveObdRpm <= 300) {
+            zeroSpeedSince = null;
             hasDrivenSinceStart = false;
             if (state.shiftActive && state.mode !== "REST") {
               applyTachoOneMinuteRounding();
@@ -843,14 +845,20 @@
           } else {
             if (hasDrivenSinceStart) {
               if (state.shiftActive && state.mode !== "MAGNET") {
-                applyTachoOneMinuteRounding();
-                state.mode = "MAGNET";
-                state.breakCountdownSec = 0;
-                state.magnetSessionSec = 0;
-                speak("Στάση, σφυράκια", false);
-                saveState();
+                var now = Date.now();
+                if (!zeroSpeedSince) {
+                  zeroSpeedSince = now;
+                } else if ((now - zeroSpeedSince) >= 2500) {
+                  applyTachoOneMinuteRounding();
+                  state.mode = "MAGNET";
+                  state.breakCountdownSec = 0;
+                  state.magnetSessionSec = 0;
+                  speak("Στάση, σφυράκια", false);
+                  saveState();
+                }
               }
             } else {
+              zeroSpeedSince = null;
               if (state.shiftActive && state.mode !== "REST") {
                 state.mode = "REST";
                 state.breakCountdownSec = 0;
