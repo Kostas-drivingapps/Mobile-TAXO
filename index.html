@@ -1357,12 +1357,10 @@
         speak("Οι βλάβες διαγράφηκαν", false);
       }
     /* === PART 17 TELOS === */
-
+     
     
-    
-    /* === PART 18 ARXH === */
-      var fastPollIdx = 0;
-      var slowPollIdx = 0;
+    /* === PART 18A ARXH === */
+      var otherPidIdx = 0;
       var pollCycleCount = 0;
       var hasPid0170 = false;
       var hasPid0168 = false;
@@ -1472,7 +1470,9 @@
                 updateDafStripUI();
               }
             }
-
+    /* === PART 18A TELOS === */
+  
+    /* === PART 18B ARXH === */
             var idxMap = clean.indexOf("410B");
             if (!hasPid0170 && idxMap !== -1 && clean.length >= idxMap + 6) {
               var mapRaw = parseInt(clean.substring(idxMap + 4, idxMap + 6), 16);
@@ -1520,10 +1520,10 @@
               noDataStreak = 0;
             } else {
               noDataStreak++;
-              if (noDataStreak >= 25) {
+              if (noDataStreak >= 35) {
                 handleEngineOffDetected();
               }
-              if (noDataStreak >= 35 && !isReconfiguring) {
+              if (noDataStreak >= 50 && !isReconfiguring) {
                 noDataStreak = 0;
                 reinitCanProtocol();
               }
@@ -1585,10 +1585,8 @@
         updateOffsetButtonUI();
         statusEl.textContent = "Αναμονή οχήματος (BT)...";
 
-        fastPollIdx = 0;
-        slowPollIdx = 0;
+        otherPidIdx = 0;
         pollCycleCount = 0;
-        var slowPids = ["0105\r", "0142\r", "0146\r", "0170\r", "0168\r"];
 
         obdPollTimer = setInterval(function() {
           if (!obdConnected || isDtcBusy || isReconfiguring) return;
@@ -1596,20 +1594,31 @@
             handleEngineOffDetected();
           }
           if (obdBusy) return;
+
           var pidCmd;
           pollCycleCount++;
-          if (pollCycleCount % 6 === 0) {
-            pidCmd = slowPids[slowPollIdx % slowPids.length];
-            slowPollIdx++;
+          if (pollCycleCount % 2 === 1) {
+            pidCmd = "010D\r";
           } else {
             var boostCmd = hasPid0170 ? "0170\r" : "010B\r";
-            var fastPids = ["010D\r", "010C\r", boostCmd, "0104\r"];
-            pidCmd = fastPids[fastPollIdx % fastPids.length];
-            fastPollIdx++;
+            var sensorRing = [
+              "010C\r",
+              boostCmd,
+              "010C\r",
+              "0104\r",
+              "0105\r",
+              "0142\r",
+              "0146\r",
+              "0170\r",
+              "0168\r"
+            ];
+            pidCmd = sensorRing[otherPidIdx % sensorRing.length];
+            otherPidIdx++;
           }
+
           obdBusy = true;
           writeObdAny(pidCmd).catch(function() { obdBusy = false; });
-        }, 110);
+        }, 65);
       }
 
       function onObdDisconnected(silent) {
@@ -1633,7 +1642,7 @@
         document.getElementById("gpsStatus").textContent = state.useObdMode ? "Αναμονή Γέφυρας..." : "GPS Ενεργό";
         if (!silent && wasVerified) speak("Αποσύνδεση ταχογράφου", false);
       }
-    /* === PART 18 TELOS === */
+    /* === PART 18B TELOS === */
 
     /* === PART 19A ARXH === */
       function tryLocalBridge() {
