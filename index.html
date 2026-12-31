@@ -1359,6 +1359,7 @@
     /* === PART 17 TELOS === */
 
     
+    
     /* === PART 18 ARXH === */
       var fastPollIdx = 0;
       var slowPollIdx = 0;
@@ -1416,6 +1417,7 @@
               var kmhVal = parseInt(clean.substring(idxSpeed + 4, idxSpeed + 6), 16);
               if (!isNaN(kmhVal) && kmhVal < 250) {
                 gotValidData = true;
+                lastRpmTs = Date.now();
                 confirmVehicleAlive();
                 liveObdSpeed = kmhVal;
                 updateSpeedUI(kmhVal, false, true);
@@ -1518,10 +1520,10 @@
               noDataStreak = 0;
             } else {
               noDataStreak++;
-              if (noDataStreak >= 4) {
+              if (noDataStreak >= 25) {
                 handleEngineOffDetected();
               }
-              if (noDataStreak >= 14 && !isReconfiguring) {
+              if (noDataStreak >= 35 && !isReconfiguring) {
                 noDataStreak = 0;
                 reinitCanProtocol();
               }
@@ -1590,7 +1592,7 @@
 
         obdPollTimer = setInterval(function() {
           if (!obdConnected || isDtcBusy || isReconfiguring) return;
-          if (lastRpmTs > 0 && (Date.now() - lastRpmTs) > 2500) {
+          if (lastRpmTs > 0 && (Date.now() - lastRpmTs) > 3500) {
             handleEngineOffDetected();
           }
           if (obdBusy) return;
@@ -1876,6 +1878,7 @@
         }
     /* === PART 19B TELOS === */
 
+    
     /* === PART 19C ARXH === */
         var outOv = document.getElementById("outOverlay");
         if (outOv) {
@@ -1915,17 +1918,17 @@
 
         var maxCont = 4.5 * 3600;
         var remCont = Math.max(0, maxCont - state.contDriveSec);
-        document.getElementById("contTimer").textContent = fmtHMS(remCont);
+        document.getElementById("contTimer").textContent = fmtHMS(state.contDriveSec);
         var contBar = document.getElementById("contBar");
-        contBar.style.width = Math.max(0, Math.min(100, (remCont / maxCont) * 100)) + "%";
+        contBar.style.width = Math.max(0, Math.min(100, (state.contDriveSec / maxCont) * 100)) + "%";
         contBar.style.background = remCont <= 900 ? redBar : greenBar;
 
         var maxDaily = state.dailyLimitHours * 3600;
         var remDaily = Math.max(0, maxDaily - state.dailyDriveSec);
         document.getElementById("dailyLabel").textContent = "ΗΜΕΡΗΣΙΑ (" + state.dailyLimitHours + "Ω)";
-        document.getElementById("dailyTimer").textContent = fmtHMS(remDaily);
+        document.getElementById("dailyTimer").textContent = fmtHMS(state.dailyDriveSec);
         var dailyBar = document.getElementById("dailyBar");
-        dailyBar.style.width = Math.max(0, Math.min(100, (remDaily / maxDaily) * 100)) + "%";
+        dailyBar.style.width = Math.max(0, Math.min(100, (state.dailyDriveSec / maxDaily) * 100)) + "%";
         dailyBar.style.background = remDaily <= 900 ? redBar : greenBar;
 
         var maxShift = state.shiftLimitHours * 3600;
