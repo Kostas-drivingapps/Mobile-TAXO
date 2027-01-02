@@ -1,134 +1,166 @@
 <!DOCTYPE html>
-<html lang="el">
+<html lang="el" style="overflow-x:hidden; max-width:100%; background-color:#0b0f19;">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0f19" />
   <title>Mobile TAXO</title>
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="/icon-192.png" type="image/png" />
   <style>
-    /* === PART 01 ARXH === */
+        /* === PART 01 ARXH === */
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #0b0f19;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: #0b0f19;
       color: #f8fafc;
-      padding: 10px 12px 24px 12px;
+      padding: 12px 10px 24px 10px;
       user-select: none;
       transition: background-color 0.4s, color 0.4s;
     }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; }
-    .brand { font-size: 21px; font-weight: 800; letter-spacing: 0.5px; white-space: nowrap; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 10px;
+      gap: 4px;
+    }
+    .brand-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
     .brand-green { color: #22c55e; font-style: italic; }
     .brand-red { color: #ef4444; }
     .day-box {
-      display: inline-flex;
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       white-space: nowrap;
+      min-width: 0;
     }
     .live-day {
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 800;
       color: #38bdf8;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.2px;
       text-transform: uppercase;
       line-height: 1.1;
     }
     .live-date {
       font-family: "Courier New", Courier, monospace;
-      font-size: 16.5px;
+      font-size: 14px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: #38bdf8;
-      letter-spacing: -0.3px;
       line-height: 1.15;
       margin-top: 2px;
-      width: 100%;
       text-align: center;
     }
-    .top-btn-row { display: flex; gap: 4px; align-items: center; }
+    .top-btn-row { display: flex; gap: 3px; align-items: center; }
     .auto-tacho-btn {
       background: #1e293b; border: 1px solid #475569; color: #94a3b8;
-      border-radius: 6px; padding: 2px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
+      border-radius: 6px; padding: 2px 5px; font-size: 9.5px; font-weight: 800; cursor: pointer;
     }
     .auto-tacho-btn.active {
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
     /* === PART 01 TELOS === */
 
-    /* === PART 02 ARXH === */
-    .clock-box { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; gap: 2px; }
-    .live-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
+        /* === PART 02 ARXH === */
+    .clock-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      white-space: nowrap;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .live-time { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
     .theme-btn {
       background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
-      border-radius: 6px; padding: 2px 6px; font-size: 10px; font-weight: 700; cursor: pointer;
+      border-radius: 6px; padding: 2px 5px; font-size: 9px; font-weight: 700; cursor: pointer;
     }
     .status-banner {
       background: #1e293b; border: 1px solid #334155; border-radius: 14px;
-      min-height: 76px; padding: 10px 14px; display: flex; flex-direction: column;
+      min-height: 82px; padding: 12px 12px; display: flex; flex-direction: column;
       justify-content: center; align-items: center; text-align: center; margin-bottom: 10px;
+      width: 100%;
     }
-    .status-title { font-size: 21px; font-weight: 800; letter-spacing: 0.5px; }
-    .status-sub { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
+    .status-title { font-size: 22px; font-weight: 900; letter-spacing: 0.3px; }
+    .status-sub { font-size: 14px; color: #cbd5e1; margin-top: 4px; }
     .st-rest { background: #1e293b; border-color: #334155; }
     .st-drive { background: #14532d; border-color: #22c55e; }
     .st-break { background: #78350f; border-color: #f59e0b; }
     .st-magnet { background: #4c1d95; border-color: #a855f7; }
-    .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .btn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; width: 100%; }
     .btn {
-      border: none; border-radius: 12px; min-height: 76px; padding: 8px 4px;
-      font-size: 14px; font-weight: 800; color: #ffffff; display: flex;
+      border: none; border-radius: 12px; min-height: 80px; padding: 8px 4px;
+      font-size: 15px; font-weight: 900; color: #ffffff; display: flex;
       align-items: center; justify-content: center; text-align: center; cursor: pointer;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.35); min-width: 0;
     }
     .btn:active { transform: scale(0.97); }
     .btn-drive { background: #16a34a; }
     .btn-end { background: #dc2626; }
     .btn-magnet { background: #7c3aed; }
     .btn-break { background: #d97706; }
-    .split-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; align-items: stretch; }
-    .left-timers { display: flex; flex-direction: column; gap: 8px; }
-    .card { background: #131b2e; border: 1px solid #243049; border-radius: 14px; padding: 10px 12px; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .card-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
-    .timer-val { font-size: 25px; font-weight: 800; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
-    .progress-track { width: 100%; height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: #22c55e; width: 100%; transition: width 0.3s, background 0.3s; }
+    .split-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-bottom: 10px; align-items: stretch; width: 100%; }
+    .left-timers { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .card { background: #131b2e; border: 1px solid #243049; border-radius: 14px; padding: 10px 10px; min-width: 0; overflow: hidden; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 3px; }
+    .card-label { font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .timer-val { font-size: 27px; font-weight: 900; font-variant-numeric: tabular-nums; margin-bottom: 6px; letter-spacing: -0.5px; }
+    .progress-track { width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #22c55e; width: 0%; transition: width 0.3s, background 0.3s; }
     .pill-btn {
       background: #1e293b; color: #60a5fa; border: 1px solid #3b82f6;
-      border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+      border-radius: 7px; padding: 3px 6px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     .pill-btn.locked { color: #f87171; border-color: #ef4444; background: #450a0a; }
     /* === PART 02 TELOS === */
 
     /* === PART 03 ARXH === */
     .speed-card {
-      background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 10px;
+      background: #131b2e; border: 2px solid #243049; border-radius: 14px; padding: 8px 6px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      position: relative;
+      position: relative; min-width: 0; overflow: hidden;
     }
-    .speed-top, .speed-bottom { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .speed-top, .speed-bottom { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 2px; min-width: 0; }
     .offset-btn {
       background: #1e293b; border: 1px solid #3b82f6; color: #60a5fa;
-      border-radius: 8px; padding: 3px 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border-radius: 7px; padding: 3px 5px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
     }
     .siren-toggle {
       background: #1e293b; border: 1px solid #475569; color: #f8fafc;
-      border-radius: 8px; padding: 3px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+      border-radius: 7px; padding: 3px 5px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     .obd-btn {
       background: #0f172a; border: 1px solid #3b82f6; color: #60a5fa;
-      border-radius: 8px; padding: 3px 6px; font-size: 10px; font-weight: 700; cursor: pointer;
+      border-radius: 7px; padding: 3px 6px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     .obd-btn.connected {
       background: #14532d; border-color: #22c55e; color: #4ade80;
     }
     .tacho-mode-badge {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       padding: 3px 12px; border-radius: 999px; font-size: 15px; font-weight: 900;
       background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
       margin-top: 2px;
@@ -146,7 +178,7 @@
     }
     .speed-card.fullscreen-speed .tacho-mode-badge svg { width: 32px; height: 32px; }
     .speed-num {
-      font-size: 76px; line-height: 0.92; font-weight: 900; font-variant-numeric: tabular-nums;
+      font-size: 82px; line-height: 0.9; font-weight: 900; font-variant-numeric: tabular-nums;
       color: #22c55e; margin: auto 0; cursor: pointer; width: 100%; text-align: center;
     }
     .daf-strip {
@@ -162,7 +194,7 @@
     .daf-item { display: inline-flex; align-items: center; gap: 3px; }
     .daf-warn { color: #f97316 !important; }
     .daf-crit { color: #ef4444 !important; }
-    .gps-status { font-size: 10px; color: #94a3b8; }
+    .gps-status { font-size: 10.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     /* === PART 03 TELOS === */
 
     /* === PART 04 ARXH === */
@@ -282,7 +314,21 @@
     /* === PART 04 TELOS === */
 
     /* === PART 05 ARXH === */
-    .shift-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #94a3b8; }
+    .shift-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #94a3b8;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .shift-footer span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .rest-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 4px; text-align: center; }
     .rest-lbl { font-size: 10px; color: #94a3b8; font-weight: 700; }
@@ -363,7 +409,7 @@
     /* === PART 06 TELOS === */
   </style>
 </head>
-
+  
 
 <!-- === PART 07 ARXH === -->
 <body>
@@ -381,17 +427,19 @@
   </div>
 
   <div class="header">
-    <div class="brand"><span class="brand-green">Mobile</span> <span class="brand-red">TAXO</span></div>
+    <div class="brand-col">
+      <div class="brand"><span class="brand-green">Mobile</span> <span class="brand-red">TAXO</span></div>
+      <div class="top-btn-row">
+        <button class="auto-tacho-btn active" id="btnAutoTacho">AUTO</button>
+        <button class="theme-btn" id="btnThemeToggle">🌓 AUTO</button>
+      </div>
+    </div>
     <div class="day-box" id="dayBox">
       <div class="live-day" id="liveDay">---</div>
       <div class="live-date" id="liveDate">--/--/----</div>
     </div>
     <div class="clock-box">
       <div class="live-time" id="liveTime">--:--:--</div>
-      <div class="top-btn-row">
-        <button class="auto-tacho-btn active" id="btnAutoTacho">AUTO</button>
-        <button class="theme-btn" id="btnThemeToggle">🌓 AUTO</button>
-      </div>
     </div>
   </div>
 
@@ -413,7 +461,7 @@
     <div class="left-timers">
       <div class="card">
         <div class="card-top"><span class="card-label">ΣΥΝΕΧΗΣ (4,5 ΩΡΕΣ)</span></div>
-        <div class="timer-val" id="contTimer">04:30:00</div>
+        <div class="timer-val" id="contTimer">00:00:00</div>
         <div class="progress-track"><div class="progress-fill" id="contBar"></div></div>
       </div>
       <div class="card">
@@ -421,7 +469,7 @@
           <span class="card-label" id="dailyLabel">ΗΜΕΡΗΣΙΑ (9Ω)</span>
           <button class="pill-btn" id="btnToggle10">9ω ⇄ 10ω</button>
         </div>
-        <div class="timer-val" id="dailyTimer">09:00:00</div>
+        <div class="timer-val" id="dailyTimer">00:00:00</div>
         <div class="progress-track"><div class="progress-fill" id="dailyBar"></div></div>
       </div>
     </div>
@@ -444,7 +492,7 @@
         <span class="daf-item" id="dafOil">💨 --.-b</span>
       </div>
       <div class="speed-bottom">
-        <span class="gps-status" id="gpsStatus">Αναμονή Γέφυρας...</span>
+        <span class="gps-status" id="gpsStatus">Αναμονή OBD...</span>
         <button class="obd-btn" id="btnObdConnect">🔌 OBD</button>
       </div>
     </div>
@@ -458,7 +506,7 @@
       <button class="pill-btn" id="btnToggle15">Όριο: 13ω (Αλλαγή σε 15ω)</button>
     </div>
     <div class="timer-val" id="shiftTimer">13:00:00</div>
-    <div class="progress-track"><div class="progress-fill" id="shiftBar"></div></div>
+    <div class="progress-track"><div class="progress-fill" id="shiftBar" style="width:100%;"></div></div>
     <div class="shift-footer">
       <span id="shiftRuleNote">Διαθέσιμα 15ωρα εβδομάδας: 3/3</span>
       <span id="shiftTimes">Έναρξη: --:-- | Λήξη: --:--</span>
@@ -513,7 +561,7 @@
     <div id="dtcList" style="margin-top: 8px;"></div>
   </div>
 <!-- === PART 08 TELOS === -->
-
+  
   <script>
     /* === PART 09 ARXH === */
     (function() {
@@ -532,7 +580,7 @@
         todayBreakSec: 0, todayMagnetSec: 0, magnetSessionSec: 0, autoBedBreakSec: 0,
         restStartTs: null, weekDriveSec: 0, rem10Hours: 2, rem15Shifts: 3,
         soundEnabled: true, gpsOffset: -1, useObdMode: true, autoTacho: true,
-        manualOutActive: false,
+        manualOutActive: false, savedObdMac: "",
         themeMode: "AUTO", lastLat: 38.9, lastLng: 22.43, lastOilLevel: null,
         history: [], warnedCont15: false, warnedDaily15: false, warnedShift15: false
       };
@@ -559,6 +607,7 @@
       if (typeof state.autoTacho !== "boolean") state.autoTacho = true;
       if (typeof state.manualOutActive !== "boolean") state.manualOutActive = false;
       if (typeof state.autoBedBreakSec !== "number") state.autoBedBreakSec = 0;
+      if (typeof state.savedObdMac !== "string") state.savedObdMac = "";
       if (!state.themeMode) state.themeMode = "AUTO";
       if (typeof state.lastLat !== "number") state.lastLat = 38.9;
       if (typeof state.lastLng !== "number") state.lastLng = 22.43;
@@ -601,7 +650,7 @@
         return (UT + tzOffset + 24) % 24;
       }
     /* === PART 09 TELOS === */
-
+      
     /* === PART 10 ARXH === */
       function applyTheme() {
         var now = new Date();
@@ -709,16 +758,8 @@
       }
 
       function matchDateWidthToDay() {
-        var dayEl = document.getElementById("liveDay");
         var dateEl = document.getElementById("liveDate");
-        if (!dayEl || !dateEl) return;
-        dateEl.style.transform = "none";
-        var dayW = dayEl.getBoundingClientRect().width;
-        var dateW = dateEl.getBoundingClientRect().width;
-        if (dayW > 0 && dateW > 0) {
-          var scaleX = dayW / dateW;
-          dateEl.style.transform = "scaleX(" + scaleX.toFixed(3) + ")";
-        }
+        if (dateEl) dateEl.style.transform = "none";
       }
 
       function updateOffsetButtonUI() {
@@ -736,6 +777,7 @@
         }
       }
     /* === PART 10 TELOS === */
+      
     
     /* === PART 11 ARXH === */
       var liveObdSpeed = null;
@@ -803,6 +845,36 @@
           if (state.mode === "MAGNET") state.todayMagnetSec = Math.max(0, state.todayMagnetSec - secRemainingInMin);
           if (state.mode === "REST") state.todayBreakSec = Math.max(0, state.todayBreakSec - secRemainingInMin);
           driveSecInCurrentMin = 60;
+        }
+      }
+
+      function runAutoGpsTachoLogic(gpsKmh) {
+        if (!state.autoTacho || state.useObdMode || obdConnected) return;
+        if (state.manualOutActive) return;
+
+        if (gpsKmh >= 4) {
+          zeroSpeedSince = null;
+          hasDrivenSinceStart = true;
+          if (state.mode !== "DRIVE") {
+            startShiftIfNeeded();
+            state.mode = "DRIVE";
+            state.breakCountdownSec = 0;
+            state.autoBedBreakSec = 0;
+            speak("Αυτόματη οδήγηση", false);
+            saveState();
+          }
+        } else if (hasDrivenSinceStart && state.shiftActive && state.mode === "DRIVE") {
+          var now = Date.now();
+          if (!zeroSpeedSince) {
+            zeroSpeedSince = now;
+          } else if ((now - zeroSpeedSince) >= 3000) {
+            applyTachoOneMinuteRounding();
+            state.mode = "MAGNET";
+            state.breakCountdownSec = 0;
+            state.magnetSessionSec = 0;
+            speak("Στάση, σφυράκια", false);
+            saveState();
+          }
         }
       }
 
@@ -905,7 +977,7 @@
       function manualStartShift() {
         catchUpTime();
         if (state.shiftActive) {
-          if (!confirm("Υπάρχει ήδη ενεργή βάρδια. Μηδενισμός μετρητών και νέα έναρξη βάρδιας;")) return;
+          if (!confirm("Υπάρχει ήδη ενεργή βάρδια. Μηδενισμός μετρητών και νέα Αρχή Χώρας;")) return;
           state.shiftActive = false;
         }
         startShiftIfNeeded();
@@ -919,10 +991,10 @@
           } else {
             state.mode = "REST";
           }
-          speak("Έναρξη βάρδιας", false);
+          speak("Αρχή χώρας", false);
         } else {
           state.mode = "DRIVE";
-          speak("Έναρξη βάρδιας και οδήγησης", false);
+          speak("Αρχή χώρας και οδήγηση", false);
         }
         saveState(); render();
       }
@@ -976,7 +1048,7 @@
       function endShift() {
         catchUpTime();
         if (!state.shiftActive) { alert("Δεν υπάρχει ενεργή βάρδια."); return; }
-        if (!confirm("Ολοκλήρωση βάρδιας και μηδενισμός μετρητών;")) return;
+        if (!confirm("Τέλος χώρας, ολοκλήρωση βάρδιας και μηδενισμός μετρητών;")) return;
         var now = Date.now();
         var totalShiftSec = Math.floor((now - state.shiftStartTs) / 1000);
         if (state.dailyLimitHours === 10 && state.rem10Hours > 0) state.rem10Hours -= 1;
@@ -994,13 +1066,14 @@
         state.mode = "REST"; state.shiftActive = false; state.shiftStartTs = null;
         state.manualOutActive = false;
         hasDrivenSinceStart = false;
+        zeroSpeedSince = null;
         state.contDriveSec = 0; state.dailyDriveSec = 0;
         state.todayBreakSec = 0; state.todayMagnetSec = 0; state.magnetSessionSec = 0; state.autoBedBreakSec = 0;
         state.breakCountdownSec = 0; state.breakTargetMin = 0;
         state.had15Break = false; state.dailyLimitHours = 9; state.shiftLimitHours = 13;
         state.restStartTs = now; state.warnedCont15 = false;
         state.warnedDaily15 = false; state.warnedShift15 = false;
-        speak("Τέλος βάρδιας. Καλή ανάπαυση.", false);
+        speak("Τέλος χώρας. Καλή ανάπαυση.", false);
         saveState(); render();
       }
     /* === PART 12 TELOS === */
@@ -1170,9 +1243,8 @@
       var obdDevice = null;
       var obdWriteChar = null;
       var obdWs = null;
+      var nativeBtActive = false;
       var obdPollTimer = null;
-      var obdPollStep = 0;
-      var obdScanIdx = 0;
       var obdBusy = false;
       var obdConnecting = false;
       var obdRxBuffer = "";
@@ -1201,6 +1273,11 @@
       }
 
       async function writeObdAny(str) {
+        if (nativeBtActive && window.bluetoothSerial) {
+          return new Promise(function(resolve, reject) {
+            window.bluetoothSerial.write(str, resolve, reject);
+          });
+        }
         if (obdWs && obdWs.readyState === 1) {
           obdWs.send(str);
           return;
@@ -1221,7 +1298,7 @@
         await sleep(150);
       }
     /* === PART 15 TELOS === */
-
+      
     /* === PART 16 ARXH === */
       var isDtcBusy = false;
       var dtcRawCapture = "";
@@ -1366,8 +1443,7 @@
         speak("Οι βλάβες διαγράφηκαν", false);
       }
     /* === PART 17 TELOS === */
-     
-    
+
     /* === PART 18A ARXH === */
       var otherPidIdx = 0;
       var pollCycleCount = 0;
@@ -1480,7 +1556,7 @@
               }
             }
     /* === PART 18A TELOS === */
-  
+
     /* === PART 18B ARXH === */
             var idxMap = clean.indexOf("410B");
             if (!hasPid0170 && idxMap !== -1 && clean.length >= idxMap + 6) {
@@ -1638,21 +1714,25 @@
         vehicleVerified = false;
         isDtcBusy = false;
         isReconfiguring = false;
+        nativeBtActive = false;
         obdWriteChar = null;
         liveObdSpeed = null;
         liveObdRpm = null;
         lastRpmTs = 0;
+        if (window.bluetoothSerial) {
+          try { window.bluetoothSerial.unsubscribe(); window.bluetoothSerial.disconnect(); } catch (e) {}
+        }
         if (obdWs) { try { obdWs.close(); } catch (e) {} obdWs = null; }
         if (obdPollTimer) { clearInterval(obdPollTimer); obdPollTimer = null; }
         var btn = document.getElementById("btnObdConnect");
         btn.textContent = "🔌 OBD";
         btn.classList.remove("connected");
         updateOffsetButtonUI();
-        document.getElementById("gpsStatus").textContent = state.useObdMode ? "Αναμονή Γέφυρας..." : "GPS Ενεργό";
+        document.getElementById("gpsStatus").textContent = state.useObdMode ? "Αναμονή OBD..." : "GPS Ενεργό";
         if (!silent && wasVerified) speak("Αποσύνδεση ταχογράφου", false);
       }
     /* === PART 18B TELOS === */
-
+      
     /* === PART 19A ARXH === */
       function tryLocalBridge() {
         return new Promise(function(resolve) {
@@ -1800,7 +1880,7 @@
       }
     /* === PART 19A TELOS === */
 
-    /* === PART 19B ARXH === */
+     /* === PART 19B ARXH === */
       try {
         if ("geolocation" in navigator) {
           navigator.geolocation.watchPosition(
@@ -1813,7 +1893,7 @@
 
               var acc = pos.coords.accuracy || 999;
               document.getElementById("gpsStatus").textContent = "GPS ±" + Math.round(acc) + "m";
-              if (acc > 20) return;
+              if (acc > 35) return;
 
               var spd = pos.coords.speed;
               var instantKmh = spd !== null && !isNaN(spd) ? spd * 3.6 : 0;
@@ -1830,6 +1910,7 @@
               if (instantKmh < 2) {
                 speedHistory.length = 0;
                 updateSpeedUI(0, false, false);
+                runAutoGpsTachoLogic(0);
                 return;
               }
 
@@ -1837,6 +1918,7 @@
               if (speedHistory.length > 3) speedHistory.shift();
               var avgKmh = speedHistory.reduce(function(a, b) { return a + b; }, 0) / speedHistory.length;
               updateSpeedUI(avgKmh, false, false);
+              runAutoGpsTachoLogic(avgKmh);
             },
             function() {
               if (!state.useObdMode && !obdConnected) {
@@ -1896,7 +1978,6 @@
         }
     /* === PART 19B TELOS === */
 
-    
     /* === PART 19C ARXH === */
         var outOv = document.getElementById("outOverlay");
         if (outOv) {
@@ -1965,7 +2046,7 @@
           btn15.classList.remove("locked");
           btn15.textContent = state.shiftLimitHours === 13 ? "Όριο: 13ω (Αλλαγή σε 15ω)" : "Όριο: 15ω (Αλλαγή σε 13ω)";
         }
-        document.getElementById("shiftRuleNote").textContent = "Διαθέσιμα 15ωρα εβδομάδας: " + state.rem15Shifts + "/3";
+        document.getElementById("shiftRuleNote").textContent = "15ωρα: " + state.rem15Shifts + "/3";
 
         if (state.shiftActive && state.shiftStartTs) {
           document.getElementById("shiftTimes").textContent = "Έναρξη: " + fmtHM(state.shiftStartTs) + " | Λήξη: " + fmtHM(state.shiftStartTs + maxShift * 1000);
@@ -2014,6 +2095,14 @@
     /* === PART 19C TELOS === */
 
     /* === PART 20 ARXH === */
+      function keepScreenAwake() {
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.KeepAwake) {
+            window.Capacitor.Plugins.KeepAwake.keepAwake();
+          }
+        } catch (e) {}
+      }
+
       var saveCounter = 0;
       setInterval(function() {
         catchUpTime();
@@ -2050,12 +2139,22 @@
         render();
       }, 1000);
 
+      document.addEventListener("deviceready", function() {
+        keepScreenAwake();
+        if (state.useObdMode && !obdConnected) {
+          autoConnectBridge();
+        }
+      }, false);
+
       document.addEventListener("visibilitychange", function() {
         if (document.hidden) {
           catchUpTime();
           saveState();
-        } else if (state.useObdMode && !obdConnected) {
-          autoConnectBridge();
+        } else {
+          keepScreenAwake();
+          if (state.useObdMode && !obdConnected) {
+            autoConnectBridge();
+          }
         }
       });
 
@@ -2103,7 +2202,6 @@
         if (state.useObdMode) {
           state.useObdMode = false;
           if (obdConnected) {
-            if (obdDevice) { try { obdDevice.gatt.disconnect(); } catch (e) {} }
             onObdDisconnected(true);
           }
           saveState();
@@ -2117,7 +2215,7 @@
             state.useObdMode = true;
             saveState();
             updateOffsetButtonUI();
-            document.getElementById("gpsStatus").textContent = "Αναμονή Γέφυρας...";
+            document.getElementById("gpsStatus").textContent = "Αναμονή OBD...";
             speak("Επιλογή ταχογράφου", false);
             autoConnectBridge();
           } else {
@@ -2182,11 +2280,9 @@
       catchUpTime();
       saveState();
       render();
+      keepScreenAwake();
       if (state.useObdMode) {
         autoConnectBridge();
-      }
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/sw.js").catch(function() {});
       }
     })();
     /* === PART 20 TELOS === */
